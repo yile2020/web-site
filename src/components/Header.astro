@@ -1,13 +1,19 @@
 ---
 import logo from '../../logo/horizontal/svg/horizontal-color.svg';
 import logoOnDark from '../../logo/horizontal/svg/horizontal-on-dark.svg';
-import { nav } from '../data/nav';
+import { columns, more } from '../data/nav';
 import { href } from '../lib/url';
 
-const current = Astro.url.pathname;
+const here = Astro.url.pathname;
+const link = ({ name, path }: (typeof columns)[number]) => {
+  const url = href(path);
+  return { name, url, current: here === url ? ('page' as const) : here.startsWith(url) ? ('true' as const) : undefined };
+};
+const moreLinks = more.map(link);
 const logoSize = { width: Math.round((40 * logo.width) / logo.height), height: 40 };
 ---
 <header>
+  <span class="pane"></span>
   <div class="wrap inner">
     <a class="brand" href={href('/')}>
       <img src={logo.src} {...logoSize} alt="宇宙启航首页" />
@@ -18,16 +24,16 @@ const logoSize = { width: Math.round((40 * logo.width) / logo.height), height: 4
     </button>
     <nav id="site-nav" aria-label="主导航">
       <ul>
-        {nav.map((item) => {
-          const url = href(item.path);
-          return (
-            <li>
-              <a href={url} class={item.cta ? 'btn' : undefined} aria-current={current === url ? 'page' : current.startsWith(url) ? 'true' : undefined}>
-                {item.name}
-              </a>
-            </li>
-          );
-        })}
+        {columns.map(link).map(({ name, url, current }) => <li><a href={url} aria-current={current}>{name}</a></li>)}
+        <li class="more">
+          <button type="button" aria-expanded="false" aria-controls="more-panel" aria-current={moreLinks.some((item) => item.current) ? 'true' : undefined}>更多</button>
+          <div class="panel" id="more-panel">
+            <span class="pane"></span>
+            <ul>
+              {moreLinks.map(({ name, url, current }) => <li><a href={url} aria-current={current}>{name}</a></li>)}
+            </ul>
+          </div>
+        </li>
       </ul>
     </nav>
   </div>
@@ -50,6 +56,39 @@ const logoSize = { width: Math.round((40 * logo.width) / logo.height), height: 4
       setOpen(false);
       button.focus();
     }
+  });
+
+  // —— 「更多」——
+  const more = header.querySelector<HTMLElement>('.more')!;
+  const moreButton = more.querySelector('button')!;
+  /** 点开的，鼠标移走也不关；鼠标移上去打开的，移走就关 */
+  let pinned = false;
+  let leaving = 0;
+
+  function setMore(open: boolean, pin = false) {
+    clearTimeout(leaving);
+    pinned = open && pin;
+    moreButton.setAttribute('aria-expanded', String(open));
+  }
+  const moreOpen = () => moreButton.getAttribute('aria-expanded') === 'true';
+
+  moreButton.addEventListener('click', () => (moreOpen() && pinned ? setMore(false) : setMore(true, true)));
+  more.addEventListener('pointerenter', (event) => {
+    if (event.pointerType !== 'touch') setMore(true, pinned);
+  });
+  more.addEventListener('pointerleave', (event) => {
+    if (event.pointerType !== 'touch' && !pinned) leaving = window.setTimeout(() => setMore(false), 160);
+  });
+  document.addEventListener('pointerdown', (event) => {
+    if (!more.contains(event.target as Node)) setMore(false);
+  });
+  more.addEventListener('focusout', (event) => {
+    if (event.relatedTarget && !more.contains(event.relatedTarget as Node)) setMore(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !moreOpen()) return;
+    if (pinned || more.contains(document.activeElement)) moreButton.focus();
+    setMore(false);
   });
 
   // —— 毛玻璃 ——
@@ -85,17 +124,18 @@ const logoSize = { width: Math.round((40 * logo.width) / logo.height), height: 4
 </script>
 
 <style>
-  header { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid rgb(10 37 64 / 7%); background: rgb(255 255 255 / 93%); }
+  header { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid transparent; }
   .inner { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; padding-block: 12px; }
   .brand { flex: none; display: grid; }
   .brand img { grid-area: 1 / 1; }
   .for-dark { opacity: 0; }
   ul { list-style: none; padding: 0; }
-  nav a { position: relative; color: var(--ink); text-decoration: none; }
-  nav a[aria-current] { font-weight: 700; }
+  nav :is(a, button) { position: relative; color: var(--ink); text-decoration: none; }
+  nav button { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+  nav [aria-current] { font-weight: 700; }
   /* 当前栏目和悬停：文字下面一道短线 */
-  nav a::after { content: ''; position: absolute; left: 50%; bottom: 3px; width: 20px; height: 3px; margin-left: -10px; border-radius: 2px; background: var(--teal); opacity: 0; }
-  nav a:hover::after, nav a[aria-current]::after { opacity: 1; }
+  nav :is(a, button)::after { content: ''; position: absolute; left: 50%; bottom: 3px; width: 20px; height: 3px; margin-left: -10px; border-radius: 2px; background: var(--teal); opacity: 0; }
+  nav :is(:hover, [aria-current])::after { opacity: 1; }
   header :focus-visible { outline-color: var(--ink); }
 
   .toggle { display: none; gap: 8px; min-height: 44px; padding: 0 16px; font-size: 15px; }
@@ -103,32 +143,39 @@ const logoSize = { width: Math.round((40 * logo.width) / logo.height), height: 4
   .lines::after { content: ''; position: absolute; inset: 3px 0 auto; border-top: 2px solid; }
 
   /*
-   * 毛玻璃，类名由脚本加。浅色、深色各一层，切换时只变透明度。
+   * 底色单独一层，页头和「更多」面板各有一个。模糊不能写在页头自己身上，
+   * 不然面板套在模糊层里，它后面的内容就模糊不了。
+   * 没有 glass 时是接近不透明的白底；glass 由脚本加，浅色、深色各一层，切换时只变透明度。
    * 底色的比例按最坏情况定：浅色玻璃下面是纯黑、深色玻璃下面是纯白，文字对比度也不低于 4.5。
    */
-  .glass { border-color: transparent; background: none; backdrop-filter: blur(22px) saturate(180%); }
-  .glass::before, .glass::after { content: ''; position: absolute; inset: 0 0 -1px; z-index: -1; border-bottom: 1px solid; pointer-events: none; }
-  .glass::before {
+  .pane { position: absolute; inset: 0 0 -1px; z-index: -1; border-bottom: 1px solid rgb(10 37 64 / 7%); background: rgb(255 255 255 / 93%); }
+  .glass .pane { border: 0; background: none; backdrop-filter: blur(22px) saturate(180%); }
+  .glass .pane::before, .glass .pane::after { content: ''; position: absolute; inset: 0; border: 0 solid; border-bottom-width: 1px; border-radius: inherit; }
+  .glass .pane::before {
     border-color: rgb(10 37 64 / 8%);
     background: linear-gradient(rgb(255 255 255 / 66%), rgb(255 255 255 / 56%));
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 85%), 0 10px 30px -14px rgb(10 37 64 / 18%);
   }
-  .glass::after {
+  .glass .pane::after {
     border-color: rgb(255 255 255 / 12%);
     background: linear-gradient(rgb(10 34 56 / 70%), rgb(6 24 43 / 62%));
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 16%), 0 10px 30px -14px rgb(0 0 0 / 45%);
     opacity: 0;
   }
-  .glass.on-deep::before { opacity: 0; }
-  .glass.on-deep::after, .glass.on-deep .for-dark { opacity: 1; }
+  .glass.on-deep .pane::before { opacity: 0; }
+  .glass.on-deep .pane::after, .glass.on-deep .for-dark { opacity: 1; }
   .glass.on-deep .brand img:first-child { opacity: 0; }
-  .glass.on-deep nav a { color: #fff; }
-  .glass.on-deep nav a::after { background: var(--teal-bright); }
+  .glass.on-deep nav :is(a, button) { color: #fff; }
+  .glass.on-deep nav :is(a, button)::after { background: var(--teal-bright); }
   .glass.on-deep :focus-visible { outline-color: var(--teal-bright); }
   .glass.on-deep .toggle { border-color: rgb(255 255 255 / 40%); background: none; color: #fff; }
   .glass.on-deep .toggle:hover { border-color: #fff; }
-  .settled::before, .settled::after, .settled .brand img { transition: opacity .3s; }
-  .settled :is(nav a, .toggle) { transition: color .3s, border-color .3s, background-color .3s; }
+  .settled .pane::before, .settled .pane::after, .settled .brand img { transition: opacity .3s; }
+  .settled :is(nav a, button) { transition: color .3s, border-color .3s, background-color .3s; }
+
+  /* 手机菜单和没有脚本时，「更多」里的链接和其他栏目平铺在一起 */
+  .more, .panel, .panel ul { display: contents; }
+  .more button, .panel .pane { display: none; }
 
   @media (max-width: 819.98px) {
     :global(.js) .toggle { display: inline-flex; }
@@ -137,26 +184,40 @@ const logoSize = { width: Math.round((40 * logo.width) / logo.height), height: 4
     li { border-bottom: 1px solid var(--line); }
     nav a { display: block; padding: 12px 0; }
     nav a::after { left: 0; bottom: 8px; margin: 0; }
-    /* 展开的菜单里，「联系我们」和其他栏目一样是一行文字 */
-    nav .btn, nav .btn:hover { border: 0; background: none; font-size: inherit; font-weight: inherit; }
-    nav .btn[aria-current] { font-weight: 700; }
     /* 展开后底色更实，栏目不受后面内容干扰 */
-    .glass.open::before { background: rgb(255 255 255 / 95%); }
-    .glass.open::after { background: rgb(6 24 43 / 95%); }
+    .glass.open .pane::before { background: rgb(255 255 255 / 95%); }
+    .glass.open .pane::after { background: rgb(6 24 43 / 95%); }
     .glass.on-deep :is(nav, li) { border-color: rgb(255 255 255 / 16%); }
   }
 
   @media (min-width: 820px) {
-    ul { display: flex; align-items: center; gap: 32px; font-size: 15px; }
-    nav a { display: block; padding: 8px 0; }
-    nav .btn { display: inline-flex; min-height: 42px; padding: 0 20px; border-color: var(--ink); background: var(--ink); color: #fff; font-size: 15px; font-weight: 500; }
-    nav .btn:hover, nav .btn[aria-current] { border-color: var(--teal-text); background: var(--teal-text); color: #fff; }
-    nav .btn[aria-current] { font-weight: 500; }
-    nav .btn::after { content: none; }
-    .glass.on-deep nav .btn { border-color: #fff; background: #fff; color: var(--ink); }
-    .glass.on-deep nav .btn:is(:hover, [aria-current]) { border-color: var(--teal-bright); background: var(--teal-bright); }
-  }
-  @media (min-width: 820px) and (pointer: coarse) {
-    nav .btn { min-height: 44px; }
+    nav > ul { display: flex; align-items: center; gap: 32px; font-size: 15px; }
+    nav :is(a, button) { display: block; padding: 8px 0; }
+
+    :global(.js) .more { position: relative; display: block; }
+    :global(.js) .more button { display: block; padding-right: 15px; }
+    .more button::before { content: ''; position: absolute; right: 1px; top: 50%; width: 6px; height: 6px; margin-top: -5px; border: solid; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+    .more button::after { margin-left: -17.5px; }
+
+    :global(.js) .panel { position: absolute; top: calc(100% + 20px); right: -12px; display: block; width: max-content; min-width: 200px; padding: 6px; visibility: hidden; transform: translateY(-6px); }
+    /* 补上按钮和面板之间的空当，鼠标移过去时不会断 */
+    :global(.js) .panel::before { content: ''; position: absolute; inset: -22px 0 100%; }
+    :global(.js) .panel .pane { display: block; inset: 0; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+    :global(.js) .glass .panel .pane { border: 0; background: none; }
+    .glass .panel .pane::before { border-width: 1px; border-color: rgb(255 255 255 / 70%); background: rgb(255 255 255 / 72%); box-shadow: 0 0 0 1px rgb(10 37 64 / 6%), 0 12px 32px -16px rgb(11 18 32 / 28%); }
+    .glass .panel .pane::after { border-width: 1px; background: rgb(8 30 50 / 72%); box-shadow: 0 12px 32px -16px rgb(0 0 0 / 60%); }
+    /* 淡入淡出放在里面两层上：写在面板上，变的过程中模糊会失效 */
+    :global(.js) .panel ul { display: block; opacity: 0; }
+    :global(.js) .panel .pane { opacity: 0; }
+    :global(.js) .panel a { padding: 9px 12px; border-radius: 8px; }
+    :global(.js) .panel a::after { left: 12px; bottom: 5px; margin: 0; }
+    .panel a:hover { background: rgb(10 37 64 / 6%); }
+    .glass.on-deep .panel a:hover { background: rgb(255 255 255 / 10%); }
+    .panel a:not([aria-current]):hover::after { opacity: 0; }
+    .settled .panel { transition: transform .18s, visibility .18s; }
+    .settled .panel :is(.pane, ul) { transition: opacity .18s; }
+
+    :global(.js) [aria-expanded='true'] + .panel { visibility: visible; transform: none; }
+    :global(.js) [aria-expanded='true'] + .panel :is(.pane, ul) { opacity: 1; }
   }
 </style>

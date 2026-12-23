@@ -1,7 +1,6 @@
 ---
-/** 房间：墙、窗、地面，墙上挂着公司的招牌。比画面宽，镜头左右移也不会露边 */
+/** 房间：墙、窗、地面。比画面宽，镜头左右移也不会露边 */
 import { ink } from './parts';
-import Logo from './Logo.astro';
 interface Props {
   id: string;
   /** 盆栽放在哪里，部件名是 plant */
@@ -20,7 +19,6 @@ const { id, plant } = Astro.props;
         <path d="M30 8L8 40V60L46 8Z" fill="#fff" opacity=".5" />
       </g>
     ))}
-    <Logo kind="full" x={392} y={84} width={196} color="#0a5e63" opacity={0.2} />
   </g>
   <rect x="-400" y="430" width="1800" height="400" fill="#a9d1cf" /><rect x="-400" y="424" width="1800" height="8" fill="#fff" opacity=".75" />
   {plant !== undefined && (

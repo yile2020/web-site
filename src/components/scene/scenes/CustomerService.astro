@@ -54,7 +54,11 @@ import Room from '../Room.astro';
 <Bubble id="ask" x={125} y={246} text="老款能用吗？" side="up" hidden={false} />
 <Bubble id="cheap" x={125} y={246} text="能便宜点吗？" side="up" />
 <Bubble id="again" x={850} y={160} text="又来问我？" side="up" tone="white" />
-<Bubble id="none" x={206} y={240} text="没找到" side="up" tone="amber" />
+<Bubble id="none" x={246} y={238} text="没找到" side="corner" tone="amber" />
+<g data-p="slip" transform="translate(292 352)" visibility="hidden">
+  <rect x="-33" y="-39" width="72" height="86" rx="8" fill={ink} opacity=".14" /><rect x="-36" y="-43" width="72" height="86" rx="8" fill="#fff" /><path d="M-36-35q0-8 8-8H28q8 0 8 8v5H-36Z" fill="#f0a93b" />
+  <text y="17" text-anchor="middle" font-size="42" font-weight="700" fill="#8a5600">?</text><path d="M-20 31H20" stroke="#c6d8db" stroke-width="5" stroke-linecap="round" />
+</g>
 <Bubble id="mine" x={590} y={150} text="这个我来答" side="up" tone="teal" />
 <Bubble id="reply" x={128} y={246} text="能用，先量尺寸" side="up" tone="teal" />
 <g data-p="huh" transform="translate(684 246)" visibility="hidden"><circle r="27" fill="#fde9c0" /><text y="12.500" text-anchor="middle" font-size="36" font-weight="700" fill="#8a5600">?</text></g>
@@ -65,7 +69,7 @@ import Room from '../Room.astro';
   <path d="M-124-64Q-62-80 0-62V66Q-62 48-124 64ZM124-64Q62-80 0-62V66Q62 48 124 64Z" fill="#fff" /><path d="M0-62V66Q-10 60-24 57V-69Q-10-66 0-62Z" fill={ink} opacity=".07" />
   <g fill="none" stroke="#c6d8db" stroke-width="6" stroke-linecap="round"><path d="M-106-38Q-64-48-24-40M-106-18Q-70-26-40-23M-106 2Q-64-8-24 0M-106 22Q-76 16-52 16M24-40Q50-46 72-44M24 38Q64 30 106 38" /></g>
   <g class="mark"><path d="M20-18Q64-28 110-18V12Q64 2 20 12Z" fill="#ffd98a" /><path d="M32-3Q64-11 98-4" fill="none" stroke="#8a5600" stroke-width="6" stroke-linecap="round" /></g>
-  <g class="tab" transform="translate(112 -56)"><rect x="-39" y="-20" width="78" height="40" rx="10" fill="#f0a93b" /><text y="9.500" text-anchor="middle" font-size="27" font-weight="600" fill="#3d2600">12页</text></g>
+  <g class="tab" transform="translate(94 -56)"><rect x="-54" y="-20" width="108" height="40" rx="10" fill="#f0a93b" /><text y="9.500" text-anchor="middle" font-size="27" font-weight="600" fill="#3d2600">第12页</text></g>
 </g>
 
 <g data-p="draft" transform="translate(384 112)">
@@ -76,9 +80,9 @@ import Room from '../Room.astro';
   <g data-p="t2"><rect x="24" y="-82" width="114" height="37" rx="10" fill="#007a70" /><text x="81" y="-54" text-anchor="middle" font-size="27" font-weight="500" fill="#fff">看过了</text></g>
   <text x="-132" y="8" font-size="31" font-weight="600" fill={ink}>能用，先量尺寸</text>
   <g data-p="line" transform="translate(-39 17)"><path d="M0 0Q50 5 124 0" fill="none" stroke="#f0a93b" stroke-width="5" stroke-linecap="round" /></g>
-  <path d="M-132 40Q-122 34-113 40Q-104 34-94 40V66Q-104 60-113 66Q-122 60-132 66Z" fill="#00897e" /><path d="M-113 40V66" stroke="#fff" stroke-width="2.500" />
-  <text x="-86" y="63" font-size="27" fill="#00655c">说明书12页</text>
-  <g data-p="send" transform="translate(101 53)"><rect x="-38" y="-22" width="76" height="44" rx="12" fill="#007a70" /><text y="9.500" text-anchor="middle" font-size="27" font-weight="500" fill="#fff">发送</text></g>
+  <path d="M-136 43Q-129 38-123 43Q-117 38-110 43V64Q-117 59-123 64Q-129 59-136 64Z" fill="#00897e" /><path d="M-123 43V64" stroke="#fff" stroke-width="2" />
+  <text x="-104" y="62.500" font-size="26" fill="#00655c">说明书第12页</text>
+  <g data-p="send" transform="translate(103 53)"><rect x="-38" y="-22" width="76" height="44" rx="12" fill="#007a70" /><text y="9.500" text-anchor="middle" font-size="27" font-weight="500" fill="#fff">发送</text></g>
 </g>
 <g data-p="pen" transform="translate(800 190)" visibility="hidden"><path d="M0 0L6-16L52-62L66-48L20-2Z" fill="#f0a93b" /><path d="M0 0L6-16L20-2Z" fill="#f6cfae" /><path d="M0 0L3-7L8-2Z" fill={ink} /><path d="M46-56L52-62L66-48L60-42Z" fill={ink} /></g>
 <g data-p="tap" transform="translate(0 0)" visibility="hidden"><circle r="34" fill="none" stroke="#00afa0" stroke-width="6" /></g>

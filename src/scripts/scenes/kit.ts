@@ -37,13 +37,13 @@ export class Kit {
   /** 看不见的部件同时设成 display: none，浏览器就不用算它，手机上明显更流畅 */
   to(targets: string | string[], vars: Vars, at: number) {
     const parts = this.many(targets);
-    if (vars.autoAlpha > 0) this.tl.set(parts, { display: 'inline' }, at);
+    if (Number(vars.autoAlpha) > 0) this.tl.set(parts, { display: 'inline' }, at);
     this.tl.to(parts, vars, at);
     if (vars.autoAlpha === 0) this.tl.set(parts, { display: 'none' }, at + Number(vars.duration ?? 0.5));
     return this;
   }
   set(targets: string | string[], vars: Vars, at: number) {
-    this.tl.set(this.many(targets), 'autoAlpha' in vars ? { ...vars, display: vars.autoAlpha > 0 ? 'inline' : 'none' } : vars, at);
+    this.tl.set(this.many(targets), 'autoAlpha' in vars ? { ...vars, display: Number(vars.autoAlpha) > 0 ? 'inline' : 'none' } : vars, at);
     return this;
   }
 

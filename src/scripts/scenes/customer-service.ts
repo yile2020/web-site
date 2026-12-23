@@ -89,7 +89,7 @@ export default function customerService(root: SVGSVGElement): Scene {
   k.look('clerk', 1.1, -0.4, five + 0.3).look('clerk', 0.7, -0.2, five + 1.1, 0.3).look('clerk', 1.2, -0.1, five + 1.5, 0.3).mood('clerk', 'flat', five + 0.4);
   k.set('pen', { x: 777, y: 196 }, five + 1.2).show('pen', five + 1.3, 0.2).to('pen', { x: 901, duration: 0.55, ease: 'none' }, five + 1.55).to('line', { scaleX: 1, duration: 0.55, ease: 'none' }, five + 1.55).hide('pen', five + 2.15, 0.2);
   k.mood('clerk', 'smile', five + 2.1).nod('clerk', five + 2.1).set('t1', { autoAlpha: 0 }, five + 2.4).pop('t2', five + 2.4, { from: 0.8 });
-  k.to('send', { scale: 0.88, duration: 0.12, yoyo: true, repeat: 1 }, five + 3).set('tap', { x: 917, y: 229, scale: 0.5, autoAlpha: 1 }, five + 3.05).to('tap', { scale: 1.6, autoAlpha: 0, duration: 0.45 }, five + 3.06);
+  k.to('send', { scale: 0.88, duration: 0.12, yoyo: true, repeat: 1 }, five + 3).set('tap', { x: 919, y: 229, scale: 0.5, autoAlpha: 1 }, five + 3.05).to('tap', { scale: 1.6, autoAlpha: 0, duration: 0.45 }, five + 3.06);
   k.hide('draft', five + 3.4, 0.3).to('draft', { x: 640, y: 150, scale: 0.4, duration: 0.35, ease: 'power2.in' }, five + 3.35);
   k.camera(360, 250, 1, five + 3.3, 0.8).mood('ann', 'ask', five + 3.2).show('c1', five + 3.4).look('clerk', -0.9, 0.1, five + 3.4);
   k.set('reply', { x: 400, y: 200 }, five + 3.6).pop('reply', five + 3.6, { from: 0.6 }).to('reply', { x: 128, y: 246, duration: 0.6, ease: 'power2.inOut' }, five + 3.65).mood('ann', 'grin', five + 4.2).nod('ann', five + 4.25, 2);
@@ -99,11 +99,12 @@ export default function customerService(root: SVGSVGElement): Scene {
   k.look('bot', 1, 0.2, six + 0.8, 0.3);
   [3, 2, 1].forEach((n, i) => k.drawer('cab', n, true, six + 0.9 + i * 0.3, 0.2).drawer('cab', n, false, six + 1.35 + i * 0.3, 0.2));
   k.arm('bot', 'r', 80, 10, six + 0.9, 0.3).shake('bot', six + 1.9).eyes('bot', 'none', six + 2).look('bot', 0, 0, six + 2.45, 0.2);
-  k.arm('bot', 'l', 58, 46, six + 2.1).arm('bot', 'r', 58, 46, six + 2.1).pop('none', six + 2.5);
-  // 问题递到客服那里
-  k.to('cheap', { x: 590, duration: 0.8, ease: 'power2.inOut' }, six + 2.1).to('cheap', { y: 146, duration: 0.4, ease: 'power2.out' }, six + 2.1).to('cheap', { y: 150, duration: 0.4, ease: 'power2.in' }, six + 2.5).hide('cheap', six + 3.3, 0.15);
-  k.look('clerk', 0, -0.8, six + 2.6).mood('clerk', 'smile', six + 2.6).arm('clerk', 'r', 150, 16, six + 3.3).pop('mine', six + 3.45).look('clerk', -0.9, 0, six + 3.3);
-  k.eyes('bot', 'open', six + 3.4).look('bot', 1, -0.3, six + 3.4).arm('bot', 'l', 18, -20, six + 3.4).mood('ann', 'smile', six + 3.6).nod('ann', six + 3.7);
+  k.arm('bot', 'l', 58, 46, six + 2).arm('bot', 'r', 58, 46, six + 2).pop('none', six + 2.2);
+  // 问题写在纸上，由机器人递给客服；客户那句话留在客户那边
+  k.arm('bot', 'l', 18, -20, six + 2.6).arm('bot', 'r', 92, 10, six + 2.6).pop('slip', six + 2.65, { scale: 0.8 });
+  k.to('slip', { x: 528, duration: 0.7, ease: 'power2.inOut' }, six + 3).to('slip', { y: 262, duration: 0.35, ease: 'power2.out' }, six + 3).to('slip', { y: 296, duration: 0.35, ease: 'power2.in' }, six + 3.35);
+  k.look('clerk', -0.9, 0.7, six + 3.1).arm('clerk', 'r', 150, 16, six + 3.75).pop('mine', six + 3.8).look('clerk', -0.8, 0, six + 3.9);
+  k.eyes('bot', 'open', six + 3).look('bot', 1, -0.3, six + 3).mood('ann', 'smile', six + 4.2).nod('ann', six + 4.3);
   k.tl.to({}, { duration: 0.01 }, end - 0.01);
 
   return { timeline: k.tl, marks: T };

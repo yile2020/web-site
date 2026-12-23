@@ -2,7 +2,7 @@ import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-const files = (dir: string, pattern: string) => glob({ base: `./src/content/${dir}`, pattern });
+const files = (dir: string, pattern: string | string[]) => glob({ base: `./src/content/${dir}`, pattern });
 const md = (dir: string) => files(dir, '*.md');
 
 const base = z.object({
@@ -108,8 +108,29 @@ const cases = defineCollection({
   }),
 });
 
+/** 「关于」页。版式在 pages/about.astro，正文只放技术能力那几段 */
+const about = defineCollection({
+  loader: files('pages', 'about.md'),
+  schema: base.extend({
+    pageTitle: z.string(),
+    /** h1 */
+    heading: z.string(),
+    intro: z.array(z.string()),
+    /** 公司信息。全称、简称、电话、邮箱从 site.config.ts 取 */
+    company: z.object({ city: z.string(), scope: z.string(), note: z.string() }),
+    /** 可以先核对的几样；标题里的 {{cases}}、{{scenarios}} 会换成实际篇数 */
+    proof: item.extend({ cards: z.array(item.extend({ kind: z.string(), path: z.string() })) }),
+    /** 每一步谁负责什么；「待确认」会加粗 */
+    roles: item.extend({ steps: z.array(z.object({ title: z.string(), us: z.string(), you: z.string() })) }),
+    /** 怎么做事；有 rows 的带小示意图 */
+    ways: item.extend({ cards: z.array(item.extend({ rows: z.array(row).optional() })), more: item }),
+    abilities: item.extend({ services: z.array(z.object({ service: reference('services'), text: z.string() })) }),
+    limits: item.extend({ cards: z.array(item) }),
+  }),
+});
+
 const pages = defineCollection({
-  loader: md('pages'),
+  loader: files('pages', ['*.md', '!about.md']),
   schema: base.extend({
     /** 浏览器标题，title 太短、看不出讲什么时才写 */
     pageTitle: z.string().optional(),
@@ -136,4 +157,4 @@ const faq = defineCollection({
   }),
 });
 
-export const collections = { services, scenarios, projects, cases, guides, pages, faq };
+export const collections = { services, scenarios, projects, cases, guides, about, pages, faq };

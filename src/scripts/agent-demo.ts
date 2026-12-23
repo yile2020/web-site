@@ -29,6 +29,9 @@ function card(className: string, title: string, summary: string, ...children: Ch
 }
 const button = (text: string, className: string, onclick: () => void) => el('button', { type: 'button', className, onclick }, text);
 
+/** Safari 没有 requestIdleCallback */
+const whenIdle = (work: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(work, { timeout: 500 }) : setTimeout(work, 50));
+
 export function startDemo(root: HTMLElement) {
   const find = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const talk = find('.demo-talk-log');
@@ -152,27 +155,29 @@ export function startDemo(root: HTMLElement) {
         logs.push([...entries, { what: draft.waiting, result: waitingResult }], [...entries, { what: draft.done, result: refused.result }]);
       }
     }
-    const tallest = (box: HTMLElement, screens: Node[][]) => {
-      const probe = box.cloneNode() as HTMLElement;
-      probe.inert = true;
-      probe.style.cssText = `position:absolute;visibility:hidden;width:${box.clientWidth}px;min-height:0`;
-      box.after(probe);
-      const height = Math.max(...screens.map((nodes) => {
-        probe.replaceChildren(...nodes);
-        return probe.offsetHeight;
+    // 各画面并排放进看不见的一层，只排一次版
+    const boxes = [[talk, talks], [log, logs.map((entries) => entries.map(logItem))]] as const;
+    const probes = boxes.map(([box, screens]) => {
+      const probe = el('div', { inert: true }, ...screens.map((nodes) => {
+        const copy = box.cloneNode() as HTMLElement;
+        copy.style.minHeight = '';
+        copy.append(...nodes);
+        return copy;
       }));
-      probe.remove();
-      box.style.minHeight = `${height}px`;
-    };
-    tallest(talk, talks);
-    tallest(log, logs.map((entries) => entries.map(logItem)));
+      probe.style.cssText = `position:absolute;visibility:hidden;contain:layout;width:${box.clientWidth}px`;
+      return probe;
+    });
+    boxes.forEach(([box], i) => box.after(probes[i]!));
+    const heights = probes.map((probe) => Math.max(...[...probe.children].map((copy) => (copy as HTMLElement).offsetHeight)));
+    probes.forEach((probe) => probe.remove());
+    boxes.forEach(([box], i) => { box.style.minHeight = `${heights[i]}px`; });
   }
 
   let width = 0;
   new ResizeObserver(() => {
     if (talk.clientWidth === width) return;
     width = talk.clientWidth;
-    requestAnimationFrame(reserve); // 在回调里直接改高度，浏览器会报错
+    whenIdle(reserve); // 不在滚动的当口量
   }).observe(talk);
 
   // 连点两下时，第二下会落在刚换上来的内容上，不算数

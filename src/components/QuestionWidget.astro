@@ -225,6 +225,8 @@ const accept = [
   /* 卡片第一次转到面前时，由 Questions.astro 的脚本加上 play，播一次 */
   :global(.play) .pop { animation: widget-pop .38s calc(.12s + var(--i) * .09s) cubic-bezier(.2, .8, .2, 1) backwards; }
   :global(.play) .grow { transform-origin: 0 50%; animation: widget-grow .6s calc(.12s + var(--i) * .09s) cubic-bezier(.2, .8, .2, 1) backwards; }
+  /* 当前这张的小条先分好层，不然每播完一条，整张卡就重画一次 */
+  :global(.pin .active) :is(.pop, .grow) { will-change: transform, opacity; }
   @keyframes widget-pop { from { opacity: .2; transform: scale(.5); } }
   @keyframes widget-grow { from { transform: scaleX(0); } }
 </style>

@@ -90,4 +90,6 @@ npm run check -- --live   # 用同样的规则检查线上地址
 
 ## 许可
 
-代码按 [MIT](LICENSE) 授权。`logo/` 整个文件夹、公司名称和网站文案不在 MIT 授权范围内，见 [LICENSE-CONTENT.md](LICENSE-CONTENT.md)。
+**本仓库公开可见，但不是开源项目。** 只供查看和参考，保留所有权利；未经书面许可，不得复制分发、用于其他网站或项目、部署镜像，也不得使用公司名称和 logo。全文见 [LICENSE](LICENSE)。
+
+第三方内容按各自的许可：开源依赖；`src/assets/fastapi-react-admin/` 的截图（MIT）；logo 英文字形所用的 Chakra Petch 字体（SIL OFL 1.1）。

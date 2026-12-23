@@ -1,0 +1,115 @@
+title: 让 AI 进后台办事
+pageTitle: 智能体进企业后台的案例：不越权、不误改、每步有记录
+description: 把 AI 接进企业后台的项目案例：AI 用登录人的身份查数据，改数据前先列出要改什么，本人确认才执行，每次调用都有记录。代码公开，可以自己核对。
+published: 2026-12-23
+updated: 2026-12-23
+order: 1
+services: [ai, software]
+scenarios: [customer-service, multi-system]
+project: fastapi-react-admin
+cover:
+  lines: [智能体进后台, 能办事，不越权]
+  dark: true
+  title: 让 AI 进后台办事，怎么做到不越权、不误改
+  text: AI 用登录人的身份查数据、改资料。改数据前先列出要改什么，本人点了确认才执行，每次调用都有记录。代码公开，可以自己核对。
+  keywords: [智能体, MCP, 数据权限, 人工确认]
+heading: 让 AI 进后台办事，怎么做到不越权、不误改？
+lead: 把 AI 接进企业后台不难，难的是放心让它动手。这个项目给 AI 定了三条规矩：用你的身份、改前先问、每步留痕。
+hard:
+  title: AI 一旦能动手，问题就变了
+  text: 只回答问题的 AI，说错了还能改口。能改数据的 AI，做错了就已经发生了。
+  cards:
+    - rows:
+        - { name: 普通员工问, value: 全公司的数据 }
+        - { name: AI 用的账号, value: 管理员, tone: warn }
+      title: 谁来问，都能看到全部
+      text: 省事的接法，是给 AI 一个万能账号。结果普通员工也能通过它，问到自己本来看不到的数据。
+      point: 等于给每个人发了一个管理员账号。
+    - rows:
+        - { name: 你说, value: 把小组的人调过去 }
+        - { name: AI 理解成, value: 整个部门, tone: warn }
+      title: 理解错一个词，数据已经改了
+      text: 人说话常常省略。AI 猜错了又直接执行，等发现时，后面的单据可能已经跟着错了。
+      point: 缺的不是更聪明的 AI，是动手前的那一步确认。
+    - rows:
+        - { name: 这条数据谁改的, value: AI, tone: gray }
+        - { name: 谁让它改的, value: 查不到, tone: warn }
+      title: 出了事，说不清是谁做的
+      text: 日志里只写着「AI 修改」，没有是谁让改的、当时要改什么，事后就没法追。
+      point: 没有记录，就没人敢放手用。
+    - rows:
+        - { name: AI 工具 A, value: 接一遍, tone: gray }
+        - { name: AI 工具 B, value: 再接一遍, tone: gray }
+      title: 换个 AI 工具，又要重接
+      text: 每家 AI 的接法不同。为某一家写死的接口，换工具时就要重做。
+      point: AI 换得快，业务系统不该跟着返工。
+compare:
+  title: 我们改的，是 AI 做事的顺序
+  text: 不是把 AI 关起来，而是让它先查、先写、先给你看，确认以后才动手。
+  common:
+    - AI 用一个公共账号
+    - 听懂了就直接改
+    - 日志只记「AI 操作」
+    - 没权限时，和普通报错混在一起
+    - 每个 AI 工具单独接
+  ours:
+    - AI 用当前登录人的身份
+    - 先列出要改什么，本人确认才执行
+    - 每次调用都记录，查得到是谁
+    - 被拒绝的操作单独标出来
+    - 按公开协议 MCP 接，支持它的 AI 工具都能接
+methods:
+  text: 都已经写进代码，可以打开核对。
+  cards:
+    - rows:
+        - { name: 部门经理, value: 只看本部门, tone: ok }
+        - { name: 他让 AI 去查, value: 也只有本部门, tone: ok }
+      title: 你看不到的，AI 也看不到
+      text: 权限管到每一行数据，由后端在查询时过滤。规则读不懂时，一行都不给看。
+      point: AI 的权限，永远不会比你大。
+    - rows:
+        - { name: 测试部负责人, value: 王工改为李工 }
+        - { name: 确认链接, value: 5 分钟内有效 }
+        - { name: 执行, value: 等本人确认, tone: warn }
+      title: 改之前，先告诉你要改什么
+      text: AI 只能发起。系统返回「将要改什么」和一个确认链接，本人登录后点了才执行，链接只能用一次。
+      point: 决定权在人手里。
+    - rows:
+        - { name: 查询部门, value: 成功, tone: ok }
+        - { name: 更换负责人, value: 本人已确认, tone: ok }
+        - { name: 停用角色, value: 已拒绝, tone: warn }
+      title: 做了什么、被拒了什么，都有记录
+      text: 每次调用都留下来。被拒绝的和普通报错分开，方便发现有人在试探权限。
+      point: 出了问题，能一步步查回去。
+    - rows:
+        - { name: 查询、新增、修改, value: 可以开放, tone: ok }
+        - { name: 删除, value: 不提供, tone: gray }
+      title: 危险的事，干脆不开放
+      text: 项目没有提供任何删除类的 AI 操作，整个 AI 入口也默认关闭，需要时再打开。
+      point: 能不冒的险，就不冒。
+flow:
+  title: 一次操作，从头到尾
+  text: 以「给部门换个负责人」为例。
+  steps:
+    - { title: 你说一句话, text: 在你常用的 AI 工具里说，不用学新系统。 }
+    - { title: AI 去查, text: 用你的身份，找到这个部门和新的负责人。 }
+    - { title: 说清改动, text: 从谁改成谁，先写给你看，不执行。 }
+    - { title: 你来确认, text: 打开链接核对，点确认才改；不点，什么都不会变。 }
+    - { title: 执行并记录, text: 改完留下记录，以后随时能查。 }
+questions:
+  - title: 想让员工用一句话查订单、库存，又怕看到不该看的？
+    text: 让 AI 用员工自己的账号去查，沿用现有的权限，不用另外给 AI 配一套。
+  - title: 想让 AI 帮忙建单、改资料，又不敢放手？
+    text: 先停在「AI 起草、人确认」这一档。用一段时间，再看哪些小事可以自动做。
+  - title: 已经有系统了，不想推倒重来？
+    text: 把现有系统的几个操作开放给 AI 就行，从只查不改开始。
+delivered:
+  text: 这个项目已经开源，下面每一条都能自己打开看。
+  items:
+    - { title: 一套能直接用的后台, text: 登录、权限、审批、文件、通知都做好了，AI 入口接在同一套权限上。 }
+    - { title: 公开的源码和文档, text: MIT 许可，部署、开发和每个功能都有说明。 }
+    - { title: 公开的测试报告, text: 用真实浏览器跑测试，主分支每次跑完都会更新。 }
+    - { title: 写清楚的限制, text: 项目自己不带聊天界面，要接外部 AI 工具；两边的账号要由人对应好，对错了就会代表错人。 }
+closing:
+  title: 你的系统，也可以这样接上 AI
+  text: 先选一件每天都在重复的事，从只查不改开始。聊清楚再决定要不要做。

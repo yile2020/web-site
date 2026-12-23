@@ -1,0 +1,119 @@
+title: 智慧社区平台
+pageTitle: 智慧社区平台案例：业主小程序、商户后台和三维大屏
+description: 智慧社区平台的项目案例：业主用小程序，商户用后台，管理方看三维大屏。处理小程序卡顿、大屏换分辨率变形，权限管到每个按钮。
+published: 2026-12-23
+updated: 2026-12-23
+order: 5
+services: [app, software]
+scenarios: [approval-flow]
+cover:
+  lines: [智慧社区, 小程序到大屏]
+  dark: true
+  text: 业主用小程序，商户用后台，管理方看三维大屏。处理了小程序卡顿和大屏在不同分辨率下变形的问题。
+  keywords: [小程序, 商户后台, 三维大屏]
+heading: 从业主手机到三维大屏，社区系统怎么都用得顺？
+lead: 智慧社区项目有三种使用的人：业主用小程序，商户用后台，管理方看大屏。同样是社区的事，三种屏幕要解决的问题完全不同。
+hard:
+  title: 三种人，三种屏幕，三种难处
+  text: 只做好其中一个，另外两边还是会抱怨。
+  cards:
+    - rows:
+        - { name: 小程序, value: 业主在这里, tone: ok }
+        - { name: 商城, value: 是另一套网页, tone: gray }
+      title: 小程序和商城，是两套东西
+      text: 小程序是原生的，商城是网页。业主从这边点到那边，信息要能跟着过去。
+      point: 中间断一下，人就走了。
+    - rows:
+        - { name: 首次打开, value: 全部下载, tone: warn }
+        - { name: 商品列表, value: 全部画出来, tone: warn }
+      title: 内容一多，手机就卡
+      text: 功能越加越多，小程序包越来越大，长列表和图片又一起加载，手机就滑不动了。
+      point: 业主不会怪手机，只会怪你的小程序。
+    - rows:
+        - { name: 这块屏, value: 正常, tone: ok }
+        - { name: 换一块屏, value: 变形, tone: warn }
+      title: 大屏换个地方就变形
+      text: 每块大屏的分辨率不一样。在这块屏上调好的画面，换一块就可能挤在一起或留出黑边。
+      point: 大屏往往是给来访的人看的，不能出错。
+    - rows:
+        - { name: 普通人员, value: 看得到, tone: warn }
+        - { name: 重要操作, value: 也点得到, tone: warn }
+      title: 不该点的按钮，也摆在那里
+      text: 只控制能不能进页面还不够。同一个页面里，有的人只能看，有的人才能改。
+      point: 权限要管到按钮，不能只管到大门。
+compare:
+  title: 按使用的人来做，不按技术来分
+  text: 先看这个人站在哪、用什么屏幕、怕出什么问题。
+  common:
+    - 小程序和商城各走各的
+    - 一打开就把全部内容装进来
+    - 大屏只按一种分辨率做
+    - 权限只管到页面
+    - 老代码能跑就不动
+  ours:
+    - 两边打通，信息能传过去
+    - 先装要用的，看到哪加载到哪
+    - 按不同分辨率适配
+    - 权限管到每一个按钮
+    - 商户后台逐步换成新写法，方便以后改
+methods:
+  text: 分别对应业主、商户和管理方。
+  cards:
+    - rows:
+        - { name: 小程序, value: 传出信息, tone: ok }
+        - { name: 商城网页, value: 接着办, tone: ok }
+      title: 小程序和商城接起来
+      text: 商城网页放进小程序里打开，两边互相传消息，业主不用跳出去。
+      point: 业主只觉得自己在用一个小程序。
+    - rows:
+        - { name: 看得见的, value: 加载, tone: ok }
+        - { name: 还没滑到的, value: 先不加载, tone: gray }
+      title: 看到哪，加载到哪
+      text: 小程序分成几包，要用才下载；长列表只画屏幕里的几条；图片滑到了再加载。
+      point: 手机一次只干一点活，就不卡了。
+    - rows:
+        - { name: 小屏, value: 正常, tone: ok }
+        - { name: 超宽屏, value: 正常, tone: ok }
+      title: 三维大屏，换屏不变形
+      text: 社区用三维画面呈现，并针对不同分辨率做了适配。
+      point: 换一块屏幕，不用重新做一遍。
+    - rows:
+        - { name: 查看, value: 可以, tone: ok }
+        - { name: 修改, value: 没有权限, tone: gray }
+      title: 权限管到按钮
+      text: 每个按钮都能单独设权限，没有权限的人看不到，也就不会误点。
+      point: 能看到的，就是能做的。
+flow:
+  title: 业主点开一件商品，从头到尾
+  text: 业主只点了一下，手机上分五步完成。
+  steps:
+    - { title: 点进商城, text: 先下载商城要用的这一包。 }
+    - { title: 传过信息, text: 小程序把需要的信息交给商城网页。 }
+    - { title: 打开列表, text: 只画屏幕里看得到的几条。 }
+    - { title: 往下滑, text: 滑到哪，图片加载到哪。 }
+    - { title: 接着操作, text: 全程都在小程序里。 }
+questions:
+  - title: 小程序用的人多了，开始有人说卡？
+    text: 先看包有多大、列表一次画多少条、图片是不是一起加载，常见的卡顿多半在这三处。
+  - title: 大屏在公司好好的，到现场就变形？
+    text: 开工前先问清楚现场屏幕的尺寸和分辨率，按几种情况分别适配。
+  - title: 后台权限只分「能进」和「不能进」？
+    text: 把要紧的几个按钮先单独管起来，比如修改、导出和删除。
+delivered:
+  text: 由我们团队核心成员主导开发。
+  items:
+    - { title: 业主小程序, text: 和商城打通，处理了长列表和图片造成的卡顿。 }
+    - { title: 商户后台, text: 旧代码换成新写法，后面加功能更容易。 }
+    - { title: 三维可视化大屏, text: 适配不同分辨率。 }
+    - { title: 按钮级权限, text: 同一个页面，不同的人能做的事不同。 }
+idea:
+  title: 放到现在，报修可以先交给智能体
+  text: 业主说一句「楼道灯坏了」，智能体问清位置，起草一张报修单。物业确认后才派人，进度再告诉业主。
+  window: 楼道灯坏了
+  rows:
+    - { name: 位置, value: 已问清, tone: ok }
+    - { name: 报修单, value: AI 起草, tone: ok }
+    - { name: 派人维修, value: 物业确认后, tone: warn }
+closing:
+  title: 你的系统，给几种人用？
+  text: 说说谁在用、用什么设备、常抱怨什么，我们从抱怨多的那个开始。

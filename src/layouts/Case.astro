@@ -1,0 +1,186 @@
+---
+/** 项目案例的详情页，五篇共用。文字在 src/content/cases/，这里只管版式 */
+import { getEntry, type CollectionEntry } from 'astro:content';
+import { site } from '../../site.config';
+import Button from '../components/Button.astro';
+import CaseScreen from '../components/CaseScreen.astro';
+import Crumbs from '../components/Crumbs.astro';
+import MiniWindow from '../components/MiniWindow.astro';
+import Phrase from '../components/Phrase.astro';
+import PointCards from '../components/PointCards.astro';
+import SectionHead from '../components/SectionHead.astro';
+import { scenarioLinks, serviceLinks } from '../lib/content';
+import { article, breadcrumbs } from '../lib/schema';
+import { href } from '../lib/url';
+import Base from './Base.astro';
+
+interface Props { entry: CollectionEntry<'cases'> }
+const { id, data } = Astro.props.entry;
+const { title, description, heading, lead, hard, compare, methods, flow, questions, delivered, idea, closing } = data;
+const path = `/projects/${id}/`;
+const crumbs = [{ name: '首页', path: '/' }, { name: '项目案例', path: '/projects/' }, { name: title, path }];
+const project = data.project && await getEntry(data.project);
+const related = [
+  { heading: '相关的服务', links: await serviceLinks(data.services) },
+  { heading: '相关方案示例', links: await scenarioLinks(data.scenarios) },
+  ...(project ? [{ heading: '开源项目', links: [{ name: project.data.title, path: `/projects/${project.id}/` }] }] : []),
+];
+---
+<Base
+  title={`${data.pageTitle} - ${site.name}`}
+  {description}
+  {path}
+  type="article"
+  schema={[article({ ...data, title: heading, path }), breadcrumbs(crumbs)]}
+>
+  <div class="opening">
+    <div class="wrap">
+      <Crumbs {crumbs} align="start" />
+      <div class="pair">
+        <div>
+          <h1><Phrase text={heading} /></h1>
+          <p>{lead}</p>
+          <div class="actions">
+            <Button href={href('/contact/')}>说说你的需求</Button>
+            {project?.data.source
+              ? <Button href={project.data.source.repo} variant="plain">看源码</Button>
+              : <Button href={href('/projects/')} variant="plain">看其他案例</Button>}
+          </div>
+        </div>
+        <figure>
+          <CaseScreen {id} />
+          <figcaption>本页界面均为示意，不是系统截图</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+
+  <section class="wrap section">
+    <SectionHead title={hard.title} text={hard.text} />
+    <PointCards cards={hard.cards} />
+  </section>
+
+  <section class="section deep">
+    <div class="wrap">
+      <SectionHead title={compare.title} text={compare.text} />
+      <div class="compare">
+        <div class="common"><h3>常见的做法</h3><ul>{compare.common.map((text) => <li>{text}</li>)}</ul></div>
+        <div class="ours"><h3>这个项目的做法</h3><ul>{compare.ours.map((text) => <li>{text}</li>)}</ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <SectionHead title="四个关键做法" text={methods.text} />
+    <PointCards cards={methods.cards} />
+  </section>
+
+  <section class="wrap section flush">
+    <SectionHead title={flow.title} text={flow.text} />
+    <ol>{flow.steps.map(({ title, text }) => <li class="rise"><h3>{title}</h3><p>{text}</p></li>)}</ol>
+  </section>
+
+  <section class="section tint">
+    <div class="wrap">
+      <SectionHead title="你是不是也在想这些" text="如果有一条说中了，这套做法就值得参考。" />
+      <ul class="asks">{questions.map(({ title, text }) => <li><h3>{title}</h3><p>{text}</p></li>)}</ul>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <SectionHead title="交付了什么" text={delivered.text} />
+    <ul class="delivered">{delivered.items.map(({ title, text }) => <li class="rise"><h3>{title}</h3><p>{text}</p></li>)}</ul>
+    <div class="related">
+      {related.map(({ heading, links }) => (
+        <div>
+          <h3>{heading}</h3>
+          <ul>{links.map((link) => <li><a href={href(link.path)}>{link.name}</a></li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  {idea && (
+    <section class="section deep">
+      <div class="wrap pair">
+        <div class="idea">
+          <h2><Phrase text={idea.title} /></h2>
+          <p>{idea.text}</p>
+          <p class="note">这是我们的建议，不是这个项目里已有的功能。</p>
+        </div>
+        <MiniWindow title={idea.window} badge="设想" tone="gray" rows={idea.rows} big />
+      </div>
+    </section>
+  )}
+
+  <section class="section closing">
+    <div class="wrap">
+      <h2><Phrase text={closing.title} /></h2>
+      <p>{closing.text}</p>
+      <Button href={href('/contact/')}>说说你的需求</Button>
+    </div>
+  </section>
+</Base>
+
+<style>
+  ul, ol { padding: 0; list-style: none; }
+  .opening { padding-block: 28px clamp(48px, 6vw, 88px); background: linear-gradient(#fff, #eaf5f4); }
+  .pair { display: grid; gap: 40px; align-items: center; }
+  .pair > * { min-width: 0; }
+  h1 { font-size: clamp(32px, 3.7vw, 50px); font-weight: 500; }
+  .opening p { margin-top: 18px; color: var(--muted); font-size: 17px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 28px; }
+  figure { margin: 0; }
+  figcaption { margin-top: 14px; color: var(--muted); font-size: 13px; text-align: center; }
+  .flush { padding-top: 0; }
+
+  .compare { display: grid; gap: 20px; }
+  .compare > div { padding: 26px 24px; border-radius: 22px; }
+  .compare h3 { margin-bottom: 14px; font-size: 21px; }
+  .compare li { position: relative; padding: 13px 0 13px 28px; border-top: 1px solid #1d3a50; }
+  .compare li::before { content: ''; position: absolute; left: 4px; top: 27px; width: 11px; height: 2px; background: #6f8799; }
+  .common { border: 1px solid #27455c; background: #0a2236; }
+  .common li { color: var(--on-deep); }
+  .ours { background: var(--paper); color: var(--ink); }
+  .ours li { border-color: #d6e5e6; }
+  .ours li::before { top: 19px; width: 7px; height: 13px; border: solid var(--teal-text); border-width: 0 2.5px 2.5px 0; background: none; transform: rotate(42deg); }
+
+  ol { display: grid; gap: 14px; counter-reset: step; }
+  ol li { counter-increment: step; display: grid; grid-template-columns: 34px 1fr; column-gap: 16px; padding: 22px; border-radius: 18px; background: var(--paper); }
+  ol li::before { content: counter(step); display: grid; place-items: center; grid-row: 1 / 3; width: 34px; height: 34px; border-radius: 50%; background: var(--teal-text); color: #fff; font-weight: 600; }
+  ol h3 { font-size: 18px; line-height: 34px; }
+  ol p { margin-top: 2px; color: var(--muted); font-size: 15px; }
+
+  .asks li { display: grid; gap: 8px 40px; padding-block: 26px; border-top: 1px solid #d3e2e3; }
+  .asks h3 { font-size: 21px; }
+  .asks p { color: var(--muted); }
+
+  .delivered { display: grid; gap: 20px; }
+  .delivered li { padding: 24px 28px 26px; border: 1px solid #dbe8e9; border-radius: 22px; }
+  .delivered h3 { font-size: 21px; }
+  .delivered p { margin-top: 8px; color: var(--muted); }
+  .related { display: grid; gap: 24px 40px; margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--line); }
+  .related h3 { font-size: 16px; }
+  .related a { display: inline-block; padding-block: 5px; }
+
+  .idea p { margin-top: 16px; color: var(--on-deep); font-size: 17px; }
+  .idea .note { font-size: 14px; }
+  .closing { text-align: center; background: linear-gradient(#eaf5f4, #fff); }
+  .closing p { max-width: 42em; margin: 12px auto 28px; color: var(--muted); font-size: 17px; text-wrap: balance; }
+
+  @media (min-width: 760px) {
+    .compare > div { padding: 30px 32px; }
+    .related { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  }
+  @media (min-width: 900px) {
+    .compare, .delivered { grid-template-columns: 1fr 1fr; }
+    .asks li { grid-template-columns: 5fr 7fr; }
+  }
+  @media (min-width: 1000px) { .pair { grid-template-columns: 1fr 1fr; gap: 64px; } }
+  @media (min-width: 1100px) {
+    ol { grid-template-columns: repeat(5, 1fr); }
+    ol li { display: block; }
+    ol h3 { margin-top: 14px; line-height: 1.35; }
+    ol p { margin-top: 6px; }
+  }
+</style>

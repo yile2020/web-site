@@ -42,7 +42,7 @@ const at = (i: number, delay = 0) => `--d:${(0.43 + i * 0.29 + delay).toFixed(2)
     {fields.map(({ name, bar, warn }, i) => (
       <p class:list={['pop', { warn }]} style={`${at(i, 0.38)};--from:translateX(-8px)`}>
         {name}
-        {bar ? <i class="bar dark grow" style={`width:${bar[1]};${at(i, 0.46)}`}></i> : <em>看不清，请核对</em>}
+        {bar ? <i class="bar dark grow" style={`width:${bar[1]};${at(i, 0.46)}`}></i> : <em>看不清，待核对</em>}
         <span class="state pop" style={`${at(i, 0.72)};--from:scale(.3)`}><Icon name={warn ? 'alert' : 'check'} /></span>
       </p>
     ))}

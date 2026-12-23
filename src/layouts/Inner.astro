@@ -3,13 +3,16 @@
 import { site } from '../../site.config';
 import Backdrop from '../components/Backdrop.astro';
 import ContactBand from '../components/ContactBand.astro';
+import Crumbs from '../components/Crumbs.astro';
 import Phrase from '../components/Phrase.astro';
 import { breadcrumbs, type Crumb } from '../lib/schema';
-import { href } from '../lib/url';
 import Base from './Base.astro';
 
 interface Props {
+  /** 面包屑里的名称，也是默认的 h1 */
   title: string;
+  /** 浏览器标题，title 太短、看不出讲什么时才写 */
+  pageTitle?: string;
   /** h1，默认和 title 相同 */
   heading?: string;
   description: string;
@@ -23,19 +26,14 @@ interface Props {
   contact?: boolean;
 }
 
-const { title, heading = title, description, lead, path, parents = [], type, schema = [], contact = true } = Astro.props;
+const { title, pageTitle = title, heading = title, description, lead, path, parents = [], type, schema = [], contact = true } = Astro.props;
 const crumbs = [{ name: '首页', path: '/' }, ...parents, { name: title, path }];
 ---
-<Base title={`${title} - ${site.name}`} {description} {path} {type} schema={[...schema, breadcrumbs(crumbs)]}>
+<Base title={`${pageTitle} - ${site.name}`} {description} {path} {type} schema={[...schema, breadcrumbs(crumbs)]}>
   <div class="head">
     <Backdrop />
     <div class="wrap">
-      <nav aria-label="当前位置">
-        <ol>
-          {crumbs.slice(0, -1).map((crumb) => <li><a href={href(crumb.path)}>{crumb.name}</a></li>)}
-          <li aria-current="page">{title}</li>
-        </ol>
-      </nav>
+      <Crumbs {crumbs} />
       <slot name="tag" />
       <h1><Phrase text={heading} /></h1>
       {lead && <p class="lead">{lead}</p>}
@@ -47,8 +45,5 @@ const crumbs = [{ name: '首页', path: '/' }, ...parents, { name: title, path }
 
 <style>
   .head { position: relative; isolation: isolate; padding-block: 28px clamp(72px, 9vw, 120px); text-align: center; }
-  ol { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; list-style: none; padding: 0; margin-bottom: clamp(32px, 5vw, 64px); font-size: 14px; color: var(--muted); }
-  li:not(:last-child)::after { content: '/'; margin-inline: 10px; color: #7d91a3; }
-  li a { display: inline-block; padding-block: 3px; }
   .lead { text-wrap: balance; max-width: 40em; margin: 18px auto 0; color: var(--muted); font-size: 18px; }
 </style>

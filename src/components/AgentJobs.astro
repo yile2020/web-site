@@ -1,0 +1,49 @@
+---
+/** 智能体服务页：几个岗位的例子。path 指向已有的场景方案，没有对应方案的不写 */
+import { href } from '../lib/url';
+import SectionHead from './SectionHead.astro';
+
+const jobs: { title: string; text: string; tags: string[]; path?: string }[] = [
+  { title: '采购：新物料先查重', text: '提申请时，智能体先找出已有的相近物料，顺手翻译好名称和规格。申请人看过再提交，审批人一次审完整张单。', tags: ['查重', '翻译', '人来审批'] },
+  { title: '客服：答不了的自动转人', text: '从帮助文档里找答案并标出处。员工点「没解决」就转成工单，处理结果再补回文档。', tags: ['知识库', '标出处', '转工单'], path: '/scenarios/customer-service/' },
+  { title: '研发：上线前先过一遍', text: '智能体先看代码改动和数据库脚本，写出风险和建议。脚本先试跑再撤回，由负责人决定能不能上。', tags: ['代码评审', '脚本试跑', '人来放行'] },
+  { title: '管理：一句话查几个系统', text: '问「这个客户的货发了没有」，智能体分别去查订单和物流，拼成一句回答，并列出数据来源。', tags: ['跨系统', '只读', '按权限'], path: '/scenarios/multi-system/' },
+];
+---
+<section class="section deep">
+  <div class="wrap">
+    <SectionHead title="智能体能帮哪些岗位" text="都是方案示例，不是客户案例。" />
+    <ul class="jobs">
+      {jobs.map(({ title, text, tags, path }) => (
+        <li>
+          <h3>{path ? <a class="cover" href={href(path)}>{title}</a> : title}</h3>
+          <p>{text}</p>
+          <div>
+            <ul>{tags.map((tag) => <li>{tag}</li>)}</ul>
+            {path && <span class="arrow" aria-hidden="true">看方案示例</span>}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  ul { padding: 0; list-style: none; }
+  .jobs { display: grid; gap: 18px; }
+  .jobs > li { position: relative; display: flex; flex-direction: column; padding: 26px 24px; border: 1px solid #1d3a50; border-radius: var(--radius); background: linear-gradient(140deg, #0b2a3f, #082035); }
+  h3 { font-size: 23px; }
+  p { margin-block: 10px 18px; color: var(--on-deep); }
+  li div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; }
+  li ul { display: flex; flex-wrap: wrap; gap: 8px; }
+  li li { padding: 3px 12px; border-radius: 7px; background: rgb(34 221 203 / 13%); color: var(--teal-bright); font-size: 14px; }
+  .arrow { color: var(--teal-bright); font-size: 15px; }
+  .jobs > li:hover .arrow::after { transform: translateX(4px); }
+  a.cover:focus-visible::before { outline-color: var(--teal-bright); }
+  /* 后面的正文离深色区块远一点 */
+  section + :global(.split) { padding-top: clamp(64px, 7vw, 96px); }
+  @media (min-width: 900px) {
+    .jobs { grid-template-columns: 1fr 1fr; }
+    .jobs > li { padding: 30px 32px; }
+  }
+</style>

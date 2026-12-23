@@ -5,14 +5,15 @@ import { defineConfig } from 'astro/config';
 import { site } from './site.config.ts';
 import { absoluteUrl, href } from './src/lib/url.ts';
 
-/** 从 Markdown 的 updated 字段取真实更新日期，写进 sitemap */
+/** 从内容文件的 updated 字段取真实更新日期，写进 sitemap */
 function contentDates(): Map<string, string> {
   const dates = new Map<string, string>();
-  for (const dir of ['services', 'scenarios', 'projects', 'guides', 'pages']) {
+  const parents: Record<string, string> = { pages: '', cases: '/projects' };
+  for (const dir of ['services', 'scenarios', 'projects', 'cases', 'guides', 'pages']) {
     for (const file of readdirSync(`src/content/${dir}`)) {
       const updated = readFileSync(`src/content/${dir}/${file}`, 'utf8').match(/^updated: (\S+)/m)?.[1];
-      const slug = file.replace(/\.md$/, '');
-      if (updated) dates.set(absoluteUrl(dir === 'pages' ? `/${slug}/` : `/${dir}/${slug}/`), updated);
+      const slug = file.replace(/\.\w+$/, '');
+      if (updated) dates.set(absoluteUrl(`${parents[dir] ?? `/${dir}`}/${slug}/`), updated);
     }
   }
   return dates;

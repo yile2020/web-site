@@ -1,0 +1,13 @@
+---
+/** 项目案例的详情页；开源项目那一页在 [id].astro */
+import type { CollectionEntry } from 'astro:content';
+import Case from '../../layouts/Case.astro';
+import { getCases } from '../../lib/content';
+
+export async function getStaticPaths() {
+  return (await getCases()).map((entry) => ({ params: { case: entry.id }, props: { entry } }));
+}
+
+interface Props { entry: CollectionEntry<'cases'> }
+---
+<Case entry={Astro.props.entry} />

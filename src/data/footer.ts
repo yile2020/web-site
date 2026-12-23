@@ -38,7 +38,7 @@ export const footer: { title: string; path?: string; links: { name: string; path
   {
     title: '了解我们',
     links: [
-      { name: '项目', path: '/projects/' },
+      { name: '项目案例', path: '/projects/' },
       { name: '合作方式', path: '/cooperation/' },
       { name: '常见问答', path: '/faq/' },
       { name: '关于', path: '/about/' },

@@ -26,7 +26,7 @@ const links = (await getGuides())
   parents={[{ name: '指南', path: '/guides/' }]}
   schema={[article({ ...data, path })]}
 >
-  <Split related={{ heading: '其他指南', links }}>
+  <Split related={[{ heading: '其他指南', links }]}>
     <div class="conclusion">
       <h2>先说结论</h2>
       <p>{data.conclusion}</p>

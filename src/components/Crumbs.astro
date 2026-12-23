@@ -1,0 +1,19 @@
+---
+/** 面包屑，末项是本页。边距和左右对齐由外面定 */
+import type { Crumb } from '../lib/schema';
+import { href } from '../lib/url';
+interface Props { crumbs: Crumb[]; align?: 'center' | 'start' }
+const { crumbs, align = 'center' } = Astro.props;
+---
+<nav aria-label="当前位置">
+  <ol style={`justify-content:${align}`}>
+    {crumbs.slice(0, -1).map((crumb) => <li><a href={href(crumb.path)}>{crumb.name}</a></li>)}
+    <li aria-current="page">{crumbs.at(-1)!.name}</li>
+  </ol>
+</nav>
+
+<style>
+  ol { display: flex; flex-wrap: wrap; align-items: baseline; list-style: none; padding: 0; margin-bottom: clamp(32px, 5vw, 64px); font-size: 14px; color: var(--muted); }
+  li:not(:last-child)::after { content: '/'; margin-inline: 10px; color: #7d91a3; }
+  li a { display: inline-block; padding-block: 3px; }
+</style>

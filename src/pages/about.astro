@@ -10,7 +10,7 @@ const { Content } = await render(entry);
 const links = (await getServices()).map(({ id, data }) => ({ name: data.title, path: `/services/${id}/` }));
 ---
 <Inner {...entry.data} path="/about/" schema={[organization()]}>
-  <Split related={{ heading: '我们的服务', links }}>
+  <Split related={[{ heading: '我们的服务', links }]}>
     <div class="prose"><Content /></div>
   </Split>
 </Inner>

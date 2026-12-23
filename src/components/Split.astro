@@ -2,16 +2,21 @@
 /** 正文 + 右侧相关链接（手机上排到正文后面） */
 import { href } from '../lib/url';
 interface Props {
-  related: { heading: string; links: { name: string; path: string }[] };
+  /** 几组链接，空的一组不显示 */
+  related: { heading: string; links: { name: string; path: string }[] }[];
 }
-const { related } = Astro.props;
+const groups = Astro.props.related.filter(({ links }) => links.length > 0);
 ---
 <div class="wrap section split">
   <div class="main"><slot /></div>
-  {related.links.length > 0 && (
+  {groups.length > 0 && (
     <aside class="card">
-      <h2>{related.heading}</h2>
-      <ul>{related.links.map((link) => <li><a href={href(link.path)}>{link.name}</a></li>)}</ul>
+      {groups.map(({ heading, links }) => (
+        <>
+          <h2>{heading}</h2>
+          <ul>{links.map((link) => <li><a href={href(link.path)}>{link.name}</a></li>)}</ul>
+        </>
+      ))}
     </aside>
   )}
 </div>
@@ -21,6 +26,7 @@ const { related } = Astro.props;
   .main { min-width: 0; }
   aside { align-self: start; padding: 24px 28px; }
   aside h2 { font-size: 18px; }
+  ul + h2 { margin-top: 24px; }
   ul { list-style: none; padding: 0; margin-top: 10px; }
   li a { display: inline-block; padding-block: 5px; }
   @media (min-width: 940px) {

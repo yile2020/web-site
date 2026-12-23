@@ -9,7 +9,7 @@ import Base from '../layouts/Base.astro';
 import { phone } from '../lib/phone';
 import { breadcrumbs } from '../lib/schema';
 
-const { title, description, lead } = (await getEntry('pages', 'contact'))!.data;
+const { title, pageTitle = title, description, lead } = (await getEntry('pages', 'contact'))!.data;
 const { wecom, wecomQr, email, address } = site.contact;
 
 const images = import.meta.glob<{ default: ImageMetadata }>('../assets/contact/*.{png,jpg,jpeg,webp,svg}', { eager: true });
@@ -33,7 +33,7 @@ const trails = Array.from({ length: 16 }, (_, i) => ({
 }));
 ---
 <Base
-  title={`${title} - ${site.name}`}
+  title={`${pageTitle} - ${site.name}`}
   {description}
   path="/contact/"
   schema={[breadcrumbs([{ name: '首页', path: '/' }, { name: title, path: '/contact/' }])]}

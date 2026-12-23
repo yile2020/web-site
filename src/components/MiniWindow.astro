@@ -1,0 +1,36 @@
+---
+/** 用 HTML 画的小窗口，案例和智能体的示意图都用它。用到的地方要写明「界面为示意」 */
+import type { Row } from '../content.config';
+import MiniRows from './MiniRows.astro';
+interface Props {
+  title?: string;
+  /** 标题右边的状态 */
+  badge?: string;
+  tone?: Row['tone'];
+  rows?: readonly Row[];
+  /** 首屏用的大一号 */
+  big?: boolean;
+  /** 窗口底部画出来的按钮，末一个是主按钮。只是画，点不了 */
+  buttons?: string[];
+}
+const { title, badge, tone = 'ok', rows, big = false, buttons } = Astro.props;
+---
+<div class:list={['mini-window', { big }]}>
+  {title && <p class="bar"><b>{title}</b>{badge && <span class:list={['mini-chip', tone]}>{badge}</span>}</p>}
+  <div class="inside">
+    {rows && <MiniRows {rows} />}
+    <slot />
+    {buttons && <p class="buttons"><slot name="hint" />{buttons.map((name, i) => <span class:list={['mini-button', { on: i === buttons.length - 1 }]} aria-hidden="true">{name}</span>)}</p>}
+  </div>
+</div>
+
+<style>
+  .mini-window { border: 1px solid #dbe8e9; border-radius: 12px; background: #fff; box-shadow: 0 16px 34px -20px rgb(10 37 64 / 40%); color: var(--ink); font-size: 14px; line-height: 1.5; }
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 14px; border-bottom: 1px solid #e8f0f1; }
+  .bar b { font-weight: 600; }
+  .inside { padding: 10px 16px; }
+  .buttons { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-block: 10px 4px; }
+  .big { border-radius: 18px; font-size: 15px; }
+  .big .bar { padding: 14px 20px; }
+  .big .inside { padding: 14px 20px 18px; }
+</style>

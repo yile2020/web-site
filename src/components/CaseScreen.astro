@@ -1,0 +1,75 @@
+---
+/** 每篇案例的界面示意，列表页的封面和详情页的首屏都用。用 HTML 和 SVG 画，不是系统截图。
+    按案例文件名对应，加案例时在这里补一张 */
+import type { Row } from '../content.config';
+import MiniRows from './MiniRows.astro';
+import MiniWindow from './MiniWindow.astro';
+
+interface Props { id: string; cover?: boolean }
+const { id, cover = false } = Astro.props;
+const big = !cover;
+
+const agentRows: Row[] = [
+  { name: '要做的事', value: '更换部门负责人' },
+  { name: '将要改什么', value: '测试部：王工 → 李工' },
+  { name: '以谁的身份', value: '当前登录的人' },
+  { name: '确认链接', value: '5 分钟内有效，只能用一次' },
+];
+---
+{id === 'ai-agent' && (
+  <MiniWindow title="AI 准备修改数据" badge="等你确认" tone="warn" rows={agentRows} buttons={['确认执行']} big>
+    <small slot="hint">不确认就不会执行</small>
+  </MiniWindow>
+)}
+{id === 'power-market' && (
+  <MiniWindow title="变电站接线图" badge={cover ? '可编辑' : '大模型已排好'} buttons={cover ? undefined : ['重新排', '手动调整']} {big}>
+    <svg viewBox="0 0 240 150" fill="none" stroke="#0a2540" stroke-width="1.6" aria-hidden="true">
+      <path d="M10 28h220M10 88h220" stroke="#00afa0" stroke-width="4" />
+      <path d="M45 28v14M45 58v30M120 28v14M120 58v30M195 28v14M195 58v30M80 88v20M160 88v20M80 130v14M160 130v14" />
+      <g fill="#fff">
+        <path d="M38 42h14v16H38zM113 42h14v16h-14zM188 42h14v16h-14z" />
+        <circle cx="80" cy="115" r="8" /><circle cx="80" cy="125" r="8" /><circle cx="160" cy="115" r="8" /><circle cx="160" cy="125" r="8" />
+      </g>
+    </svg>
+  </MiniWindow>
+)}
+{id === 'essay' && (
+  <MiniWindow title={cover ? '作文测评' : '联考统计'} badge={cover ? '已完成' : '已提前汇总'} buttons={cover ? undefined : ['看单篇', '看全体']} {big}>
+    {cover ? <p class="lines"><i style="width:92%"></i><i style="width:78%" class="key"></i><i style="width:86%"></i><i style="width:60%"></i></p> : <MiniRows rows={[{ name: '参加人数', value: '上万人' }]} />}
+    <ul class="bars">{[['内容', 62], ['结构', 48], ['语言', 55]].map(([name, width]) => <li>{name}<i style={`width:${width}%`}></i></li>)}</ul>
+  </MiniWindow>
+)}
+{id === 'industry-platform' && (
+  <MiniWindow title="业务平台" badge="8 个系统" tone="gray" {big}>
+    <ul class:list={['systems', { narrow: cover }]}>
+      {['仓储', '客户', '生产'].map((name, i) => <li class:list={['mini-button', { on: i === 0 }]}>{name}</li>)}
+      {Array.from({ length: 5 }, () => <li class="mini-button" aria-hidden="true"><i></i></li>)}
+    </ul>
+    {!cover && <MiniRows rows={[{ name: '当前打开', value: '仓储' }, { name: '共用组件', value: '15 个以上', tone: 'ok' }]} />}
+  </MiniWindow>
+)}
+{id === 'smart-community' && (
+  <MiniWindow title="社区总览" badge="三维" {big}>
+    <svg viewBox="0 0 240 150" aria-hidden="true">
+      <path d="M20 118l100-44 100 44-100 32z" fill="#e3f3f1" />
+      <g stroke="#fff" stroke-width=".8">
+        <path d="M62 108V62l20-9 20 9v46l-20 8z" fill="#22ddcb" /><path d="M82 116V70l20-8v46z" fill="#00897e" />
+        <path d="M118 106V34l20-9 20 9v72l-20 8z" fill="#5fcfc5" /><path d="M138 114V42l20-8v72z" fill="#007a70" />
+        <path d="M164 118V80l18-8 18 8v38l-18 8z" fill="#a8e6df" /><path d="M182 126V88l18-8v38z" fill="#3aa99f" />
+      </g>
+    </svg>
+  </MiniWindow>
+)}
+
+<style>
+  svg { width: 100%; }
+  small { margin-right: auto; color: var(--muted); font-size: 13px; }
+  ul { padding: 0; list-style: none; }
+  i { display: block; height: 6px; border-radius: 3px; background: #dfe7e9; }
+  .lines { display: grid; gap: 8px; margin-block: 6px 10px; }
+  .lines .key, .bars i { background: #8fd3cc; }
+  .bars li { display: flex; justify-content: space-between; align-items: center; padding-block: .55em; border-top: 1px solid #e9f0f1; }
+  .systems { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-block: 4px 12px; text-align: center; }
+  .systems.narrow { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .systems i { margin-block: .6em; }
+</style>

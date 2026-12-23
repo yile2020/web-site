@@ -1,0 +1,14 @@
+---
+/** 示意图里的几行「名称：值」 */
+import type { Row } from '../content.config';
+interface Props { rows: readonly Row[] }
+---
+<dl>{Astro.props.rows.map(({ name, value, tone }) => <div><dt>{name}</dt><dd class:list={[tone && 'mini-chip', tone]}>{value}</dd></div>)}</dl>
+
+<style>
+  div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-block: .62em; border-bottom: 1px solid #e9f0f1; }
+  div:last-child { border: 0; }
+  dt { color: var(--ink); }
+  dd { text-align: right; }
+  dd:not(.mini-chip) { font-weight: 600; }
+</style>

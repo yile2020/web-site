@@ -1,0 +1,29 @@
+---
+/** 案例里的两列卡片：上面一张小示意图，下面标题、说明和一句重点 */
+import type { CollectionEntry } from 'astro:content';
+import MiniWindow from './MiniWindow.astro';
+interface Props { cards: CollectionEntry<'cases'>['data']['hard']['cards'] }
+---
+<ul>
+  {Astro.props.cards.map(({ rows, title, text, point }) => (
+    <li class="rise">
+      <div class="art"><MiniWindow {rows} /></div>
+      <div class="text"><h3>{title}</h3><p>{text}</p><b>{point}</b></div>
+    </li>
+  ))}
+</ul>
+
+<style>
+  ul { display: grid; gap: 20px; padding: 0; list-style: none; }
+  li { display: flex; flex-direction: column; overflow: hidden; border: 1px solid #dbe8e9; border-radius: 22px; background: #fff; }
+  .art { display: grid; align-items: center; min-height: 180px; padding: 18px; background: linear-gradient(135deg, #f0f7f7, #ddf0ee); }
+  .text { display: flex; flex-direction: column; flex: 1; padding: 22px 24px 26px; }
+  h3 { font-size: 21px; }
+  p { margin-block: 8px 14px; color: var(--muted); }
+  b { margin-top: auto; color: var(--teal-text); font-weight: 600; }
+  @media (min-width: 900px) {
+    ul { grid-template-columns: 1fr 1fr; }
+    .art { min-height: 210px; padding: 22px 28px; }
+    .text { padding: 24px 28px 28px; }
+  }
+</style>

@@ -107,6 +107,21 @@ a.cover:focus-visible::before { outline: 3px solid var(--teal-text); outline-off
   white-space: nowrap;
 }
 
+/* 示意图里画出来的状态和按钮，只是图，点不了。窗口在 MiniWindow.astro */
+.mini-chip { flex: none; padding: 1px 9px; border-radius: 6px; background: #dcf1ee; color: #00655c; font-size: 13px; font-weight: 500; }
+.mini-chip.warn { background: #fdf0d2; color: #7a4b00; }
+.mini-chip.gray { background: #edf2f3; color: var(--muted); }
+.mini-button { padding: 4px 14px; border: 1px solid #cfdcdf; border-radius: 7px; background: #fff; font-size: 14px; font-weight: 500; }
+.mini-button.on { border-color: var(--teal-text); background: var(--teal-text); color: #fff; }
+
+/* 滚到时轻轻浮上来，只用 CSS。浏览器不支持就没有这个效果；开头也看得清，不等动画 */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
+  }
+}
+@keyframes rise { from { opacity: .6; transform: translateY(14px); } }
+
 /* Markdown 正文 */
 .prose { max-width: 42em; }
 .prose > * + * { margin-top: 1em; }

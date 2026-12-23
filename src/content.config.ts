@@ -2,7 +2,8 @@ import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-const md = (dir: string) => glob({ base: `./src/content/${dir}`, pattern: '*.md' });
+const files = (dir: string, pattern: string) => glob({ base: `./src/content/${dir}`, pattern });
+const md = (dir: string) => files(dir, '*.md');
 
 const base = z.object({
   title: z.string(),
@@ -43,7 +44,7 @@ const guides = defineCollection({
   }),
 });
 
-/** 现在只有开源项目；真实客户项目取得同意后也放这里 */
+/** 开源项目。项目案例在下面的 cases */
 const projects = defineCollection({
   loader: md('projects'),
   schema: base.extend({
@@ -58,9 +59,60 @@ const projects = defineCollection({
   }),
 });
 
+/** 示意图里的一行：名称和值。tone 给值加底色：ok 正常，warn 有问题或要人处理，gray 其他；不写就是普通文字 */
+const row = z.object({ name: z.string(), value: z.string(), tone: z.enum(['ok', 'warn', 'gray']).optional() });
+export type Row = z.infer<typeof row>;
+const item = z.object({ title: z.string(), text: z.string() });
+/** 带小示意图的卡片，point 是末尾那句重点 */
+const pointCard = item.extend({ rows: z.array(row).min(2), point: z.string() });
+
+/** 项目案例：由团队核心成员主导开发。五篇共用 layouts/Case.astro 的版式，这里只写文字。
+    不写客户名、产品原名、网址和用户数，也不称作「客户案例」 */
+const cases = defineCollection({
+  loader: files('cases', '*.yaml'),
+  schema: base.extend({
+    /** 浏览器标题，title 用在面包屑和链接里 */
+    pageTitle: z.string(),
+    published: z.coerce.date(),
+    order: z.number(),
+    services: z.array(reference('services')).min(1),
+    scenarios: z.array(reference('scenarios')).min(1),
+    /** 有公开源码的，对应哪个开源项目 */
+    project: reference('projects').optional(),
+    /** 列表页的卡片；title 不写就用上面的 title */
+    cover: z.object({
+      lines: z.tuple([z.string(), z.string()]),
+      dark: z.boolean().default(false),
+      title: z.string().optional(),
+      text: z.string(),
+      keywords: z.array(z.string()),
+    }),
+    /** h1 */
+    heading: z.string(),
+    lead: z.string(),
+    /** 难在哪 */
+    hard: item.extend({ cards: z.array(pointCard) }),
+    /** 常见的做法和这个项目的做法 */
+    compare: item.extend({ common: z.array(z.string()), ours: z.array(z.string()) }),
+    /** 四个关键做法 */
+    methods: z.object({ text: z.string(), cards: z.array(pointCard).length(4) }),
+    /** 从头到尾走一遍 */
+    flow: item.extend({ steps: z.array(item).length(5) }),
+    /** 你是不是也在想这些 */
+    questions: z.array(item),
+    /** 交付了什么 */
+    delivered: z.object({ text: z.string(), items: z.array(item) }),
+    /** 现在可以怎么用智能体，页面上会标明是建议，不是已有的功能 */
+    idea: item.extend({ window: z.string(), rows: z.array(row) }).optional(),
+    closing: item,
+  }),
+});
+
 const pages = defineCollection({
   loader: md('pages'),
   schema: base.extend({
+    /** 浏览器标题，title 太短、看不出讲什么时才写 */
+    pageTitle: z.string().optional(),
     /** h1，和 title 不同时才写 */
     heading: z.string().optional(),
     lead: z.string(),
@@ -84,4 +136,4 @@ const faq = defineCollection({
   }),
 });
 
-export const collections = { services, scenarios, projects, guides, pages, faq };
+export const collections = { services, scenarios, projects, cases, guides, pages, faq };

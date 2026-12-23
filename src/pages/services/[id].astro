@@ -1,8 +1,10 @@
 ---
 import { render, type CollectionEntry } from 'astro:content';
+import AgentJobs from '../../components/AgentJobs.astro';
+import AgentNews from '../../components/AgentNews.astro';
 import Split from '../../components/Split.astro';
 import Inner from '../../layouts/Inner.astro';
-import { getScenarios, getServices } from '../../lib/content';
+import { caseLinks, getScenarios, getServices } from '../../lib/content';
 import { service } from '../../lib/schema';
 
 export async function getStaticPaths() {
@@ -26,7 +28,9 @@ const links = (await getScenarios())
   parents={[{ name: '服务', path: '/services/' }]}
   schema={[service(data.title, data.description, path)]}
 >
-  <Split related={{ heading: '相关方案示例', links }}>
+  {id === 'ai' && <AgentJobs />}
+  <Split related={[{ heading: '相关方案示例', links }, { heading: '相关项目案例', links: await caseLinks('services', id) }]}>
     <div class="prose"><Content /></div>
   </Split>
+  {id === 'ai' && <AgentNews />}
 </Inner>

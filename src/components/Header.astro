@@ -125,6 +125,8 @@ const logoSize = { width: Math.round((40 * logo.width) / logo.height), height: 4
 
 <style>
   header { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid transparent; }
+  /* 页头一直在屏幕里。不去掉这段留白，用 Tab 走页头时浏览器会当它被挡住，把页面往上滚 */
+  :global(html:has(body > header :focus-visible)) { scroll-padding-top: 0; }
   .inner { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; padding-block: 12px; }
   .brand { flex: none; display: grid; }
   .brand img { grid-area: 1 / 1; }

@@ -17,7 +17,7 @@ const ask = Astro.url.pathname === contact ? '#write' : contact;
     <div class="call">
       <a href={phone.url}><i><Icon name="tel" /></i>电话<span>{phone.text}</span></a>
       <button type="button" aria-expanded="false" aria-controls="dock-phone"><i><Icon name="tel" /></i>电话</button>
-      <div class="panel" id="dock-phone" hidden><Reach kind="phone" /></div>
+      <div class="panel" id="dock-phone" hidden><p>电话号码</p><Reach kind="phone" /></div>
     </div>
   )}
   <a class="ask" href={ask}><i><Icon name="chat" /></i>咨询<span>写下需求</span></a>
@@ -79,8 +79,10 @@ const ask = Astro.url.pathname === contact ? '#write' : contact;
     :global(.js) .call > button { display: grid; }
     :global(.js) .call > a { display: none; }
   }
-  .panel { position: absolute; width: max-content; padding: 12px 14px 12px 18px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 18px; font-weight: 600; white-space: nowrap; box-shadow: 0 14px 40px -14px rgb(10 37 64 / 50%); }
-  .panel :global(.reach) { flex-wrap: nowrap; }
+  .panel { position: absolute; width: max-content; padding: 12px 18px 10px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 18px; font-weight: 600; white-space: nowrap; box-shadow: 0 14px 40px -14px rgb(10 37 64 / 50%); }
+  .panel p { color: #b9d3d8; font-size: 13px; font-weight: 400; line-height: 1.4; }
+  /* 「已复制」放在上面一行的右边，卡片不变宽 */
+  .panel :global(.reach button > :is(.said-ok, .said-no)) { top: auto; right: 0; bottom: calc(100% + 9px); left: auto; width: auto; white-space: nowrap; transform: none; }
   .panel :global(a) { color: #fff; text-decoration: none; font-variant-numeric: tabular-nums; }
   .panel :global(:focus-visible) { outline-color: var(--teal-bright); }
   /* 按钮和卡片之间的空隙也算在内，鼠标移过去时不会收起 */

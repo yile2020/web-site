@@ -6,6 +6,7 @@
  */
 import { site } from '../../site.config';
 import { phone } from '../lib/phone';
+import Icon from './Icon.astro';
 interface Props {
   kind: 'phone' | 'email';
   copy?: 'always' | 'mouse';
@@ -16,8 +17,10 @@ const item = kind === 'phone' ? phone && { name: '电话', ...phone } : email &&
 ---
 {item && (
   <span class="reach">
-    <a href={item.url}>{item.parts.map((part) => <span>{part}</span>)}</a>
-    <button class:list={copy} type="button" data-copy={item.text} aria-label={`复制${item.name}`}><span>复制</span><span>已复制</span><span>请手动复制</span></button>
+    <a href={item.url}>{item.parts.map((part) => <span>{part}</span>)}</a><button class:list={[copy, kind]} type="button" data-copy={item.text} aria-label={`复制${item.name}`}>
+      <Icon name="copy" /><Icon name="check" />
+      <span class="tip">复制</span><span class="said-ok">已复制</span><span class="said-no">请手动复制</span>
+    </button>
   </span>
 )}
 
@@ -46,44 +49,63 @@ const item = kind === 'phone' ? phone && { name: '电话', ...phone } : email &&
     last = button;
     button.dataset.state = ok ? 'done' : 'failed';
     status.textContent = ok ? '已复制' : '没能自动复制。已经选中，请手动复制。';
-    timer = window.setTimeout(reset, ok ? 2000 : 6000);
+    timer = window.setTimeout(reset, ok ? 1800 : 6000);
   });
 </script>
 
 <style>
-  .reach { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; max-width: 100%; }
-  a { min-width: 0; }
+  .reach { --accent: var(--teal-text); --tip: var(--ink); }
+  :global(:is(.deep, .side, .panel)) .reach { --accent: var(--teal-bright); --tip: #2a465f; }
   a span + span::before { content: ' '; }
 
+  /* 平时只露一个淡淡的图标。按钮和图标一样大，不占别的位置；提示和「已复制」都浮在旁边，不挤动文字 */
   button {
-    flex: none;
-    display: inline-grid;
-    place-items: center;
-    padding: 3px 8px;
-    border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
-    border-radius: 7px;
-    background: transparent;
-    color: inherit;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 400;
-    line-height: 1.5;
-    white-space: nowrap;
+    --size: 16px;
+    position: relative;
+    display: inline-block;
+    width: var(--size);
+    height: var(--size);
+    margin-left: 6px; /* 图标自己还有 2px 留白，看起来是 8px */
+    padding: 0;
+    border: 0;
+    border-radius: 3px;
+    background: none;
+    color: color-mix(in srgb, currentColor 55%, transparent);
+    font: inherit;
+    /* 图标中线对着数字的中线：数字的中线在基线上面约 .4em */
+    vertical-align: calc(.4em - var(--size) / 2);
     cursor: pointer;
-    transition: border-color .2s, background .2s;
+    transition: color .12s;
   }
-  button:hover { border-color: currentColor; background: color-mix(in srgb, currentColor 10%, transparent); }
-  /* 「复制」和「已复制」叠在同一格，换字时按钮不变宽。没复制成的那句长，出现时才占位置 */
-  button span { grid-area: 1 / 1; visibility: hidden; }
-  button span:last-child { display: none; }
-  button:not([data-state]) span:first-child, [data-state='done'] span:nth-child(2) { visibility: visible; }
-  [data-state='failed'] span:last-child { display: block; visibility: visible; }
+  /* 看着小，点着不小：把可点的范围往外撑，左边不超过 6px，不盖住号码 */
+  button::before { content: ''; position: absolute; inset: -6px; }
+  button:focus-visible { outline-offset: 5px; }
+  button :global(svg) { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .12s; }
+  a:hover + button, button:is(:hover, :focus-visible, [data-state]) { color: var(--accent); }
 
-  /* 手指要点得准，高度都不小于 44px */
+  button :global(svg:nth-of-type(2)), button > span { opacity: 0; }
+  [data-state='done'] :global(svg:nth-of-type(1)) { opacity: 0; }
+  [data-state='done'] :global(svg:nth-of-type(2)) { opacity: 1; stroke-width: 2.2; }
+
+  button > span { position: absolute; font-size: 13px; font-weight: 400; line-height: 1.4; letter-spacing: 0; white-space: nowrap; pointer-events: none; user-select: none; transition: opacity .12s; }
+  .tip { bottom: calc(100% + 6px); left: 50%; z-index: 1; padding: 3px 9px; border-radius: 7px; background: var(--tip); color: #fff; font-size: 12px; transform: translateX(-50%); }
+  button:not([data-state]):is(:hover, :focus-visible) .tip { opacity: 1; }
+  .said-ok, .said-no { top: 50%; left: calc(100% + 6px); transform: translateY(-50%); }
+  [data-state='done'] .said-ok, [data-state='failed'] .said-no { opacity: 1; }
+  /* 这句长，平时不留位置；屏幕窄时折成两行 */
+  button:not([data-state='failed']) .said-no { display: none; }
+  @media (max-width: 1060px) { button > .said-no { width: 3em; text-align: left; white-space: normal; } }
+
+  /* 联系页的大一些。手指要点得准，号码和图标可点的高度都不小于 44px */
   a:has(+ .always) { display: inline-block; padding-block: 7px; }
-  .always { min-width: 68px; min-height: 44px; padding-inline: 10px; border-radius: 10px; font-size: 15px; }
+  .always { --size: 18px; }
+  .always.phone { --size: 20px; }
+  .always::before { inset: calc((var(--size) - 44px) / 2) calc(var(--size) - 38px) calc((var(--size) - 44px) / 2) -6px; }
+  .always > span { font-size: 14px; }
+  .always .tip { bottom: calc(100% + 10px); font-size: 12px; }
+
   .mouse { display: none; }
-  @media (hover: hover) and (pointer: fine) { .mouse { display: inline-grid; } }
+  @media (hover: hover) and (pointer: fine) { .mouse { display: inline-block; } }
   :global(html:not(.js)) button { display: none; }
   @media print { button { display: none; } }
 </style>

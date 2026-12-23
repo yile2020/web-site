@@ -52,7 +52,8 @@ const secret = '请先不要发合同、客户名单、账号密码、身份证�
         <p class="error wait" role="status"></p>
         <div class="failed" hidden>
           <h3 tabindex="-1">没发出去</h3>
-          <p>你填的都还在。可以再试一次，或者换个办法发给我们。{phone && <Fragment>着急的话直接打电话：<Reach kind="phone" /></Fragment>}</p>
+          <p>你填的都还在。可以再试一次，或者换个办法发给我们。</p>
+          {phone && <p>着急的话直接打电话：<Reach kind="phone" /></p>}
           <div class="actions">
             <button class="btn" type="submit">再试一次</button>
             {feishuForm && <a class="btn plain open" target="_blank" rel="noopener noreferrer">改用备用表单</a>}
@@ -279,6 +280,8 @@ const secret = '请先不要发合同、客户名单、账号密码、身份证�
   .note { color: var(--muted); font-size: 14px; }
   pre { margin: 20px 0; padding: 20px; border-radius: 14px; background: #f1f5f6; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+  /* 窄屏上号码另起一行，右边才放得下「已复制」 */
+  @media (max-width: 480px) { .done :global(.reach) { display: block; } }
   @media (min-width: 560px) { .two { grid-template-columns: 1fr 1fr; } }
   @media (min-width: 860.02px) { .request { padding: 44px clamp(28px, 3.4vw, 48px) 40px; } }
 </style>

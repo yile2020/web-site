@@ -26,7 +26,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
+      # 地址只在发布时传入：PR 的日志谁都能看，不让它出现在那里
       - run: npm run build
+        env:
+          PUBLIC_FEISHU_HOOK: ${{ github.ref == 'refs/heads/main' && vars.PUBLIC_FEISHU_HOOK || '' }}
       - run: npm run check
       - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5

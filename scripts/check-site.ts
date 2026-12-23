@@ -116,6 +116,10 @@ for (const line of [...questions.map(({ answer }) => answer), ...projectFeatures
   if (!home.includes(line.replace(/\s+/g, ''))) errors.push(`首页的 HTML 里缺少「${line}」`);
 }
 
+// 联系表单和隐私政策要说同一种提交办法
+const [contact, privacy] = await Promise.all(['/contact/', '/privacy/'].map(async (path) => (await load(absoluteUrl(path))).body));
+if (contact!.includes('data-hook=') !== privacy!.includes('发到我们的飞书群') || privacy!.includes('{{')) errors.push('隐私政策和联系表单的提交办法对不上');
+
 if (live) {
   const missing = absoluteUrl(`/missing-${Date.now()}/`);
   const { status } = await load(missing);

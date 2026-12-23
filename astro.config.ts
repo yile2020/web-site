@@ -3,6 +3,7 @@ import { satteri } from '@astrojs/markdown-satteri';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
 import { site } from './site.config.ts';
+import { hook } from './src/lib/hook.ts';
 import { absoluteUrl, href } from './src/lib/url.ts';
 
 /** 从内容文件的 updated 字段取真实更新日期，写进 sitemap */
@@ -38,9 +39,14 @@ export default defineConfig({
         {
           // Markdown 里的站内链接写 /contact/ 这种形式，构建时补上子路径
           // {{email}} 换成 site.config.ts 里的邮箱
+          // 隐私政策里以 {{直接提交}}、{{飞书表单}} 开头的条目，按联系表单现在的走法留一种
           name: 'site-base',
+          listItem(node, ctx) {
+            if (ctx.textContent(node).startsWith(hook ? '{{飞书表单}}' : '{{直接提交}}')) ctx.removeNode(node);
+          },
           text(node, ctx) {
-            if (node.value.includes('{{email}}')) ctx.setField(node, 'value', node.value.replaceAll('{{email}}', site.contact.email ?? '待补充'));
+            const value = node.value.replaceAll('{{email}}', site.contact.email ?? '待补充').replace(/^\{\{(直接提交|飞书表单)\}\}/, '');
+            if (value !== node.value) ctx.setField(node, 'value', value);
           },
           link(node, ctx) {
             if (node.url.startsWith('/')) ctx.setField(node, 'url', href(node.url));

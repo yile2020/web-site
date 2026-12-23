@@ -1,13 +1,18 @@
 ---
 /**
- * 需求表单：填好后打开飞书表单，内容已经带过去，访客在那边点「提交」才算发出。
- * 本站不发请求、不存任何东西；没有脚本时整块不显示。
+ * 需求表单，有两种走法，构建时定：
+ * 配置了飞书群机器人（lib/hook.ts）：在本页直接提交，飞书回了「成功」才显示「已收到」。
+ * 没配置：打开飞书表单，内容已经带过去，访客在那边点「提交」才算发出。
+ * 本站不存任何东西；没有脚本时只显示飞书表单的链接。
  */
 import { site } from '../../site.config';
+import { hook } from '../lib/hook';
+import { phone } from '../lib/phone';
 import { href } from '../lib/url';
 const { email, feishuForm } = site.contact;
+const secret = '请先不要发合同、客户名单、账号密码、身份证号和其他机密资料，要看真实数据时再约定怎么传。';
 ---
-<div class="request" data-email={email} data-form={feishuForm}>
+<div class="request" data-email={email} data-form={feishuForm} data-hook={hook}>
   {/* 脚本还没加载好就提交时，也不能让浏览器把内容带到网址里 */}
   <form novalidate onsubmit="return false">
     <h2>写下你的需求</h2>
@@ -32,39 +37,74 @@ const { email, feishuForm } = site.contact;
       <label for="form-org">公司名称 <span>选填</span></label>
       <input id="form-org" name="org" maxlength="100" autocomplete="organization" />
     </div>
-    {feishuForm && (
+    {(hook || feishuForm) && (
       <div class="field">
-        <label class="agree"><input id="form-agree" name="agree" type="checkbox" required aria-describedby="form-agree-error" /><span>同意宇宙启航用这些信息联系我、了解这次的需求，存在飞书里。详见<a href={href('/privacy/')} target="_blank">隐私政策</a></span></label>
+        <label class="agree"><input id="form-agree" name="agree" type="checkbox" required aria-describedby="form-agree-error" /><span>同意宇宙启航用这些信息联系我、了解这次的需求{!hook && '，存在飞书里'}。详见<a href={href('/privacy/')} target="_blank">隐私政策</a></span></label>
         <p class="error" id="form-agree-error" hidden>同意后才能提交</p>
       </div>
     )}
-    <button class="btn" type="submit">{feishuForm ? '下一步，去提交' : '整理好'}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"></path></svg></button>
-    <p class="note">{feishuForm && '会打开飞书表单，内容已经帮你填好，不用注册飞书。'}请先不要发合同、客户名单、账号密码、身份证号和其他机密资料，要看真实数据时再约定怎么传。</p>
+    {hook ? (
+      <Fragment>
+        {/* 陷阱：人看不到，自动填表的程序会填，填了就不发 */}
+        <div class="trap" aria-hidden="true"><label>网站<input name="website" tabindex="-1" autocomplete="off" /></label></div>
+        <button class="btn send" type="submit">提交</button>
+        <p class="error wait" role="status"></p>
+        <div class="failed" hidden>
+          <h3 tabindex="-1">没发出去</h3>
+          <p>你填的都还在。可以再试一次，或者换个办法发给我们。{phone && <Fragment>着急的话直接打电话：<a href={phone.url}>{phone.text}</a></Fragment>}</p>
+          <div class="actions">
+            <button class="btn" type="submit">再试一次</button>
+            {feishuForm && <a class="btn plain open" target="_blank" rel="noopener noreferrer">改用备用表单</a>}
+            <button class="btn plain copy" type="button">复制内容</button>
+          </div>
+          <pre class="copied" hidden></pre>
+          <p class="note copy-status" role="status"></p>
+        </div>
+        <p class="note">{secret}</p>
+      </Fragment>
+    ) : (
+      <Fragment>
+        <button class="btn" type="submit">{feishuForm ? '下一步，去提交' : '整理好'}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"></path></svg></button>
+        <p class="note">{feishuForm && '会打开飞书表单，内容已经帮你填好，不用注册飞书。'}{secret}</p>
+      </Fragment>
+    )}
   </form>
-  <div class="done" hidden>
-    <h2 tabindex="-1">{feishuForm ? '还差一步：在飞书表单里点「提交」' : '整理好了，发给我们就行'}</h2>
-    <pre></pre>
-    <div class="actions">
-      {feishuForm && <a class="btn open" target="_blank" rel="noopener noreferrer">打开飞书表单</a>}
-      <button class:list={['btn', 'copy', { plain: feishuForm }]} type="button">复制内容</button>
-      <button class="btn plain back" type="button">再改改</button>
+  {hook ? (
+    <div class="done" hidden>
+      <h2 tabindex="-1">已收到</h2>
+      <pre class="sent"></pre>
+      {phone && <p>着急的话直接打电话：<a href={phone.url}>{phone.text}</a></p>}
     </div>
-    <p class="note" role="status"></p>
-  </div>
+  ) : (
+    <div class="done" hidden>
+      <h2 tabindex="-1">{feishuForm ? '还差一步：在飞书表单里点「提交」' : '整理好了，发给我们就行'}</h2>
+      <pre class="copied"></pre>
+      <div class="actions">
+        {feishuForm && <a class="btn open" target="_blank" rel="noopener noreferrer">打开飞书表单</a>}
+        <button class:list={['btn', 'copy', { plain: feishuForm }]} type="button">复制内容</button>
+        <button class="btn plain back" type="button">再改改</button>
+      </div>
+      <p class="note copy-status" role="status"></p>
+    </div>
+  )}
 </div>
+{feishuForm && <noscript><p class="no-script">也可以在<a href={feishuForm}>飞书表单</a>里写下需求，不用注册飞书。</p></noscript>}
 
 <script>
+  import { asText, formLink, groupMessage, type Answers } from '../lib/request';
+
+  type Field = HTMLInputElement | HTMLTextAreaElement;
   const root = document.querySelector<HTMLElement>('.request')!;
   const form = root.querySelector('form')!;
   const done = root.querySelector<HTMLElement>('.done')!;
   const doneTitle = done.querySelector('h2')!;
-  const result = done.querySelector('pre')!;
-  const status = done.querySelector<HTMLElement>('[role=status]')!;
-  const open = done.querySelector<HTMLAnchorElement>('.open');
-  const { email, form: feishuForm } = root.dataset;
-  const fields = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')];
+  const copied = root.querySelector<HTMLElement>('.copied')!;
+  const copyStatus = root.querySelector<HTMLElement>('.copy-status')!;
+  const open = root.querySelector<HTMLAnchorElement>('.open');
+  const { email, form: feishuForm, hook } = root.dataset;
+  const fields = [...form.querySelectorAll<Field>('[id]:is(input, textarea)')];
 
-  function check(field: HTMLInputElement | HTMLTextAreaElement) {
+  function check(field: Field) {
     if (!field.required) return true;
     const ok = field.type === 'checkbox' ? (field as HTMLInputElement).checked : field.value.trim() !== '';
     field.setAttribute('aria-invalid', String(!ok));
@@ -72,51 +112,121 @@ const { email, feishuForm } = site.contact;
     return ok;
   }
 
+  /** 输入框的长度限制管不到自动填写，这里再截一次 */
+  function read(name: keyof Answers) {
+    const field = fields.find((item) => item.name === name)!;
+    return field.value.trim().slice(0, field.maxLength);
+  }
+  const answers = (): Answers => ({ who: read('who'), how: read('how'), org: read('org'), what: read('what') });
+
   function show(finished: boolean) {
     form.hidden = finished;
     done.hidden = !finished;
+    if (finished) doneTitle.focus();
   }
 
   form.addEventListener('input', ({ target }) => {
-    const field = target as HTMLInputElement;
+    const field = target as Field;
     if (field.getAttribute('aria-invalid') === 'true') check(field);
   });
 
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const missing = fields.filter((field) => !check(field));
-    if (missing[0]) return missing[0].focus();
-
-    const [who, how, what, org] = ['who', 'how', 'what', 'org'].map((name) => fields.find((field) => field.name === name)!.value.trim());
-    const text = `称呼：${who}\n联系方式：${how}${org ? `\n公司：${org}` : ''}\n\n现在的情况：\n${what}`;
-    result.textContent = text;
-    status.textContent = email ? `也可以复制内容，发到 ${email}。` : '';
+  /** 没配置机器人时：打开飞书表单，由访客在那边提交 */
+  function handOver() {
+    copied.textContent = asText(answers());
+    copyStatus.textContent = email ? `也可以复制内容，发到 ${email}。` : '';
     if (open) {
-      const answers = { 称呼: who, 联系方式: how, 公司: org, 需求: what };
-      const query = Object.entries(answers).filter(([, value]) => value).map(([name, value]) => `prefill_${encodeURIComponent(name)}=${encodeURIComponent(value!)}`);
-      open.href = `${feishuForm}?${query.join('&')}`;
-      status.textContent = `飞书表单应该已经打开了，点那边的「提交」才算发给我们。没打开就点上面的按钮${email ? `，或者复制内容发到 ${email}` : ''}。`;
+      open.href = formLink(feishuForm!, answers());
+      copyStatus.textContent = `飞书表单应该已经打开了，点那边的「提交」才算发给我们。没打开就点上面的按钮${email ? `，或者复制内容发到 ${email}` : ''}。`;
       open.click();
     }
     show(true);
-    doneTitle.focus();
+  }
+
+  /** 飞书明确回了成功才算发出。10 秒没回、断网、回了别的，都算没发出去 */
+  async function post(message: object) {
+    const timer = new AbortController();
+    const timeout = setTimeout(() => timer.abort(), 10_000);
+    try {
+      const response = await fetch(hook!, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(message), signal: timer.signal });
+      return (await response.json())?.code === 0;
+    } catch {
+      return false;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  /** 同一份需求重试时编号不变：超时的那次可能其实到了，群里靠它认出是同一条 */
+  let id = '';
+  let sending = false;
+  async function send() {
+    const button = form.querySelector<HTMLButtonElement>('.send')!;
+    const wait = form.querySelector<HTMLElement>('.wait')!;
+    const failed = form.querySelector<HTMLElement>('.failed')!;
+    if (performance.now() < 3000) {
+      wait.textContent = '页面刚打开，等几秒再点一次「提交」。';
+      return;
+    }
+
+    const filled = answers();
+    const busy = (on: boolean) => {
+      sending = on;
+      button.disabled = on;
+      button.textContent = on ? '正在提交' : '提交';
+      // 按钮上已经看得到，这句只给读屏听
+      wait.classList.toggle('sr-only', on);
+      wait.textContent = on ? '正在提交' : '';
+      for (const field of fields) field.toggleAttribute(field.type === 'checkbox' ? 'disabled' : 'readonly', on);
+    };
+    busy(true);
+    button.hidden = false;
+    failed.hidden = true;
+    copied.hidden = true;
+    copyStatus.textContent = '';
+    id ||= `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`.toUpperCase();
+    const trapped = form.querySelector<HTMLInputElement>('[name=website]')!.value !== '';
+    const ok = !trapped && (await post(groupMessage(filled, id, new Date())));
+    busy(false);
+
+    if (ok) {
+      done.querySelector('.sent')!.textContent = asText(filled);
+      form.reset();
+      id = '';
+      show(true);
+    } else {
+      button.hidden = true;
+      failed.hidden = false;
+      failed.querySelector('h3')!.focus();
+    }
+  }
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (sending) return;
+    const missing = fields.filter((field) => !check(field));
+    if (missing[0]) missing[0].focus();
+    else if (hook) send();
+    else handOver();
   });
 
-  async function copy() {
+  // 没发出去以后还能改内容，点的时候再带上当时填的
+  if (hook) open?.addEventListener('click', () => (open.href = formLink(feishuForm!, answers())));
+
+  root.querySelector('.copy')!.addEventListener('click', async () => {
     let ok = false;
+    copied.textContent = asText(answers());
     try {
-      await navigator.clipboard.writeText(result.textContent!);
+      await navigator.clipboard.writeText(copied.textContent);
       ok = true;
     } catch {
       // 不让用剪贴板时，选中文字再试一次；还不行就留着选中的状态，让访客自己复制
-      getSelection()!.selectAllChildren(result);
+      copied.hidden = false;
+      getSelection()!.selectAllChildren(copied);
       ok = document.execCommand('copy');
     }
-    status.textContent = ok ? `已复制${email ? `，粘贴后发到 ${email} 就行` : ''}。` : '没能自动复制。文字已经选中，请手动复制。';
-  }
-
-  done.querySelector('.copy')!.addEventListener('click', copy);
-  done.querySelector('.back')!.addEventListener('click', () => {
+    copyStatus.textContent = ok ? `已复制${email ? `，粘贴后发到 ${email} 就行` : ''}。` : '没能自动复制。文字已经选中，请手动复制。';
+  });
+  root.querySelector('.back')?.addEventListener('click', () => {
     show(false);
     form.querySelector('textarea')!.focus();
   });
@@ -160,7 +270,20 @@ const { email, feishuForm } = site.contact;
   .agree { display: flex; gap: 10px; margin: 0; font-size: 14px; font-weight: 400; cursor: pointer; }
   .agree input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; padding: 0; accent-color: var(--teal-text); }
   .agree a { color: var(--teal-text); }
+  .trap { position: absolute; left: -9999px; }
   .error { margin-top: 6px; color: #b03a08; font-size: 14px; }
+  .wait { margin-top: -8px; }
+  .wait:empty { display: none; }
+  .send[hidden] { display: none; }
+  .send:disabled { border-color: #456f6c; background: #456f6c; cursor: default; }
+  .failed { padding: 20px; border: 1px solid #e3b59f; border-radius: 14px; background: #fff7f3; }
+  .failed h3 { color: #b03a08; font-size: 20px; }
+  .failed h3:focus { outline: none; }
+  .failed .actions { margin: 16px 0 0; }
+  .failed :is(pre, .note:not(:empty)) { margin: 16px 0 0; }
+  .failed pre { background: #fff; }
+  p a { color: var(--teal-text); white-space: nowrap; }
+  .no-script { padding: 32px 24px; }
   .note { color: var(--muted); font-size: 14px; }
   pre { margin: 20px 0; padding: 20px; border-radius: 14px; background: #f1f5f6; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }

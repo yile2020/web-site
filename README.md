@@ -22,12 +22,12 @@ npm run check -- --live   # 用同样的规则检查线上地址
 | 要改什么 | 在哪里 |
 |---|---|
 | 站点地址、预览开关、联系方式、备案号 | `site.config.ts` |
-| 服务、场景方案、指南 | `src/content/` 下对应文件夹，一个 Markdown 文件一页 |
+| 服务、场景方案、项目、指南 | `src/content/` 下对应文件夹，一个 Markdown 文件一页 |
 | 合作方式、关于、联系、隐私政策 | `src/content/pages/` |
 | 常见问答 | `src/content/faq/`，`pending: true` 会显示「规则待确认」 |
 | 首页首屏文字、栏目页导语 | `src/pages/` |
 | 首页「你可能也在想这些」 | `src/data/questions.ts`，只链接到已有页面 |
-| 首页「开源项目」 | `src/components/OpenSource.astro`，截图在 `src/assets/projects/` |
+| 首页「开源项目」 | `src/components/OpenSource.astro`，截图在 `src/assets/fastapi-react-admin/` |
 | 场景卡片的示意图 | `src/components/Mock.astro`，按场景文件名对应；没有对应图的场景只显示文字 |
 | logo、图标、分享图 | `logo/`，网站构建时直接引用，不另存副本 |
 

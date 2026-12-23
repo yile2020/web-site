@@ -6,7 +6,7 @@
 import { site } from '../../site.config';
 const { email } = site.contact;
 ---
-<div class="panel" data-email={email}>
+<div class="request" data-email={email}>
   {/* 脚本还没加载好就提交时，也不能让浏览器把内容带到网址里 */}
   <form novalidate onsubmit="return false">
     <h2>写下你的需求</h2>
@@ -47,14 +47,14 @@ const { email } = site.contact;
 </div>
 
 <script>
-  const panel = document.querySelector<HTMLElement>('.panel')!;
-  const form = panel.querySelector('form')!;
-  const done = panel.querySelector<HTMLElement>('.done')!;
+  const root = document.querySelector<HTMLElement>('.request')!;
+  const form = root.querySelector('form')!;
+  const done = root.querySelector<HTMLElement>('.done')!;
   const doneTitle = done.querySelector('h2')!;
   const result = done.querySelector('pre')!;
   const status = done.querySelector<HTMLElement>('[role=status]')!;
   const send = done.querySelector<HTMLAnchorElement>('.send');
-  const { email } = panel.dataset;
+  const { email } = root.dataset;
   const fields = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')];
   /** Windows 上的 Chrome 打不开超过 2048 个字符的邮件链接，一个汉字要占 9 个 */
   const mailLimit = 2000;
@@ -128,15 +128,15 @@ const { email } = site.contact;
   for (const link of document.querySelectorAll('a[href="#write"]')) {
     link.addEventListener('click', (event) => {
       event.preventDefault();
-      panel.scrollIntoView();
+      root.scrollIntoView();
       (form.hidden ? doneTitle : fields[0]!).focus({ preventScroll: true });
     });
   }
 </script>
 
 <style>
-  .panel { padding: 32px 24px; scroll-margin-top: -8px; }
-  :global(html:not(.js)) .panel { display: none; }
+  .request { padding: 32px 24px; scroll-margin-top: -8px; }
+  :global(html:not(.js)) .request { display: none; }
   form:not([hidden]) { display: grid; gap: 20px; }
   .two { display: grid; gap: 20px; }
   h2 { font-size: 26px; }
@@ -166,5 +166,5 @@ const { email } = site.contact;
   .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
   .send { border-color: var(--ink); background: var(--ink); }
   @media (min-width: 560px) { .two { grid-template-columns: 1fr 1fr; } }
-  @media (min-width: 860.02px) { .panel { padding: 44px clamp(28px, 3.4vw, 48px) 40px; } }
+  @media (min-width: 860.02px) { .request { padding: 44px clamp(28px, 3.4vw, 48px) 40px; } }
 </style>

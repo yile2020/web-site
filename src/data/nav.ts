@@ -15,5 +15,5 @@ const contact: NavItem = { name: '联系我们', path: '/contact/' };
 /** 页头「更多」里的 */
 export const more: NavItem[] = [{ name: '常见问答', path: '/faq/' }, contact];
 
-/** 页脚和 404 页平铺的栏目 */
+/** 404 页平铺的栏目 */
 export const nav: NavItem[] = [...columns, contact];

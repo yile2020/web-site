@@ -50,6 +50,8 @@ const ask = Astro.url.pathname === contact ? '#write' : contact;
     span { display: none; }
     /* 填表时收起来：有的手机会把它顶到键盘上方，盖住输入框 */
     :global(body:has(main form:focus-within)) .dock { display: none; }
+    /* 它一直在屏幕里。不去掉给它留的空，用 Tab 走到它时浏览器会当它被挡住，把页面往上滚 */
+    :global(html:has(.dock :focus-visible)) { scroll-padding-bottom: 0; }
   }
 
   @media (min-width: 860.02px) {

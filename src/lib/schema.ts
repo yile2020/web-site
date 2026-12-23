@@ -1,4 +1,5 @@
 import { site } from '../../site.config.ts';
+import { phone } from './phone.ts';
 import { absoluteUrl } from './url.ts';
 
 type Node = Record<string, unknown>;
@@ -7,7 +8,7 @@ export type Crumb = { name: string; path: string };
 const organizationId = absoluteUrl('/#organization');
 
 export function organization(): Node {
-  const { phone, email } = site.contact;
+  const { email } = site.contact;
   return {
     '@type': 'Organization',
     '@id': organizationId,
@@ -16,7 +17,7 @@ export function organization(): Node {
     url: absoluteUrl('/'),
     logo: absoluteUrl('/app-icon-512.png'),
     description: site.description,
-    ...(phone && { telephone: phone }),
+    ...(phone && { telephone: phone.international }),
     ...(email && { email }),
   };
 }

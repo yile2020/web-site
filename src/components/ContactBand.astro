@@ -1,11 +1,12 @@
 ---
 import { site } from '../../site.config';
+import { phone } from '../lib/phone';
 import { href } from '../lib/url';
 import Button from './Button.astro';
-const { phone, wecom, email } = site.contact;
+const { wecom, email } = site.contact;
 const rows = [
   { name: '邮箱', value: email, url: email && `mailto:${email}` },
-  { name: '电话', value: phone, url: phone && `tel:${phone}` },
+  { name: '电话', value: phone?.text, url: phone?.url },
   { name: '企业微信', value: wecom },
 ];
 ---

@@ -17,7 +17,8 @@ export const site = {
 
   /** 还没有的资料写 null，页面会显示「待补充」 */
   contact: {
-    phone: null as string | null,
+    /** 只写数字，页面显示时自动分段 */
+    phone: '17388746925' as string | null,
     wecom: null as string | null,
     /** 暂用 owner 在 GitHub 主页公开的邮箱，换公司邮箱只改这里 */
     email: 'ita201125@gmail.com' as string | null,

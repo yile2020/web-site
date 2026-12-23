@@ -38,6 +38,7 @@ h3 { font-size: 20px; }
 img, svg { display: block; max-width: 100%; }
 a { color: var(--teal-text); text-underline-offset: 4px; }
 a:hover { text-decoration-thickness: 2px; }
+a[href^='tel:'] { white-space: nowrap; }
 :focus-visible { outline: 3px solid var(--teal-text); outline-offset: 3px; border-radius: 4px; }
 .deep :focus-visible { outline-color: var(--teal-bright); }
 

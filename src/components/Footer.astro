@@ -2,6 +2,7 @@
 import logo from '../../logo/horizontal/svg/horizontal-on-dark.svg';
 import { site } from '../../site.config';
 import { nav } from '../data/nav';
+import { phone } from '../lib/phone';
 import { href } from '../lib/url';
 ---
 <footer class="deep">
@@ -17,6 +18,7 @@ import { href } from '../lib/url';
     <p class="legal">
       <span>© 2026 {site.legalName}　保留所有权利</span>
       {site.contact.email && <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>}
+      {phone && <a href={phone.url}>{phone.text}</a>}
       <a href={href('/copyright/')}>版权声明</a>
       {site.icp ? <a href="https://beian.miit.gov.cn/">{site.icp}</a> : <span>ICP 备案号：备案后填写</span>}
       <a href={href('/privacy/')}>隐私政策</a>

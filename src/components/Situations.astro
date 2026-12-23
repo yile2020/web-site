@@ -1,0 +1,22 @@
+---
+import { situations } from '../data/situations';
+interface Props { detailed?: boolean }
+const { detailed = false } = Astro.props;
+---
+<ul>
+  {situations.map(({ name, summary, details }) => (
+    <li>
+      <h3>{name}</h3>
+      <p>{summary}</p>
+      {detailed && details.map((text) => <p>{text}</p>)}
+    </li>
+  ))}
+</ul>
+
+<style>
+  ul { display: grid; gap: 24px 40px; margin-top: 24px; padding: 0; list-style: none; }
+  li { border-top: 3px solid var(--teal); padding-top: 12px; }
+  p { margin-top: 6px; color: var(--muted); font-size: 15px; }
+  p + p { margin-top: 10px; }
+  @media (min-width: 760px) { ul { grid-template-columns: repeat(3, 1fr); } }
+</style>

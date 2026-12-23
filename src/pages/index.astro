@@ -1,6 +1,7 @@
 ---
 import Faq from '../components/Faq.astro';
 import ScenarioCard from '../components/ScenarioCard.astro';
+import Situations from '../components/Situations.astro';
 import Steps from '../components/Steps.astro';
 import Trail from '../components/Trail.astro';
 import Base from '../layouts/Base.astro';
@@ -12,15 +13,15 @@ const services = await getServices();
 const [example] = await getScenarios();
 ---
 <Base
-  title="宇宙启航 - 深圳 AI 应用开发、软件定制与系统运维"
-  description="深圳市宇宙启航科技有限公司（简称宇宙启航）做 AI 应用开发、软件定制、系统集成与运维。先用真实数据小范围试，看得到效果再正式开发。"
+  title="宇宙启航 - 深圳 AI 应用、软件定制、系统集成与数据处理"
+  description="深圳市宇宙启航科技有限公司（简称宇宙启航）做 AI 应用、软件定制、系统集成和数据处理。需求明确就按需求开发，还没想清楚就从梳理问题开始。"
   path="/"
   schema={[organization()]}
 >
   <div class="hero">
     <div class="wrap">
-      <h1>把重复的工作，<br />做成能用的 AI 软件</h1>
-      <p>宇宙启航在深圳做 AI 应用开发、软件定制和系统运维。先用你的真实数据小范围试，看得到效果再正式开发。</p>
+      <h1>把业务问题，<br />做成真正用起来的系统</h1>
+      <p>AI 应用、软件定制、系统集成、数据处理都能做。需求明确就按需求开发，还没想清楚就从梳理问题开始一起做。</p>
       <div class="actions">
         <a class="button" href={href('/contact/')}>说说你的需求</a>
         <a class="text-link" href={href('/cooperation/')}>看看怎么合作</a>
@@ -31,7 +32,7 @@ const [example] = await getScenarios();
 
   <section class="on-ink services">
     <div class="wrap">
-      <h2>我们做三件事</h2>
+      <h2>我们能做什么</h2>
       <ul>
         {services.map(({ id, data }) => (
           <li>
@@ -40,6 +41,15 @@ const [example] = await getScenarios();
           </li>
         ))}
       </ul>
+      <p class="also">能做的不限于这三项。拿不准的，<a href={href('/contact/')}>欢迎先聊</a>。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>你现在是哪种情况</h2>
+      <Situations />
+      <p class="more">远程还是上门，按项目定。<br /><a class="text-link" href={href('/cooperation/')}>看每种情况怎么合作</a></p>
     </div>
   </section>
 
@@ -77,6 +87,8 @@ const [example] = await getScenarios();
   .services h3 { font-size: 20px; }
   .services h3 a { color: #fff; text-decoration-color: var(--teal-bright); }
   .services p { margin-top: 8px; color: var(--on-ink); font-size: 15px; }
+  .services .also { margin-top: 32px; }
+  .also a { color: #fff; text-decoration-color: var(--teal-bright); }
   .example { margin-block: 24px; }
   .more { margin-top: 24px; }
   @media (min-width: 760px) { .services ul { grid-template-columns: repeat(3, 1fr); } }

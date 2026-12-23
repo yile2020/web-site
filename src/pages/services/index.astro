@@ -7,9 +7,9 @@ const items = (await getServices()).map(({ id, data }) => ({ name: data.title, t
 ---
 <Inner
   title="服务"
-  heading="我们做三件事"
+  heading="我们能做什么"
   description="宇宙启航的三项服务：AI 应用开发、软件定制、系统集成与运维。每项写明适合什么情况、怎么做、交付什么。"
-  lead="AI 应用开发、软件定制、系统集成与运维。可以只做其中一件，也可以放在一个项目里做。"
+  lead="AI 应用开发、软件定制、系统集成与运维。可以只做其中一项，也可以放在一个项目里做。能做的不限于这三项，拿不准的欢迎先聊。"
   path="/services/"
 >
   <div class="wrap section"><LinkList {items} /></div>

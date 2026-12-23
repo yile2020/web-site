@@ -1,6 +1,7 @@
 ---
 import { getEntry, render } from 'astro:content';
 import Faq from '../components/Faq.astro';
+import Situations from '../components/Situations.astro';
 import Steps from '../components/Steps.astro';
 import Inner from '../layouts/Inner.astro';
 
@@ -8,6 +9,16 @@ const entry = (await getEntry('pages', 'cooperation'))!;
 const { Content } = await render(entry);
 ---
 <Inner {...entry.data} path="/cooperation/">
+  <section class="wrap section">
+    <h2>你现在是哪种情况</h2>
+    <Situations detailed />
+    <div class="prose note">
+      <p>
+        从业务问题开始，一直做到系统真正用起来，这种合作在业内叫 FDE（Forward Deployed
+        Engineer，前线部署工程师）。我们借用的是这个思路，不等于派人长期驻场，远程还是上门按项目定。
+      </p>
+    </div>
+  </section>
   <section class="wrap section">
     <h2>五个步骤</h2>
     <Steps />
@@ -20,3 +31,7 @@ const { Content } = await render(entry);
     <Faq />
   </section>
 </Inner>
+
+<style>
+  .note { margin-top: 28px; }
+</style>

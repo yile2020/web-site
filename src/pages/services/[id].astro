@@ -15,7 +15,7 @@ const { id, data } = entry;
 const { Content } = await render(entry);
 const path = `/services/${id}/`;
 const links = (await getScenarios())
-  .filter((scenario) => scenario.data.service.id === id)
+  .filter((scenario) => scenario.data.services.some((service) => service.id === id))
   .map((scenario) => ({ name: scenario.data.title, path: `/scenarios/${scenario.id}/` }));
 ---
 <Inner

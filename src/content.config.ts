@@ -24,7 +24,8 @@ const scenarios = defineCollection({
   loader: md('scenarios'),
   schema: base.extend({
     order: z.number(),
-    service: reference('services'),
+    /** 对应的服务，可以有几项 */
+    services: z.array(reference('services')).min(1),
     problem: z.string(),
     approach: z.string(),
     deliverables: z.string(),

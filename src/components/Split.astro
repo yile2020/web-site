@@ -9,7 +9,7 @@ const { related } = Astro.props;
 <div class="wrap section split">
   <div class="main"><slot /></div>
   <aside>
-    {related && (
+    {related && related.links.length > 0 && (
       <div class="block">
         <h2>{related.heading}</h2>
         <ul>{related.links.map((link) => <li><a href={href(link.path)}>{link.name}</a></li>)}</ul>

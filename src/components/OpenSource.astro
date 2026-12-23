@@ -1,66 +1,337 @@
 ---
 import { Image } from 'astro:assets';
-import shot from '../assets/fastapi-react-admin/workflow-designer.webp';
+import dataPermission from '../assets/fastapi-react-admin/data-permission.webp';
+import deptImport from '../assets/fastapi-react-admin/dept-import.webp';
+import file from '../assets/fastapi-react-admin/file.webp';
+import workflowDesigner from '../assets/fastapi-react-admin/workflow-designer.webp';
+import type { IconName } from '../lib/icons';
 import { href } from '../lib/url';
 import Button from './Button.astro';
+import Icon from './Icon.astro';
 
-const points = [
-  '数据权限管到每一行：谁能看哪些数据，按部门和角色定。',
-  '审批流程在页面上画：条件分支、会签、转交都有。',
-  'AI 接进来后，只能用当前登录人的权限做事。',
-  '网页、桌面和手机端放在同一个代码仓库。',
+interface Feature {
+  id: string;
+  icon: IconName;
+  title: string;
+  text: string;
+  image: ImageMetadata;
+  alt: string;
+  /** 镜头对准的点和放大倍数，坐标按截图宽 1100、高 660 算 */
+  aim: [x: number, y: number, scale: number];
+  /** 手机上窗口是方的，左右各切掉一截，需要另外对准时才写 */
+  narrowAim?: [x: number, y: number, scale: number];
+  /** 框出的位置：左、上、宽、高，坐标同上 */
+  frame: [number, number, number, number];
+  caption: string;
+}
+
+const features: Feature[] = [
+  {
+    id: 'workflow',
+    icon: 'flow',
+    title: '审批流程在页面上画',
+    text: '条件分支、会签、转交都有。',
+    image: workflowDesigner,
+    alt: 'fastapi-react-admin 的审批流程设计页：左边是带条件分支的请假流程图，右边设置审批人、多人审批方式和超时处理',
+    aim: [510, 322, 1.72],
+    frame: [326, 298, 173, 49],
+    caption: '请假超过 3 天，多一级审批',
+  },
+  {
+    id: 'permission',
+    icon: 'shield',
+    title: '数据权限管到每一行',
+    text: '谁能看哪些数据，按部门和角色定。',
+    image: dataPermission,
+    alt: '数据权限页：「部门及以下数据权限」里有两条规则，列出条件和连接方式',
+    aim: [742, 196, 1.55],
+    narrowAim: [608, 196, 1.55],
+    frame: [403, 214, 684, 58],
+    caption: '规则在界面上配，查询时由后端过滤',
+  },
+  {
+    id: 'import',
+    icon: 'table',
+    title: '导入表格前先检查一遍',
+    text: '哪一行有什么问题，确认了才写入。',
+    image: deptImport,
+    alt: '导入部门的预检结果：有问题的两行标红，写明原因',
+    aim: [836, 250, 1.95],
+    narrowAim: [768, 250, 1.7],
+    frame: [586, 294, 501, 44],
+    caption: '这两行有问题，写入前就标出来',
+  },
+  {
+    id: 'file',
+    icon: 'up',
+    title: '大文件断了能接着传',
+    text: '重新选同一个文件，只补没传完的。',
+    image: file,
+    alt: '文件管理页：右上角是上传按钮',
+    aim: [742, 200, 1.5],
+    narrowAim: [1055, 200, 1.5],
+    frame: [1019, 96, 72, 25],
+    caption: '从这里上传',
+  },
 ];
+
+/** 让对准的点落在窗口中间，又不露出截图外面。edge 是窗口左右各切掉截图宽度的百分之几 */
+function camera([x, y, scale]: Feature['aim'], edge = 0) {
+  const shift = (center: number, size: number, cut: number) =>
+    Math.min(cut, Math.max(100 - cut - 100 * scale, 50 - (center / size) * 100 * scale)).toFixed(2);
+  return `translate(${shift(x, 1100, edge)}%, ${shift(y, 660, 0)}%) scale(${scale})`;
+}
+
+const share = (part: number, size: number) => `${((part / size) * 100).toFixed(2)}%`;
+const place = ([left, top, width, height]: Feature['frame']) =>
+  `left:${share(left, 1100)};top:${share(top, 660)};width:${share(width, 1100)};height:${share(height, 660)}`;
 ---
 <article>
-  <div class="text">
-    <p class="kind">开源项目</p>
-    <h2>fastapi-react-admin</h2>
-    <p class="intro">我们团队成员维护的开源项目：一套可以直接拿来改的企业后台，MIT 许可证。</p>
-    <ul>{points.map((point) => <li>{point}</li>)}</ul>
-    <div class="actions">
-      <Button href={href('/projects/fastapi-react-admin/')} variant="bright">看项目介绍</Button>
-      <Button href="https://fra.wubunan.com" variant="line">打开演示</Button>
+  <header>
+    <div>
+      <p class="kind">开源项目</p>
+      <h2>fastapi-react-admin</h2>
+      <p class="intro">我们团队成员维护的开源项目：一套可以直接拿来改的企业后台，MIT 许可证。</p>
     </div>
+    <div class="side">
+      <ul class="facts">
+        <li><Icon name="star" /><b>200+</b>星标</li>
+        <li><Icon name="shield" /><b>MIT</b>许可证</li>
+        <li><Icon name="code" />Python、TypeScript</li>
+      </ul>
+      <div class="actions">
+        <Button href={href('/projects/fastapi-react-admin/')}>看项目介绍</Button>
+        <Button href="https://fra.wubunan.com" variant="plain">打开演示</Button>
+      </div>
+    </div>
+  </header>
+
+  <div class="stage">
+    <svg class="trails" viewBox="0 0 1180 560" preserveAspectRatio="none" fill="none" stroke="#22DDCB" aria-hidden="true">
+      {Array.from({ length: 7 }, (_, i) => (
+        <path d={`M0 ${520 + i * 9}C420 ${510 + i * 9} 820 ${380 + i * 22} 1180 ${90 + i * 46}`} stroke-opacity={(0.34 - i * 0.04).toFixed(2)} vector-effect="non-scaling-stroke" />
+      ))}
+    </svg>
+    {/* 没有脚本时是一份普通列表，有脚本才变成页签 */}
+    <ul class="features">
+      {features.map(({ id, icon, title, text }, i) => (
+        <li id={`tab-${id}`} class:list={{ on: i === 0 }}><Icon name={icon} /><p><b>{title}</b><span>{text}</span></p></li>
+      ))}
+    </ul>
+    <figure>
+      <div class="window"><i></i><i></i><i></i><span>真实界面</span></div>
+      <div class="view">
+        {features.map(({ id, image, alt, aim, narrowAim = aim, frame, caption }, i) => (
+          <div id={`shot-${id}`} class:list={['shot', { on: i === 0 }]}>
+            <div class="camera" style={`--aim:${camera(aim)};--narrow-aim:${camera(narrowAim, 20)}`}>
+              <Image src={image} widths={[800, 1200, image.width]} sizes="(min-width: 1000px) 1500px, 900px" {alt} />
+              <span class="frame" style={place(frame)}></span>
+            </div>
+            <p class="caption">{caption}</p>
+          </div>
+        ))}
+      </div>
+    </figure>
   </div>
-  <figure>
-    <Image src={shot} widths={[640, 1000, shot.width]} sizes="(min-width: 1000px) 900px, 640px" alt="fastapi-react-admin 的审批流程设计页：左边是带条件分支的请假流程图，右边设置审批人、多人审批方式和超时处理" />
-  </figure>
+
+  <div class="tiles">
+    <section>
+      <h3>AI 只有登录人的权限</h3>
+      <p>AI 接进来后，只能用当前登录人的权限做事。改数据要本人点确认。</p>
+      <ol>
+        <li><Icon name="spark" />AI 发起</li>
+        <li><Icon name="file" />先看要改什么</li>
+        <li class="key"><Icon name="user" />本人确认</li>
+        <li><Icon name="check" />执行并留记录</li>
+      </ol>
+    </section>
+    <section>
+      <h3>三端一个仓库</h3>
+      <p>网页、桌面和手机端放在同一个代码仓库。</p>
+      <ul>
+        <li><Icon name="web" />网页</li>
+        <li><Icon name="screen" />桌面</li>
+        <li><Icon name="phone" />手机</li>
+      </ul>
+    </section>
+  </div>
 </article>
 
+<script>
+  // 功能列表变成页签。镜头推近是 CSS 动画：加上 play 就从整张截图推到重点，减少动态效果时直接停在重点
+  const list = document.querySelector<HTMLElement>('.features')!;
+  const tabs = [...list.children] as HTMLElement[];
+  const shots = [...document.querySelectorAll<HTMLElement>('.shot')];
+  let current = 0;
+
+  list.setAttribute('role', 'tablist');
+  list.setAttribute('aria-label', '看几个功能');
+  list.setAttribute('aria-orientation', 'vertical');
+  tabs.forEach((tab, i) => {
+    const shot = shots[i]!;
+    tab.setAttribute('role', 'tab');
+    tab.setAttribute('aria-controls', shot.id);
+    shot.setAttribute('role', 'tabpanel');
+    shot.setAttribute('aria-labelledby', tab.id);
+    tab.addEventListener('click', () => select(i));
+  });
+  mark();
+
+  function mark() {
+    tabs.forEach((tab, i) => {
+      tab.classList.toggle('on', i === current);
+      tab.setAttribute('aria-selected', String(i === current));
+      tab.tabIndex = i === current ? 0 : -1;
+    });
+  }
+
+  async function select(index: number) {
+    if (index === current) return;
+    current = index;
+    mark();
+    // 等截图能画出来再换，不闪白；网络太慢就不等了
+    const image = shots[index]!.querySelector('img')!;
+    image.loading = 'eager';
+    await Promise.race([image.decode().catch(() => {}), new Promise((resolve) => setTimeout(resolve, 1500))]);
+    if (index !== current) return;
+    shots.forEach((shot, i) => {
+      shot.classList.remove('hold');
+      shot.classList.toggle('on', i === index);
+      shot.classList.toggle('play', i === index);
+    });
+  }
+
+  list.addEventListener('keydown', (event) => {
+    const last = tabs.length - 1;
+    const next = {
+      ArrowDown: current === last ? 0 : current + 1,
+      ArrowRight: current === last ? 0 : current + 1,
+      ArrowUp: current === 0 ? last : current - 1,
+      ArrowLeft: current === 0 ? last : current - 1,
+      Home: 0,
+      End: last,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    select(next);
+    tabs[next]!.focus();
+  });
+
+  // 第一张先停在整张截图，窗口露出一半多时再推近
+  const view = document.querySelector('.view')!;
+  if (view.getBoundingClientRect().top >= innerHeight) {
+    shots[0]!.classList.add('play', 'hold');
+    new IntersectionObserver(([entry], observer) => {
+      if (!entry!.isIntersecting) return;
+      shots[0]!.classList.remove('hold');
+      observer.disconnect();
+    }, { threshold: 0.55 }).observe(view);
+  }
+</script>
+
 <style>
-  article {
+  article { padding: clamp(20px, 3.4vw, 48px); border-radius: 32px; background: linear-gradient(#f2f7f7, #e6f3f2); }
+  ul, ol { padding: 0; list-style: none; }
+  header { display: grid; gap: 24px; align-items: end; }
+  .kind { color: var(--teal-text); font-weight: 600; }
+  h2 { margin-top: 4px; font-size: clamp(28px, 3.6vw, 52px); line-height: 1.2; letter-spacing: -.02em; }
+  .intro { max-width: 32em; margin-top: 12px; color: var(--muted); font-size: 17px; }
+  .facts { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-bottom: 20px; color: var(--muted); font-size: 14.5px; }
+  .facts li { display: flex; align-items: center; gap: 6px; }
+  .facts b { color: var(--ink); font-weight: 600; }
+  .facts :global(.ic) { color: var(--teal-text); }
+  /* 窄手机放不下两个，就排成一列，一样宽 */
+  .actions { display: grid; justify-content: start; gap: 12px; }
+  @media (min-width: 390px) { .actions { grid-auto-flow: column; } }
+
+  .stage {
+    position: relative;
     display: grid;
-    gap: 40px;
-    overflow: clip; /* 用 hidden 的话，截图的滚动动画会按这张卡片算，不跟着页面走 */
-    border-radius: 32px;
-    padding: 36px 24px 24px;
-    background: radial-gradient(70% 90% at 85% 10%, #0b4a52, transparent), var(--deep);
+    gap: 20px;
+    margin-top: 36px;
+    padding: 20px;
+    overflow: clip; /* 用 hidden 的话，窗口立起来的滚动动画会按这一块算，不跟着页面走 */
+    border-radius: 24px;
+    background: radial-gradient(70% 90% at 88% 8%, #0c5660, transparent), linear-gradient(150deg, #082238, #06182b);
     color: #fff;
   }
-  .kind { color: var(--teal-bright); font-weight: 600; }
-  h2 { margin-top: 8px; font-size: clamp(26px, 3vw, 40px); }
-  .intro { margin-top: 14px; color: var(--on-deep); font-size: 17px; }
-  ul { display: grid; gap: 10px; margin-top: 24px; padding: 0; list-style: none; }
-  li { position: relative; padding-left: 24px; }
-  li::before { content: ''; position: absolute; left: 0; top: .8em; width: 12px; height: 2px; background: var(--teal-bright); }
-  /* 窄手机放不下两个，就排成一列，一样宽 */
-  .actions { display: grid; justify-content: start; gap: 12px; margin-top: 32px; }
-  @media (min-width: 390px) { .actions { grid-auto-flow: column; } }
-  /* 截图按原比例放大后裁切，界面里的字才看得清；手机上跳过左边的菜单栏 */
-  figure { height: 340px; min-width: 0; margin: 0; overflow: hidden; border-radius: 14px; }
-  img { width: max(640px, 118%); max-width: none; height: auto; margin-left: -106px; }
-  @media (min-width: 620px) { img { margin-left: 0; width: 100%; } figure { height: auto; } }
+  .trails { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  .features { position: relative; display: grid; gap: 6px; align-content: center; }
+  .features li { display: flex; gap: 13px; align-items: flex-start; padding: 15px 16px; border-radius: 13px; }
+  .features :global(.ic) { width: 20px; height: 20px; margin-top: 3px; color: #7f98a9; }
+  .features b { display: block; font-size: 16.5px; font-weight: 600; line-height: 1.55; }
+  .features span { display: block; margin-top: 2px; color: #a9bccb; font-size: 13.5px; line-height: 1.55; }
+  .features [role='tab'] { cursor: pointer; transition: background .25s; }
+  .features [role='tab']:hover { background: rgb(255 255 255 / 5%); }
+  .features [role='tab'].on { background: rgb(255 255 255 / 10%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%); }
+  .features [role='tab'].on :global(.ic) { color: var(--teal-bright); }
+  .features [role='tab']:focus-visible { border-radius: 13px; outline-color: var(--teal-bright); }
+
+  figure { position: relative; min-width: 0; margin: 0; overflow: hidden; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px rgb(255 255 255 / 14%), 0 40px 70px -30px rgb(0 0 0 / 75%); }
+  .window { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 13px; background: #eef3f4; color: var(--muted); font-size: 12px; }
+  .window i { width: 9px; height: 9px; border-radius: 50%; background: #c6d3d7; }
+  .window span { margin: 0 auto; padding-right: 39px; }
+  .view { position: relative; aspect-ratio: 5 / 3; overflow: hidden; }
+  /* 看不见的截图用 visibility 隐藏，读屏也不会读到 */
+  .shot { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .35s, visibility .35s; }
+  .shot.on { opacity: 1; visibility: visible; }
+  .camera { position: absolute; inset: 0; transform: var(--aim); transform-origin: 0 0; }
+  .camera :global(img) { width: 100%; height: 100%; }
+  .frame { position: absolute; border: 1.5px solid var(--teal); border-radius: 5px; box-shadow: 0 0 0 3px rgb(34 221 203 / 28%); }
+  .caption { position: absolute; left: 16px; bottom: 16px; padding: 7px 14px; border-radius: 9px; background: rgb(6 24 43 / 92%); color: #fff; font-size: 14px; }
+  .play .camera { animation: push-in 1.3s .26s cubic-bezier(.6, 0, .15, 1) backwards; }
+  .play .frame { animation: appear .3s 1.35s backwards; }
+  .play .caption { animation: appear .35s 1.35s backwards; }
+  .hold * { animation-play-state: paused; }
+  @keyframes push-in { from { transform: none; } }
+  @keyframes appear { from { opacity: 0; } }
+
+  .tiles { display: grid; gap: 16px; margin-top: 16px; }
+  .tiles section { padding: 24px 26px; border: 1px solid #d3e3e4; border-radius: 20px; background: #fff; }
+  h3 { font-size: 19px; }
+  .tiles p { margin-top: 5px; color: var(--muted); font-size: 15px; }
+  .tiles ol, .tiles ul { display: flex; gap: 10px; margin-top: 20px; }
+  .tiles li { position: relative; flex: 1; display: grid; justify-items: center; gap: 7px; padding: 13px 6px; border-radius: 12px; background: var(--paper); font-size: 13.5px; text-align: center; }
+  .tiles li :global(.ic) { width: 22px; height: 22px; color: var(--teal-text); }
+  .tiles ol li + li::before { content: ''; position: absolute; right: 100%; top: 50%; width: 10px; border-top: 1.5px solid #9fcfca; }
+  .tiles .key { background: var(--teal-text); color: #fff; }
+  .tiles .key :global(.ic) { color: #fff; }
+
+  @media (max-width: 619.98px) {
+    article { margin-inline: -4px; border-radius: 24px; }
+    .stage { padding: 12px; }
+    /* 页签排成两行两列，只留标题；没有脚本时仍是带说明的列表 */
+    .features:has([role='tab']) { grid-template-columns: 1fr 1fr; }
+    .features [role='tab'] { gap: 8px; padding: 11px; }
+    .features [role='tab'] b { font-size: 14px; }
+    .features [role='tab'] span { display: none; }
+    /* 窗口改成方的，截图左右各切掉一截，字才看得清 */
+    .view { aspect-ratio: 1; }
+    .camera { right: auto; left: -33.33%; width: 166.67%; transform: var(--narrow-aim); }
+    .caption { left: 10px; right: 10px; bottom: 10px; font-size: 13px; }
+    .tiles section { padding: 20px; }
+    .tiles ol { display: grid; grid-template-columns: 1fr 1fr; }
+    .tiles ol li + li::before { display: none; }
+  }
   @media (min-width: 1000px) {
-    article { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; padding: 56px; }
-    figure { position: relative; min-height: 460px; }
-    img { position: absolute; left: 0; top: 0; width: 900px; }
+    header { grid-template-columns: 1fr auto; }
+    .stage { grid-template-columns: 318px 1fr; gap: 28px; padding: 28px 0 0 22px; }
+    .features { padding-bottom: 28px; }
+    figure { border-radius: 14px 0 0; }
+    .tiles { grid-template-columns: 7fr 5fr; }
   }
-  /* 截图随滚动从 96% 放大到 100%。用浏览器自带的滚动动画，不支持的浏览器直接显示 100%。
-     手机不做，横着拿的手机宽度够但高度不够。不用 ScrollTrigger：它加载时会打断锚点跳转和刷新后的滚动恢复 */
-  @media (min-width: 768px) and (min-height: 500px) {
-    figure { animation: grow linear both; }
-    /* 单独写一条：和上面合在一起时，压缩后的写法浏览器不认 */
-    @supports (animation-timeline: view()) { figure { animation-timeline: view(); animation-range: entry 0% cover 45%; } }
+  /* 窗口随滚动从平躺立起来。用浏览器自带的滚动动画，不支持的浏览器直接显示立好的样子。
+     不用 ScrollTrigger：它加载时会打断锚点跳转和刷新后的滚动恢复 */
+  @supports (animation-timeline: view()) {
+    @media (min-width: 1000px) {
+      .stage { perspective: 1500px; view-timeline-name: --stage; }
+      figure { transform-origin: 50% 100%; animation: rise linear both; }
+    }
   }
-  @keyframes grow { from { transform: scale(.96); } }
+  /* 单独写一块：和上面合在一起时，压缩后的写法浏览器不认 */
+  @supports (animation-timeline: view()) {
+    figure { animation-timeline: --stage; animation-range: entry 10% entry 100%; }
+  }
+  @keyframes rise { from { transform: rotateX(24deg) scale(.92) translateY(30px); } }
 </style>

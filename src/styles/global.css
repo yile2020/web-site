@@ -78,10 +78,8 @@ a:hover { text-decoration-thickness: 2px; }
 .btn.plain:hover { border-color: var(--ink); }
 /* 深色底上用 */
 .btn.bright { border-color: var(--teal-bright); background: var(--teal-bright); color: var(--deep); }
-.btn.line { border-color: #6b8499; background: transparent; }
 .btn.bright:hover { border-color: #fff; background: #fff; }
-.btn.line:hover { border-color: #fff; }
-.btn.bright:focus-visible, .btn.line:focus-visible { outline-color: var(--teal-bright); }
+.btn.bright:focus-visible { outline-color: var(--teal-bright); }
 
 /* 带箭头的链接，悬停时箭头前移 */
 .arrow::after { content: '→'; display: inline-block; margin-left: .5em; transition: transform .2s; }

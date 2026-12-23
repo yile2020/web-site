@@ -1,0 +1,15 @@
+---
+/** 装饰用的线条图标，读屏不读。默认 16px，用的地方可以按 .ic 改大小和颜色 */
+import { icons, type IconName } from '../lib/icons';
+interface Props {
+  name: IconName;
+  class?: string;
+}
+const { name, class: className } = Astro.props;
+---
+<svg class:list={['ic', className]} viewBox="0 0 24 24" aria-hidden="true" set:html={icons[name]} />
+
+<style is:global>
+  /* :where 不占优先级，外面写的大小和颜色都能盖过它 */
+  :where(svg.ic) { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+</style>

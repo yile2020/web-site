@@ -28,7 +28,7 @@ npm run check -- --live   # 用同样的规则检查线上地址
 | 开源项目截图 | `src/assets/fastapi-react-admin/`，来自该仓库的 `docs/screenshots`，MIT 许可 |
 | 首页首屏文字、栏目页导语 | `src/pages/` |
 | 首页「你可能也在想这些」 | `src/data/questions.ts`，只链接到已有页面 |
-| 首页「开源项目」 | `src/components/OpenSource.astro`，截图在 `src/assets/fastapi-react-admin/` |
+| 首页「开源项目」 | `src/components/OpenSource.astro`，截图在 `src/assets/fastapi-react-admin/`；换截图时要一起改镜头对准的点和框出的位置 |
 | 场景卡片的示意图 | `src/components/Mock.astro`，按场景文件名对应；没有对应图的场景只显示文字 |
 | logo、图标、分享图 | `logo/`，网站构建时直接引用，不另存副本 |
 
@@ -68,10 +68,10 @@ npm run check -- --live   # 用同样的规则检查线上地址
 
 - 颜色、圆角、阴影和公用类在 `src/styles/global.css`，只用 logo 的青色和深蓝。按钮全站一套，用 `src/components/Button.astro`。
 - 首页的服务和场景从 `src/content/` 按 `order` 读取，场景取前 5 个。加服务时在 `ServiceCards.astro` 按文件名补一张线条图，不补也能正常显示。
-- 脚本有五处：手机菜单、问题轮播的按钮和页码、从链接打开对应问答、首页首屏动画、首页其他区块的动画。关掉 JS 后内容和导航都还能用。
+- 脚本有六处：手机菜单、从链接打开对应问答，和首页的首屏航迹、项目页签、问题轮播、其他区块动画。关掉 JS 后内容和导航都还能用。
 - 首屏流动的航迹由 `src/scripts/hero-trails.ts` 画在画布上，离开画面就停；画不出来时显示 `Backdrop.astro` 里静态的线。
 - 其他动画用 GSAP，只有首页加载，在 `src/scripts/sections.ts`：滚到时淡入一次、客服对话依次出现、「开发」卡进度线走一次、服务卡柔光跟着鼠标。起始状态都由脚本设，页面本身就是动画结束后的样子。
-- 开源项目截图的滚动放大和问答的展开过渡是纯 CSS，浏览器不支持就没有这个效果。不用 GSAP 的 ScrollTrigger：它加载时会打断锚点跳转和刷新后的滚动恢复。
+- 开源项目窗口随滚动立起来和问答的展开过渡是纯 CSS，浏览器不支持就没有这个效果。不用 GSAP 的 ScrollTrigger：它加载时会打断锚点跳转和刷新后的滚动恢复。
 - 系统设为「减少动态效果」时全部停掉，也不下载 GSAP，首屏显示静态的航迹，轮换词停在第一个。
 - 场景卡片里的界面是用 HTML 画的示意，不放客户名和业务数据。「开源项目」用的是项目仓库里的真实截图。
 

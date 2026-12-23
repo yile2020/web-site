@@ -67,10 +67,15 @@ const pages = defineCollection({
   }),
 });
 
+/** 问答页按这个顺序分组 */
+export const faqGroups = ['开始之前', '费用与合同', '开发与验收', '数据与安全', '上线以后'] as const;
+
 const faq = defineCollection({
   loader: md('faq'),
   schema: z.object({
     question: z.string(),
+    group: z.enum(faqGroups),
+    /** 组内顺序 */
     order: z.number(),
     /** 公司规则还没定的，显示「规则待确认」 */
     pending: z.boolean(),

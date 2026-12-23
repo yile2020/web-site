@@ -47,7 +47,7 @@ updated: 2026-12-23
 
 ## AI 用你的身份办事，改数据要你点头
 
-系统通过 [MCP](https://modelcontextprotocol.io/) 把一批操作开放给外部的 AI 工具。MCP 是一种让 AI 工具连接其他系统的公开协议。规则有三条：
+系统通过 [MCP](https://github.com/modelcontextprotocol/modelcontextprotocol) 把一批操作开放给外部的 AI 工具。MCP 是一种让 AI 工具连接其他系统的公开协议。规则有三条：
 
 1. **以登录的人的身份调用。** 这个人看不到的数据，AI 也看不到；这个人没有的权限，AI 也没有。
 2. **改数据先给预演。** AI 只能发起，系统返回「将要改什么」和一个确认链接。本人登录网页点了确认才执行，链接 5 分钟失效，只能用一次。

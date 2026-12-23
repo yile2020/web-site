@@ -1,0 +1,22 @@
+---
+import { getEntry } from 'astro:content';
+import Faq from '../components/Faq.astro';
+import { faqGroups } from '../content.config';
+import Inner from '../layouts/Inner.astro';
+
+const { data } = (await getEntry('pages', 'faq'))!;
+---
+<Inner {...data} path="/faq/">
+  {faqGroups.map((group) => (
+    <section class="wrap section">
+      <h2>{group}</h2>
+      <Faq {group} />
+    </section>
+  ))}
+</Inner>
+
+<style>
+  .section { max-width: 964px; padding-block: 20px 36px; }
+  .section:last-of-type { padding-bottom: 72px; }
+  h2 { margin-bottom: 20px; font-size: clamp(24px, 2.4vw, 32px); }
+</style>

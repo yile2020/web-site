@@ -24,7 +24,8 @@ npm run check -- --live   # 用同样的规则检查线上地址
 | 站点地址、预览开关、联系方式、备案号 | `site.config.ts` |
 | 服务、场景方案、项目、指南 | `src/content/` 下对应文件夹，一个 Markdown 文件一页 |
 | 合作方式、关于、联系、隐私政策 | `src/content/pages/` |
-| 常见问答 | `src/content/faq/`，`pending: true` 会显示「规则待确认」 |
+| 常见问答 | `src/content/faq/`，按 `group` 分组，`pending: true` 会显示「规则待确认」 |
+| 开源项目截图 | `src/assets/fastapi-react-admin/`，来自该仓库的 `docs/screenshots`，MIT 许可 |
 | 首页首屏文字、栏目页导语 | `src/pages/` |
 | 首页「你可能也在想这些」 | `src/data/questions.ts`，只链接到已有页面 |
 | 首页「开源项目」 | `src/components/OpenSource.astro`，截图在 `src/assets/fastapi-react-admin/` |
@@ -58,6 +59,7 @@ npm run check -- --live   # 用同样的规则检查线上地址
 - [ ] 源码是否交付、著作权归谁
 - [ ] 报价方式、付款节点、需求变更怎么计费、模型调用费用由谁承担
 - [ ] 维护期限、响应时间、服务时间和收费方式
+- [ ] 验收不通过、拖期怎么处理；保密协议用谁的版本；设备类项目的硬件由谁采购
 - [ ] 客户数据存在哪里、谁能看、项目结束后怎么处理
 - [ ] 隐私政策：保存期限、保存地点、负责人和受理方式，并审定全文
 - [ ] 全站文案由公司审一遍
@@ -73,6 +75,7 @@ npm run check -- --live   # 用同样的规则检查线上地址
 ## 做这一版时的取舍
 
 - 多做了服务、场景方案、指南三个栏目列表页，导航和面包屑需要它们。
+- 项目栏目先放团队成员维护的开源项目，标明「开源项目，非客户案例」。星标数是写死的，带日期；更新时连同页面里核对的版本一起改。
 - 不放联系表单：GitHub Pages 没有后端，联系页只留联系方式的位置。
 - 不做 llms.txt，不加 FAQPage 标记。
 - 字体用访客系统自带的，仓库里不放字体文件。logo 里的中文字形只用于 logo。

@@ -5,6 +5,7 @@ import Process from '../components/Process.astro';
 import SectionHead from '../components/SectionHead.astro';
 import Situations from '../components/Situations.astro';
 import Inner from '../layouts/Inner.astro';
+import { href } from '../lib/url';
 
 const entry = (await getEntry('pages', 'cooperation'))!;
 const { Content } = await render(entry);
@@ -29,7 +30,8 @@ const { Content } = await render(entry);
   </section>
   <section class="wrap section last" id="faq">
     <SectionHead title="常见问答" text="公司规则还没定的，标了「规则待确认」。" />
-    <Faq />
+    <Faq ids={['vague-idea', 'onsite', 'our-effort', 'pricing', 'source-code', 'changes', 'data-security', 'maintenance']} />
+    <p class="all"><a href={href('/faq/')}>看全部问答</a></p>
   </section>
 </Inner>
 
@@ -38,4 +40,5 @@ const { Content } = await render(entry);
   .last { padding-top: 0; }
   .note { max-width: 46em; margin: 36px auto 0; color: var(--muted); text-align: center; }
   .prose { margin-inline: auto; }
+  .all { margin-top: 28px; text-align: center; }
 </style>

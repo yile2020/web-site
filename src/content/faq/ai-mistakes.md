@@ -1,6 +1,7 @@
 ---
 question: AI 会答错吗？
-order: 5
+group: 数据与安全
+order: 3
 pending: false
 home: false
 ---

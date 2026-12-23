@@ -1,8 +1,17 @@
 ---
 import { getCollection, render } from 'astro:content';
-interface Props { homeOnly?: boolean }
-const { homeOnly = false } = Astro.props;
-const entries = (await getCollection('faq', ({ data }) => data.home || !homeOnly)).sort((a, b) => a.data.order - b.data.order);
+interface Props {
+  /** 只放首页的几条 */
+  homeOnly?: boolean;
+  /** 只放某一组 */
+  group?: string;
+  /** 只放指定的几条，按这里的顺序 */
+  ids?: string[];
+}
+const { homeOnly = false, group, ids } = Astro.props;
+const entries = (await getCollection('faq', ({ id, data }) => (data.home || !homeOnly) && (!group || data.group === group) && (!ids || ids.includes(id))))
+  .sort((a, b) => (ids ? ids.indexOf(a.id) - ids.indexOf(b.id) : a.data.order - b.data.order));
+if (ids && entries.length !== ids.length) throw new Error(`问答里找不到：${ids.filter((id) => !entries.some((entry) => entry.id === id))}`);
 const items = await Promise.all(entries.map(async (entry) => ({ id: entry.id, ...entry.data, Content: (await render(entry)).Content })));
 ---
 <div class="faq-list">

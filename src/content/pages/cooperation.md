@@ -24,4 +24,4 @@ updated: 2026-12-23
 - 真实的样本，例如问题记录、单据、报表，先去掉个人信息
 - 现有系统的名称，以及能不能提供接口
 
-不知道从哪里写起，可以看[需求清单写什么](/guides/requirements-checklist/)和[软件项目怎么验收](/guides/acceptance-checklist/)。
+想估算费用，看[软件项目的预算怎么估](/guides/budget-estimate/)。不知道从哪里写起，可以看[需求清单写什么](/guides/requirements-checklist/)和[软件项目怎么验收](/guides/acceptance-checklist/)。

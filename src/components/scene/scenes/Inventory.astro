@@ -1,0 +1,99 @@
+---
+/** 库存：账上 10 箱，仓库只有 7 箱。没有机器人，都是普通程序。动作在 scripts/scenes/inventory.ts */
+import Badge from '../Badge.astro';
+import Box from '../Box.astro';
+import Bubble from '../Bubble.astro';
+import Desk from '../Desk.astro';
+import Logo from '../Logo.astro';
+import { ink } from '../parts';
+import Person from '../Person.astro';
+import Phone from '../Phone.astro';
+import Plate from '../Plate.astro';
+import Portrait from '../Portrait.astro';
+import Room from '../Room.astro';
+/** 货架上的十个格子，从左下开始 */
+const cells = Array.from({ length: 10 }, (_, i) => [-124 + (i % 5) * 62, i < 5 ? 0 : -86] as const);
+const master = { hair: 'cap', hairColor: '#c98a2e', skin: 'tan', outfit: 'vest', cloth: '#d08a35' } as const;
+const seller = { hair: 'bob', hairColor: '#3a2a22', outfit: 'suit', cloth: '#2f6f8f' } as const;
+const slips = [[-70, 306, -14], [-34, 292, 9], [6, 304, -6], [44, 290, 15], [80, 306, -10]] as const;
+---
+<Room id="iv" />
+
+<g data-p="shelf" transform="translate(214 400)">
+  <ellipse cy="42" rx="176" ry="8" fill={ink} opacity=".13" />
+  <rect x="-164" y="-152" width="328" height="164" fill="#0a2540" opacity=".06" /><path d="M-164-166V40M164-166V40" stroke="#16385a" stroke-width="13" stroke-linecap="round" /><path d="M-164 6H164M-164-80H164" stroke="#1d4468" stroke-width="11" />
+  {cells.map(([x, y], i) => (
+    <Fragment><g data-p={`hole${i + 1}`} transform={`translate(${x} ${y})`} visibility={i > 6 ? undefined : 'hidden'}><rect x="-25" y="-44" width="50" height="40" rx="6" fill="none" stroke="#8fb0b8" stroke-width="3" stroke-dasharray="7 6" /></g><Box id={`b${i + 1}`} x={x} y={y} scale={0.6} hidden={i > 6} /></Fragment>
+  ))}
+</g>
+{/* 货架上方的数字牌：翻牌换数 */}
+<g data-p="board" transform="translate(214 172)">
+  <rect x="-94" y="-42" width="196" height="92" rx="16" fill={ink} opacity=".14" /><rect x="-98" y="-48" width="196" height="92" rx="16" fill={ink} /><Logo x={-82} y={-20} width={36} color="#fff" />
+  <rect x="-30" y="-36" width="116" height="68" rx="10" fill="#fff" />
+  {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => <g data-p={`n${n}`} transform="translate(28 -2)" visibility={n === 7 ? undefined : 'hidden'}><text y="19" text-anchor="middle" font-size="54" font-weight="700" fill="#00655c">{n}</text></g>)}
+  <path d="M-30-2H86" stroke={ink} stroke-opacity=".1" stroke-width="2" />
+</g>
+
+{/* 一幕：账本和打电话的销售 */}
+<g data-p="ledger" transform="translate(116 150)" visibility="hidden">
+  <rect x="-92" y="-66" width="196" height="150" rx="12" fill={ink} opacity=".13" /><rect x="-98" y="-74" width="196" height="150" rx="12" fill="#fbf4e2" /><path d="M-98-62q0-12 12-12H86q12 0 12 12V-30H-98Z" fill="#efe0bb" /><Logo x={-86} y={-67} width={26} /><text x="12" y="-42" text-anchor="middle" font-size="28" font-weight="600" fill={ink}>账上</text>
+  <text y="46" text-anchor="middle" font-size="62" font-weight="700" fill={ink}>10</text>
+</g>
+<Portrait id="call" x={104} y={356} scale={0.86} color="#bfe0e6" online={false} hidden><Person id="sell" y={208} scale={1.15} {...seller} mood="smile" /></Portrait>
+<Bubble id="want" x={190} y={346} text="有 10 箱？" side="right" tone="white" />
+<Bubble id="hmm" x={190} y={346} text="我再问问" side="right" />
+
+<Bubble id="later" x={640} y={176} text="晚点再记" side="up" />
+<g data-p="chit" transform="translate(640 330)" visibility="hidden"><rect x="-20" y="-25" width="40" height="50" rx="4" fill="#fdf1cf" stroke="#cbbd93" stroke-width="1.500" /><path d="M-12-10q6-5 12 0t12 0M-12 4q6-5 12 0t10 0" fill="none" stroke="#8a7a5c" stroke-width="3" stroke-linecap="round" /></g>
+
+{/* 三幕：三间仓库，先亮一间 */}
+<g data-p="three" visibility="hidden">
+  {[118, 360, 602].map((x, i) => (
+    <g transform={`translate(${x} 440)`}>
+      <rect x="-98" y="-190" width="196" height="190" fill={['#d3e2e6', '#fff', '#d3e2e6'][i]} /><path d="M-112-186L0-262L112-186Z" fill={['#7c97a5', '#00897e', '#7c97a5'][i]} /><circle cy="-212" r="15" fill="#fff" fill-opacity=".85" />
+      <rect x="-64" y="-128" width="128" height="128" fill={i === 1 ? '#fff0c4' : '#5f7b8b'} />{i !== 1 && <path d="M-64-104H64M-64-78H64M-64-52H64M-64-26H64" stroke="#4d6878" stroke-width="4" />}
+      {i === 1 && <g>{[[-32, 0], [30, 0], [-1, -44]].map(([bx, by]) => <Box x={bx} y={by} scale={0.6} />)}</g>}
+      <rect x="-104" y="-6" width="208" height="8" fill={ink} opacity=".12" />
+    </g>
+  ))}
+  <g data-p="dim" fill="#0a2540" fill-opacity=".34"><path d="M6 254L118 178L230 254V442H6ZM490 254L602 178L714 254V442H490Z" /></g>
+  <Plate id="first" x={360} y={148} text="先点这一间" tone="amber" />
+</g>
+
+{/* 四到六幕：师傅和扫码枪 */}
+<g data-p="bench" transform="translate(0 0)" visibility="hidden"><ellipse cx="570" cy="444" rx="170" ry="8" fill={ink} opacity=".12" /><path d="M418 392h12v50h-12zM700 392h12v50h-12z" fill="#16385a" /><rect x="404" y="378" width="330" height="16" rx="8" fill={ink} />{[424, 460, 496, 532, 568, 604, 640, 676, 712].map((x) => <circle cx={x} cy="386" r="6" fill="#7f9bab" />)}</g>
+<Person id="shi" x={448} y={456} scale={1.15} {...master} legs arms={[8, -8, 74, 22]} />
+<g data-p="gun" transform="translate(538 292)"><path d="M-26-12H22q8 0 8 8t-8 8H4L-2 32H-20L-14 4H-26q-6 0-6-8t6-8Z" fill={ink} /><rect x="22" y="-9" width="9" height="14" rx="3" fill="#22ddcb" /></g>
+<g data-p="beam" transform="translate(592 290)" visibility="hidden"><path d="M0-3L70-34V44L0 3Z" fill="#22ddcb" fill-opacity=".45" /></g>
+<Box id="c1" x={690} y={378} hidden /><Box id="c2" x={690} y={378} hidden /><Box id="c3" x={690} y={378} hidden />
+<Bubble id="beep" x={600} y={236} text="滴" side="up" tone="teal" />
+<Bubble id="oops" x={470} y={182} text="漏了一箱" side="up" tone="amber" />
+
+{/* 销售和手机 */}
+<Person id="xs" x={664} y={456} scale={1.15} {...seller} legs arms={[30, 62, 6, -8]} />
+<g data-p="small" transform="translate(600 336)"><rect x="-23" y="-40" width="46" height="80" rx="9" fill={ink} /><rect x="-18" y="-33" width="36" height="66" rx="4" fill="#dffaf7" /><text y="13" text-anchor="middle" font-size="36" font-weight="700" fill="#00655c">7</text></g>
+<Phone id="cell" x={486} y={262}>
+  <text y="-68" text-anchor="middle" font-size="28" font-weight="600" fill={ink}>还有</text><rect x="-64" y="-42" width="128" height="110" rx="14" fill="#fff" />
+  {[7, 8, 9].map((n) => <g data-p={`k${n}`} transform="translate(0 13)" visibility={n === 7 ? undefined : 'hidden'}><text y="29" text-anchor="middle" font-size="82" font-weight="700" fill="#00655c">{n}</text></g>)}
+  <text y="110" text-anchor="middle" font-size="28" fill={ink}>箱</text>
+</Phone>
+<Bubble id="sure" x={636} y={166} text="有，能发" side="up" tone="teal" />
+
+{/* 二幕：师傅的桌子 */}
+<g data-p="corner" visibility="hidden">
+  <Desk x={1080} y={338} width={250} laptop={false} />
+  {slips.map(([x, y, turn], i) => <g data-p={`note${i + 1}`} transform={`translate(${1080 + x} ${y}) rotate(${turn})`}><rect x="-26" y="-32" width="52" height="64" rx="4" fill={i % 2 ? '#fff' : '#fdf1cf'} stroke="#cbbd93" stroke-width="1.500" /><path d="M-16-16q8-6 16 0t16 0M-16 0q8-6 16 0t14 0M-16 16q7-5 14 0" fill="none" stroke="#8a7a5c" stroke-width="3.500" stroke-linecap="round" /></g>)}
+</g>
+
+{/* 六幕：差一箱，顺着单子找到展厅 */}
+<Plate id="miss" x={214} y={104} text="差 1 箱" tone="amber" hidden />
+<g data-p="trail" visibility="hidden">
+  {['借用', '出货', '进货'].map((text, i) => <g data-p={`leaf${i}`} transform={`translate(${622 - i * 9} ${214 - i * 8})`}><rect x="-61" y="-72" width="130" height="160" rx="9" fill={ink} opacity=".12" /><rect x="-65" y="-78" width="130" height="160" rx="9" fill="#fff" stroke="#d5e3e6" stroke-width="2" /><path d="M-65-69q0-9 9-9H56q9 0 9 9V-34H-65Z" fill={i ? '#dff1ef' : '#fde9c0'} /><text y="-46" text-anchor="middle" font-size="28" font-weight="600" fill={ink}>{text}</text>
+    {i ? <path d="M-44-10H40M-44 11H20" stroke="#bcd0d5" stroke-width="7" stroke-linecap="round" /> : <text y="8" text-anchor="middle" font-size="31" font-weight="700" fill="#8a5600">1 箱</text>}<path d="M-44 36H44M-44 57H14" stroke="#bcd0d5" stroke-width="7" stroke-linecap="round" /></g>)}
+
+</g>
+<g data-p="hall" transform="translate(612 300)" visibility="hidden">
+  <ellipse cy="138" rx="104" ry="8" fill={ink} opacity=".13" /><rect x="-96" y="-116" width="192" height="196" rx="14" fill="#fff" /><rect x="-86" y="-60" width="172" height="130" rx="8" fill="#e2eef7" /><path d="M-60-60L-18 70H18L60-60Z" fill="#fff" opacity=".7" /><text y="-76" text-anchor="middle" font-size="29" font-weight="600" fill={ink}>展厅</text>
+  <Box x={0} y={82} scale={0.9} /><path d="M-70 82H70V136H-70Z" fill="#1d4468" /><rect x="-80" y="78" width="160" height="12" rx="5" fill={ink} />
+</g>
+<Badge id="found" x={682} y={196} kind="ok" />

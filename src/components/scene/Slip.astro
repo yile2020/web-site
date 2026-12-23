@@ -1,0 +1,16 @@
+---
+/** 一张单子，原点在中心，104 × 124。look 是单子的样子：lines 打印的，grid 表格，photo 手机拍的 */
+import { ink } from './parts';
+interface Props { id?: string; x: number; y: number; scale?: number; rotate?: number; title: string; look?: 'lines' | 'grid' | 'photo'; band?: string; hidden?: boolean }
+const { id, x, y, scale = 1, rotate = 0, title, look = 'lines', band = '#cfe9e6', hidden } = Astro.props;
+---
+<g data-p={id} transform={`translate(${x} ${y})${rotate ? ` rotate(${rotate})` : ''}${scale === 1 ? '' : ` scale(${scale})`}`} visibility={hidden ? 'hidden' : undefined}>
+  <rect x="-49" y="-57" width="104" height="124" rx="8" fill={ink} opacity=".13" />
+  <rect x="-52" y="-62" width="104" height="124" rx="8" fill={look === 'photo' ? '#e9dcc3' : '#fff'} />
+  <path d="M-52-54q0-8 8-8H44q8 0 8 8V-24H-52Z" fill={look === 'photo' ? '#d6c199' : band} />
+  <text y="-33" text-anchor="middle" font-size={title.length > 3 ? 26 : 28} font-weight="600" fill={ink}>{title}</text>
+  {look === 'grid' && <path d="M-40-10H40V48H-40ZM-40 9H40M-40 28H40M-8-10V48" fill="none" stroke="#a9c3c8" stroke-width="3" />}
+  {look === 'lines' && <path d="M-38-6H36M-38 12H22M-38 30H36M-38 48H6" stroke="#bcd0d5" stroke-width="6" stroke-linecap="round" />}
+  {look === 'photo' && <g fill="none" stroke="#8a7a5c" stroke-width="5" stroke-linecap="round" transform="rotate(-4)"><path d="M-36-4q10-7 20 0t20 0 20 0M-36 16q9-6 18 0t18 0M-36 36q10-7 20 0t20 0 14 0" /></g>}
+  <slot />
+</g>

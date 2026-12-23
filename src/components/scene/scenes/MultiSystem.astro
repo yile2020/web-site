@@ -1,0 +1,75 @@
+---
+/** 多套系统：商城、仓库、财务三间房，一处改别处跟着变。没有机器人，都是普通程序。动作在 scripts/scenes/multi-system.ts */
+import Badge from '../Badge.astro';
+import Box from '../Box.astro';
+import Bubble from '../Bubble.astro';
+import Logo from '../Logo.astro';
+import { ink } from '../parts';
+import Person from '../Person.astro';
+import Plate from '../Plate.astro';
+import Room from '../Room.astro';
+const houses = [['shop', 124, '商城', '#007a70'], ['depot', 360, '仓库', '#d98a1f'], ['bank', 596, '财务', '#3d6d92']] as const;
+const books = [['bk1', 130, '商城'], ['bk2', 360, '仓库'], ['bk3', 590, '财务']] as const;
+---
+<Room id="ms" />
+
+{/* 房顶上的管道 */}
+<g data-p="pipes">
+  <path d="M124 160V104H596V160M360 104V160" fill="none" stroke="#7fb8b5" stroke-width="40" stroke-linejoin="round" /><path d="M124 160V104H596V160M360 104V160" fill="none" stroke="#e2f3f1" stroke-width="30" stroke-linejoin="round" /><path d="M104 97H616" stroke="#fff" stroke-opacity=".6" stroke-width="5" stroke-linecap="round" />
+</g>
+{[0, 1, 2, 3].map((i) => (
+  <g data-p={`o${i}`} transform={`translate(${i === 0 ? 246 : 360} 104)`} visibility={i === 0 ? undefined : 'hidden'}><rect x="-21" y="-25" width="46" height="56" rx="6" fill={ink} opacity=".16" /><rect x="-24" y="-28" width="46" height="56" rx="6" fill={i === 3 ? '#fff4d6' : '#fff'} /><path d="M-24-22q0-6 6-6H16q6 0 6 6v5H-24Z" fill="#f0a93b" /><text x="-1" y="17" text-anchor="middle" font-size="28" font-weight="700" fill={ink}>单</text></g>
+))}
+
+{houses.map(([id, x, name, color]) => (
+  <g data-p={id} transform={`translate(${x} 440)`}>
+    <ellipse cy="2" rx="112" ry="8" fill={ink} opacity=".13" /><rect x="-98" y="-206" width="196" height="206" fill="#fff" /><path d="M66-206H98V0H66Z" fill={ink} opacity=".05" />
+    <path d="M-112-204L-88-270H88L112-204Z" fill={color} /><path d="M-112-204L-88-270H88L112-204Z" fill="#fff" opacity=".08" /><path d="M-112-204H112V-194H-112Z" fill={ink} opacity=".22" />
+    <text y="-226" text-anchor="middle" font-size="31" font-weight="700" fill={name === '仓库' ? ink : '#fff'}>{name}</text>
+    <rect x="-80" y="-126" width="160" height="126" fill="#dcebec" /><path d="M-80-126H80V-116H-80Z" fill={ink} opacity=".1" />
+    <g class="stock" visibility="hidden"><path d="M-72-8H72" stroke="#1d4468" stroke-width="8" /></g>
+    <g data-p={`${id}-door`} transform="translate(0 -126)" visibility="hidden"><rect x="-80" width="160" height="126" fill="#8fa6b2" /><path d="M-80 24H80M-80 50H80M-80 76H80M-80 102H80" stroke="#73909e" stroke-width="5" /></g>
+  </g>
+))}
+{/* 门口的人：小一号 */}
+<Person id="dian" x={124} y={452} scale={0.72} hair="pony" hairColor="#5b3a2a" outfit="polo" cloth="#00897e" legs />
+<Person id="cang" x={360} y={452} scale={0.72} hair="cap" hairColor="#c98a2e" skin="tan" outfit="vest" cloth="#d08a35" legs />
+<Person id="kuai" x={596} y={452} scale={0.72} hair="bun" hairColor="#2c2430" outfit="suit" cloth="#3d6d92" glasses legs />
+{/* 房子门口的数字牌 */}
+{[['a', 214, 2], ['b', 450, 2], ['c', 686, 1]].map(([key, x, now]) => [1, 2].map((n) => <g data-p={`${key}${n}`} transform={`translate(${(x as number) - 24} 266)`} visibility={n === now ? undefined : 'hidden'}><Plate x={0} y={0} text={`${n} 单`} tone={n === 2 ? 'teal' : 'white'} /></g>))}
+
+{/* 一、二幕：来回跑的店员 */}
+<Person id="run" x={124} y={478} scale={1.1} hair="pony" hairColor="#5b3a2a" outfit="polo" cloth="#00897e" legs hidden />
+{[1, 2, 3].map((i) => <g data-p={`copy${i}`} transform="translate(160 360)" visibility="hidden"><rect x="-30" y="-36" width="64" height="76" rx="7" fill={ink} opacity=".15" /><rect x="-34" y="-40" width="64" height="76" rx="7" fill="#fff" /><path d="M-34-33q0-7 7-7H23q7 0 7 7v6H-34Z" fill="#f0a93b" /><text x="-2" y="13" text-anchor="middle" font-size="27" font-weight="700" fill={ink}>订单</text><path d="M-22 25H16" stroke="#c6d8db" stroke-width="4" stroke-linecap="round" /></g>)}
+<g data-p="sweat" transform="translate(640 210)" visibility="hidden"><path d="M0-16C10-1 12 10 0 12C-12 10-10-1 0-16Z" fill="#3fa9dc" /></g>
+<Plate id="have" x={124} y={120} text="有货" tone="teal" hidden />
+<g data-p="empty" visibility="hidden">
+  <g transform="translate(360 440)"><path d="M-74-126V-2M74-126V-2" stroke="#16385a" stroke-width="8" /><path d="M-74-66H74M-74-6H74" stroke="#1d4468" stroke-width="8" />{[[-36, -70], [36, -70], [-36, -10], [36, -10]].map(([x, y]) => <rect x={x - 26} y={y - 42} width="52" height="38" rx="6" fill="none" stroke="#8fb0b8" stroke-width="3" stroke-dasharray="7 6" />)}</g>
+</g>
+<Plate id="none" x={360} y={120} text="空的" tone="amber" hidden />
+<Bubble id="sorry" x={620} y={186} text="对不起，没货了" side="up" />
+<g data-p="cell" transform="translate(0 0)" visibility="hidden"><rect x="-11" y="-26" width="22" height="52" rx="6" fill={ink} /><rect x="-7" y="-19" width="14" height="34" rx="2" fill="#7fd1ca" /></g>
+
+{/* 三幕：每样听谁的 */}
+{[['r1', 124, '价格'], ['r2', 360, '数量'], ['r3', 596, '收款']].map(([id, x, text]) => <g data-p={id} transform={`translate(${x} 120)`} visibility="hidden"><Plate x={0} y={0} text={text as string} tone="amber" size={32} /></g>)}
+<Bubble id="mine" x={124} y={300} text="听我的" side="up" tone="teal" />
+
+{/* 四、五幕 */}
+<Bubble id="dup" x={386} y={104} text="来过了" side="right" tone="amber" /><Badge id="back" x={360} y={104} kind="no" />
+<Plate id="wait" x={360} y={376} text="等一下" tone="amber" hidden />
+<g data-p="lamp" transform="translate(442 150)" visibility="hidden"><circle r="25" fill="#f6c244" opacity=".4" class="glow" /><path d="M-16 14V-2A16 16 0 0 1 16-2V14Z" fill="#f0a93b" /><rect x="-21" y="13" width="42" height="10" rx="4" fill={ink} /></g>
+<Bubble id="help" x={472} y={150} text="请人看" side="right" tone="amber" />
+
+{/* 六幕：三本账一行行对 */}
+<g data-p="ledgers" visibility="hidden">
+  {books.map(([id, x, name], side) => (
+    <g data-p={id} transform={`translate(${x} 236)`}>
+      <rect x="-98" y="-134" width="208" height="296" rx="14" fill={ink} opacity=".13" /><rect x="-104" y="-142" width="208" height="296" rx="14" fill="#fff" /><path d="M-104-128q0-14 14-14H90q14 0 14 14V-92H-104Z" fill={['#cdebe8', '#f7e2bd', '#d3e0ea'][side]} /><Logo x={-92} y={-132} width={28} /><text x="14" y="-106" text-anchor="middle" font-size="29" font-weight="600" fill={ink}>{name}</text>
+      {[0, 1, 2, 3].map((row) => <g transform={`translate(0 ${-58 + row * 56})`}>{row === 3 && side === 2 ? <rect class="gap" x="-92" y="-22" width="184" height="44" rx="8" fill="#fff4d6" stroke="#e0962a" stroke-width="4" stroke-dasharray="10 8" /> : <g><text x="-84" y="10" font-size="28" fill={ink}>{`${row + 1} 号单`}</text></g>}</g>)}
+    </g>
+  ))}
+  {[0, 1, 2].map((row) => books.map(([, x], side) => <Badge id={`t${row}${side}`} x={x + 74} y={178 + row * 56} kind="ok" scale={0.62} />))}
+</g>
+<Plate id="miss" x={590} y={346} text="差 1 张" tone="amber" hidden />
+<Person id="look" x={650} y={560} scale={1.1} hair="bun" hairColor="#2c2430" outfit="suit" cloth="#3d6d92" glasses hidden />
+<g data-p="tap" visibility="hidden"><circle r="34" fill="none" stroke="#00afa0" stroke-width="6" /></g>

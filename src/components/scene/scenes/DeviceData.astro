@@ -1,0 +1,68 @@
+---
+/** 设备数据：读数自己记下来，只看不碰。没有机器人，都是普通程序。动作在 scripts/scenes/device-data.ts */
+import Badge from '../Badge.astro';
+import Bubble from '../Bubble.astro';
+import Logo from '../Logo.astro';
+import { ink } from '../parts';
+import Person from '../Person.astro';
+import Phone from '../Phone.astro';
+import Plate from '../Plate.astro';
+import Room from '../Room.astro';
+const machines = [['m1', 122, '#2f8f86'], ['m2', 402, '#3d6d92'], ['m3', 682, '#2f8f86']] as const;
+/** 纸带上的曲线，和屏幕里的分成三段：断网前、断开那一段、恢复以后 */
+const wave = 'M-360 20C-330-30-300-30-270 12S-210 40-180 0S-120-38-90 8S-30 40 0 4S60-36 90 6S150 38 180 0S240-34 270 10S330 36 360 0';
+---
+<Room id="dd" />
+
+{machines.map(([id, x, color]) => (
+  <g data-p={id} transform={`translate(${x} 440)`} visibility={id === 'm1' ? undefined : 'hidden'}>
+    <ellipse cy="2" rx="100" ry="9" fill={ink} opacity=".14" />
+    <g class="body">
+      <path d="M-74-8h26V2h-26ZM48-8h26V2h-26Z" fill={ink} /><rect x="-90" y="-216" width="180" height="210" rx="16" fill={color} /><path d="M58-216H74q16 0 16 16V-22q0 16-16 16H58Z" fill={ink} opacity=".14" /><rect x="-90" y="-216" width="180" height="16" rx="8" fill="#fff" opacity=".22" />
+      <circle cy="-142" r="50" fill="#fff" /><path d="M-36-126A40 40 0 0 1-24-174" fill="none" stroke="#7fd1ca" stroke-width="9" stroke-linecap="round" /><path d="M-14-180A40 40 0 0 1 14-180" fill="none" stroke="#00afa0" stroke-width="9" stroke-linecap="round" /><path d="M24-174A40 40 0 0 1 36-126" fill="none" stroke="#e0762a" stroke-width="9" stroke-linecap="round" />
+      <g transform="translate(0 -142)"><g class="needle"><path d="M-4 6L0-34L4 6Z" fill={ink} /></g></g><circle cy="-142" r="7" fill={ink} />
+      <rect x="-72" y="-76" width="92" height="50" rx="8" fill={ink} opacity=".32" /><Logo x={-62} y={-67} width={34} color="#fff" opacity={0.85} /><path d="M-16-62H8M-16-50H8M-16-38H0" stroke="#fff" stroke-opacity=".55" stroke-width="5" stroke-linecap="round" />
+      <circle cx="52" cy="-78" r="13" fill={ink} opacity=".45" /><circle class="lamp" cx="52" cy="-78" r="9" fill="#5cf0c0" /><circle class="dead" cx="52" cy="-78" r="9" fill="#e0762a" visibility="hidden" />
+      <rect x="36" y="-54" width="32" height="34" rx="7" fill="#fff" opacity=".9" /><rect x="45" y="-48" width="14" height="22" rx="4" fill="#c4423a" />
+    </g>
+  </g>
+))}
+<Plate id="temp" x={122} y={196} text="温度" tone="ink" hidden /><Plate id="press" x={402} y={196} text="压力" tone="ink" hidden />
+
+<Person id="xun" x={300} y={470} scale={1.15} hair="cap" hairColor="#2f8f86" skin="tan" outfit="vest" cloth="#4f8f9a" mood="flat" arms={[12, -46, 12, -46]} legs hidden />
+<g data-p="book" transform="translate(300 366)" visibility="hidden"><rect x="-30" y="-24" width="64" height="50" rx="5" fill="#c98f14" /><rect x="-27" y="-28" width="58" height="50" rx="4" fill="#fff" /><path d="M-18-14H20M-18-2H20M-18 10H6" stroke="#bcd0d5" stroke-width="4" stroke-linecap="round" /></g>
+<rect data-p="night" x="-400" y="-300" width="1800" height="1130" fill="#0a2540" fill-opacity=".44" visibility="hidden" />
+<g data-p="moon" transform="translate(560 100)" visibility="hidden"><path d="M8-26A27 27 0 1 0 24 14A22 22 0 0 1 8-26Z" fill="#ffe3a6" /></g>
+<Bubble id="long" x={560} y={176} text="停了多久？" side="up" />
+
+{/* 小盒子：一只眼睛看表 */}
+<g data-p="strip" transform="translate(262 254)">
+  <path d="M0-52H330V58H0Z" fill={ink} opacity=".1" transform="translate(4 7)" /><path d="M0-52H330V58H0Z" fill="#fff" /><path d="M0-24H330M0 4H330M0 32H330" stroke="#dbe9eb" stroke-width="3" /><path d="M330-52l-9 11 9 11-9 11 9 11-9 11 9 11-9 11 9 11-9 11 9 11" fill="#fff" stroke="#c6d8db" stroke-width="2" />
+  <clipPath id="dd-strip"><path d="M0-52H318V58H0Z" /></clipPath><g clip-path="url(#dd-strip)"><g data-p="wave" transform="translate(260 2)"><path d={wave} fill="none" stroke="#00897e" stroke-width="7" stroke-linecap="round" /></g></g>
+</g>
+<g data-p="eye" transform="translate(238 262)">
+  <path d="M-8 28V60H-30" fill="none" stroke={ink} stroke-width="7" stroke-linecap="round" /><rect x="-32" y="-36" width="70" height="78" rx="15" fill={ink} opacity=".15" /><rect x="-36" y="-42" width="70" height="78" rx="15" fill="#fbfefe" stroke="#c4dadf" stroke-width="3" />
+  <path d="M0-42V-58" stroke={ink} stroke-width="4" /><circle cy="-61" r="6" fill="#22ddcb" /><rect x="-26" y="-30" width="50" height="36" rx="14" fill={ink} /><g data-p="pupil" transform="translate(-7 -12)"><circle r="11" fill="#22ddcb" /><circle cx="-3" cy="-3" r="3.500" fill="#fff" /></g><Logo x={-11} y={10} width={20} />
+</g>
+<g data-p="reach" transform="translate(226 300)" visibility="hidden"><path d="M0 0L-48 92" stroke="#c4dadf" stroke-width="10" stroke-linecap="round" /><circle cx="-50" cy="96" r="11" fill="#00897e" /></g>
+<Plate id="look" x={122} y={188} text="只看不碰" tone="amber" />
+
+{/* 断网：盒子连着办公室的屏幕 */}
+<g data-p="net" visibility="hidden">
+  <g fill="none" stroke-linecap="round"><path data-p="wire1" d="M272 262H352" stroke={ink} stroke-width="8" /><path data-p="wire2" d="M412 262H470" stroke={ink} stroke-width="8" /><path data-p="join" d="M352 262H412" stroke={ink} stroke-width="8" /></g>
+  <g data-p="plug1" transform="translate(352 262)"><rect x="-6" y="-14" width="22" height="28" rx="5" fill="#00897e" /><path d="M16-6H26M16 6H26" stroke="#00897e" stroke-width="5" /></g><g data-p="plug2" transform="translate(412 262)"><rect x="-10" y="-15" width="24" height="30" rx="5" fill="#00897e" /></g>
+  <g transform="translate(586 254)"><path d="M-24 92H24L32 130H-32Z" fill="#a9bfc6" /><rect x="-54" y="126" width="108" height="10" rx="5" fill="#8fa9b2" /><rect x="-116" y="-96" width="240" height="196" rx="16" fill={ink} opacity=".14" /><rect x="-120" y="-102" width="240" height="196" rx="16" fill={ink} /><rect x="-108" y="-90" width="216" height="172" rx="8" fill="#f4faf9" /><Logo x={-98} y={-80} width={26} /><path d="M-94 60H94" stroke="#cfe0e2" stroke-width="4" />
+    <g fill="none" stroke-width="8" stroke-linecap="round"><path data-p="seg1" d="M-92 14C-78-26-64-26-50 6" stroke="#00897e" /><path d="M-50 6C-36 44-18 40-4 0S22-34 36 6" stroke="#b9ced2" stroke-width="6" stroke-dasharray="2 13" data-p="lost" /><path data-p="seg2" d="M-50 6C-36 44-18 40-4 0S22-34 36 6" stroke="#f0a93b" /><path data-p="seg3" d="M36 6C50 40 74 34 92-4" stroke="#00897e" /></g>
+  </g>
+</g>
+{[0, 1, 2, 3, 4].map((i) => <circle data-p={`bit${i}`} r="11" fill="#f0a93b" stroke="#fff" stroke-width="3" transform={`translate(${200 + i * 20} 330)`} visibility="hidden" />)}
+{[0, 1, 2, 3].map((i) => <circle data-p={`dot${i}`} r="9" fill="#22ddcb" stroke="#fff" stroke-width="3" transform="translate(280 262)" visibility="hidden" />)}
+<Plate id="off" x={382} y={196} text="断网了" tone="amber" hidden /><Plate id="on" x={382} y={196} text="补上了" tone="teal" hidden /><Badge id="cut" x={382} y={262} kind="no" scale={0.8} />
+
+{/* 设备主管和手机 */}
+<Person id="zhu" x={654} y={460} scale={1.15} hair="short" hairColor="#22303f" outfit="suit" cloth="#3d4f73" legs arms={[6, -8, 6, -8]} />
+<Bubble id="try" x={420} y={176} text="先试一台" side="up" tone="teal" />
+<Phone id="cell" x={604} y={262} scale={1.05}>
+  <path d="M0-92L56 2H-56Z" fill="#f6c244" stroke="#f6c244" stroke-width="12" stroke-linejoin="round" /><path d="M0-62V-26" stroke="#4a3000" stroke-width="11" stroke-linecap="round" /><circle cy="-8" r="6.500" fill="#4a3000" /><text y="56" text-anchor="middle" font-size="32" font-weight="700" fill={ink}>温度高了</text><path d="M-46 86H46" stroke="#bcd0d5" stroke-width="7" stroke-linecap="round" />
+</Phone>
+<Badge id="fine" x={122} y={190} kind="ok" />

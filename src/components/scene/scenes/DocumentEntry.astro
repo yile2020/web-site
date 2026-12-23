@@ -1,0 +1,59 @@
+---
+/** 单据录入：一摞样子不同的送货单，机器人先抄，人看黄条。动作在 scripts/scenes/document-entry.ts */
+import Badge from '../Badge.astro';
+import Box from '../Box.astro';
+import Bubble from '../Bubble.astro';
+import Desk from '../Desk.astro';
+import Logo from '../Logo.astro';
+import { ink } from '../parts';
+import Person from '../Person.astro';
+import Plate from '../Plate.astro';
+import Robot from '../Robot.astro';
+import Room from '../Room.astro';
+import Sheet from '../Sheet.astro';
+import Slip from '../Slip.astro';
+/** 桌边那一摞，从下往上 */
+const pile = [['grid', 0, 296, -5], ['photo', 14, 258, 6], ['lines', -8, 220, -4], ['grid', 10, 182, 7], ['photo', -6, 144, -6]] as const;
+const boxes = [[868, 452], [958, 452], [1048, 452], [904, 380], [994, 380], [950, 308], [868, 308], [1040, 308]];
+---
+<Room id="de" />
+
+{/* 仓库 */}
+<g data-p="depot" visibility="hidden">
+  <Person id="shi" x={1180} y={450} scale={1.2} hair="cap" hairColor="#c98a2e" skin="tan" outfit="vest" cloth="#d08a35" mood="flat" legs />
+  {boxes.map(([x, y], i) => <Box id={`box${i + 1}`} x={x} y={y} />)}
+  <Bubble id="many" x={1150} y={176} text="怎么这么多？" side="up" />
+</g>
+
+<g data-p="stand"><ellipse cx="366" cy="438" rx="78" ry="8" fill={ink} opacity=".13" /><path d="M304 356h12v82h-12zM416 356h12v82h-12z" fill="#16385a" /><rect x="290" y="344" width="152" height="15" rx="6" fill={ink} /></g>
+<g data-p="pile" visibility="hidden">{pile.map(([look, x, y, turn], i) => <Slip id={`p${i + 1}`} x={366 + x} y={y - 14} rotate={turn} title="送货单" {look} />)}</g>
+
+<Person id="clerk" x={590} y={450} scale={1.2} hair="short" hairColor="#3a2a22" cloth="#00897e" />
+<Desk x={590} y={338} />
+<g data-p="sweat" transform="translate(648 186)" visibility="hidden"><path d="M0-16C10-1 12 10 0 12C-12 10-10-1 0-16Z" fill="#3fa9dc" /></g>
+
+{/* 敲进电脑的那个数，推近了看 */}
+<g data-p="typing" transform="translate(395 176)" visibility="hidden">
+  <rect x="-124" y="-84" width="256" height="176" rx="16" fill={ink} opacity=".14" /><rect x="-128" y="-92" width="256" height="176" rx="16" fill={ink} /><rect x="-116" y="-80" width="232" height="152" rx="8" fill="#f4faf9" />
+  <Logo x={-104} y={-70} width={26} /><text x="-66" y="-47" font-size="27" font-weight="600" fill={ink}>数量</text>
+  <rect x="-100" y="-28" width="200" height="78" rx="10" fill="#fff" stroke="#00897e" stroke-width="4" />
+  <text x="-80" y="31" font-size="56" font-weight="700" fill={ink}>10</text><text data-p="zero" transform="translate(-9 31)" font-size="56" font-weight="700" fill="#b04f1d">0</text>
+  <path data-p="caret" transform="translate(-8 11)" d="M0-24V24" stroke={ink} stroke-width="4" />
+</g>
+
+{/* 机器人抄单子的地方，在办公室左边 */}
+<Robot id="bot" x={92} y={402} arms={[16, -18, 122, 10]} />
+<Sheet id="orig" x={-190} y={176} width={230} title="送货单" tone="cream" rows={[['货号', 'A12'], ['单价', '8'], ['数量', '10']]}>
+  <path d="M100 63q-10-4-7 7q-4 10 7 8q8 5 10-5q6-8-4-10Z" fill="#8a6a3a" opacity=".75" />
+</Sheet>
+<Sheet id="book" x={-190} y={176} width={230} title="老账本" tone="cream" rows={[['货号', 'A12'], ['单价', '8'], ['平时', '10']]} />
+<Sheet id="clean" x={290} y={176} width={230} title="抄好的" rows={[['货号', 'A12'], ['单价', '8'], ['数量', '100']]} warn={3} hidden={false}>
+  <text data-p="fixed" transform="translate(97 75)" text-anchor="end" font-size="27" font-weight="700" fill="#007a70" visibility="hidden">10</text>
+  <g data-p="stamp" transform="translate(-34 106) rotate(-8)" visibility="hidden"><rect x="-62" y="-26" width="124" height="52" rx="12" fill="#fff" fill-opacity=".86" stroke="#007a70" stroke-width="5" /><text y="10" text-anchor="middle" font-size="29" font-weight="700" fill="#007a70">看过了</text></g>
+</Sheet>
+{[1, 2, 3].map((n) => <g data-p={`link${n}`} transform={`translate(-72 ${109 + n * 44})`} visibility="hidden"><path d="M0 0H126" stroke={n === 3 ? '#e0962a' : '#00afa0'} stroke-width="5" stroke-dasharray={n === 3 ? '12 9' : undefined} stroke-linecap="round" /></g>)}
+<Badge id="ok1" x={-9} y={153} kind="ok" scale={0.75} /><Badge id="ok2" x={-9} y={197} kind="ok" scale={0.75} /><Badge id="odd" x={-9} y={241} kind="ask" scale={0.85} />
+<g data-p="pin" transform="translate(420 268)"><Plate id="pin-in" x={24} y={0} text="对不上" tone="amber" rotate={-4} /></g>
+<Bubble id="done" x={664} y={296} text="已入账" side="right" tone="teal" />
+<g data-p="folder" transform="translate(366 344)" visibility="hidden"><path d="M-62-70q0-8 8-8h34l12 12H54q8 0 8 8V-6q0 6-6 6H-56q-6 0-6-6Z" fill="#f0a93b" /><path d="M-62-48H62V-6q0 6-6 6H-56q-6 0-6-6Z" fill="#f7c56f" /><text y="-14" text-anchor="middle" font-size="27" font-weight="600" fill="#5a3b00">原件</text></g>
+<g data-p="tap" visibility="hidden"><circle r="34" fill="none" stroke="#00afa0" stroke-width="6" /></g>

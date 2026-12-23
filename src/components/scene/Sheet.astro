@@ -1,5 +1,5 @@
 ---
-/** 一张表：抬头加几行「名称 值」。原点在中心。每一行能单独标亮（.hi1、.hi2…）、单独出现（.row1、.row2…）。
+/** 一张表：抬头加几行「名称 值」。原点在中心。每一行能单独标亮（.hi1、.hi2…）、单独出现（.row1、.row2…），值是 .v1、.v2…。
     warn 是第几行贴黄条，黄条的部件名是「名字-note」 */
 import { ink } from './parts';
 import Logo from './Logo.astro';
@@ -18,10 +18,11 @@ const noteWidth = [...note].length * 27 + 26;
   {rows.map(([name, value], i) => (
     <g class={`row${i + 1}`}>
       <rect class={`hi${i + 1}`} visibility="hidden" x={left + 6} y={top + 53 + i * 44} width={width - 12} height="40" rx="8" fill="#ffe3a6" />
-      <text x={left + 18} y={top + 82 + i * 44} font-size="27" fill="#4a6078">{name}</text><text x={-left - 18} y={top + 82 + i * 44} text-anchor="end" font-size="27" font-weight="600" fill={ink}>{value}</text>
+      <text x={left + 18} y={top + 82 + i * 44} font-size="27" fill="#4a6078">{name}</text><text class={`v${i + 1}`} x={-left - 18} y={top + 82 + i * 44} text-anchor="end" font-size="27" font-weight="600" fill={ink}>{value}</text>
       {i > 0 && <path d={`M${left + 16} ${top + 51 + i * 44}H${-left - 16}`} stroke="#dbe6e8" stroke-width="2" />}
     </g>
   ))}
+  <slot />
   {warn && (
     <g data-p={`${id}-note`} transform={`translate(${-left + 10} ${top + 73 + (warn - 1) * 44}) rotate(-4)`} visibility="hidden">
       <path d={`M-16-23H${noteWidth - 16}V17L${noteWidth - 28} 25H-16Z`} fill="#f6c244" /><path d={`M${noteWidth - 16} 17H${noteWidth - 28}V25Z`} fill="#c98f14" />

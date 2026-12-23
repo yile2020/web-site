@@ -1,11 +1,11 @@
 ---
 /** 网上来问的客户：像聊天头像那样的圆框，人物裁在圆里。原点在圆心，半径 78 */
-interface Props { id: string; x: number; y: number; scale?: number; color: string; hidden?: boolean }
-const { id, x, y, scale = 1, color, hidden } = Astro.props;
+interface Props { id: string; x: number; y: number; scale?: number; color: string; /** 右下角的在线绿点 */ online?: boolean; hidden?: boolean }
+const { id, x, y, scale = 1, color, online = true, hidden } = Astro.props;
 ---
 <g data-p={id} transform={`translate(${x} ${y}) scale(${scale})`} visibility={hidden ? 'hidden' : undefined}>
   <circle r="84" fill="#fff" /><circle r="78" fill={color} /><circle cx="22" cy="-22" r="50" fill="#fff" opacity=".22" />
   <clipPath id={`${id}-clip`}><circle r="78" /></clipPath>
   <g clip-path={`url(#${id}-clip)`}><slot /></g>
-  <circle class="dot" cx="56" cy="56" r="13" fill="#22c39a" stroke="#fff" stroke-width="5" />
+  {online && <circle class="dot" cx="56" cy="56" r="13" fill="#22c39a" stroke="#fff" stroke-width="5" />}
 </g>

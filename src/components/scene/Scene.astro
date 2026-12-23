@@ -1,12 +1,16 @@
 ---
 /** 场景页的「半分钟看懂」：左边动画，右边几句话。
     画面本身就是一张看得懂的静态图；脚本快看到时才加载，见 scripts/scene-player.ts */
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 import Logo from './Logo.astro';
-import CustomerService from './scenes/CustomerService.astro';
 
 interface Step { title: string; text: string }
 interface Props { id: string; label: string; trouble: Step[]; solve: Step[] }
 const { id, label, trouble, solve } = Astro.props;
+/** scenes/ 里和场景同名的画面，customer-service 对应 CustomerService.astro */
+const drawings = import.meta.glob<{ default: AstroComponentFactory }>('./scenes/*.astro', { eager: true });
+const Drawing = drawings[`./scenes/${id.replace(/(^|-)(\w)/g, (_, dash, letter) => letter.toUpperCase())}.astro`]?.default;
+if (!Drawing) throw new Error(`scenes/ 里没有 ${id} 的画面`);
 /** 两组句子，编号接着数 */
 const groups = [{ name: '客户的困境', steps: trouble, from: 1 }, { name: '我们怎么解决', steps: solve, from: trouble.length + 1 }];
 ---
@@ -16,7 +20,7 @@ const groups = [{ name: '客户的困境', steps: trouble, from: 1 }, { name: '�
     <div class="grid">
       <div class="player">
         <svg class="stage" viewBox="0 0 720 500" role="img" aria-label={label}>
-          <g data-p="cam">{id === 'customer-service' && <CustomerService />}</g>
+          <g data-p="cam"><Drawing /></g>
           <rect data-p="curtain" width="720" height="500" fill="#e4f2f1" visibility="hidden" />
           <rect x="12" y="10" width="164" height="50" rx="14" fill="#fff" opacity=".82" /><Logo kind="full" x={22} y={17} width={144} />
         </svg>

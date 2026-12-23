@@ -91,6 +91,33 @@ export class Kit {
     for (const at of times) this.to(`${id} .ey`, { scaleY: 0.1, duration: 0.07, ease: 'none' }, at).to(`${id} .ey`, { scaleY: 1, duration: 0.1, ease: 'none' }, at + 0.08);
     return this;
   }
+  /** 走到 x：腿前后摆，身子一颠一颠。人要带 legs */
+  walk(id: string, x: number, at: number, duration: number, { stride = 0.26, swing = 24, ease = 'none' } = {}) {
+    const steps = Math.max(2, Math.round(duration / stride / 2) * 2);
+    const beat = duration / steps;
+    this.to(id, { x, duration, ease }, at);
+    for (let i = 0; i < steps; i++) {
+      const turn = i === steps - 1 ? 0 : i % 2 ? -swing : swing;
+      this.to(`${id} .ll`, { rotation: turn, duration: beat, ease: 'sine.inOut' }, at + i * beat).to(`${id} .lr`, { rotation: -turn, duration: beat, ease: 'sine.inOut' }, at + i * beat);
+      this.to(`${id} .bd`, { y: i % 2 ? 0 : -5, duration: beat, ease: 'sine.inOut' }, at + i * beat);
+    }
+    return this;
+  }
+  /** 数字牌翻一下：前一个压扁，后一个展开 */
+  flip(from: string, to: string, at: number) {
+    this.to(from, { scaleY: 0, duration: 0.13, ease: 'power1.in' }, at).set(from, { autoAlpha: 0 }, at + 0.13);
+    return this.set(to, { scaleY: 0, autoAlpha: 1 }, at + 0.13).to(to, { scaleY: 1, duration: 0.24, ease: 'back.out(2)' }, at + 0.14);
+  }
+  /** 按下去：东西缩一下，手指点的地方荡开一圈 */
+  tap(ring: string, x: number, y: number, at: number, button?: string) {
+    if (button) this.to(button, { scale: 0.9, duration: 0.12, yoyo: true, repeat: 1 }, at);
+    return this.set(ring, { x, y, scale: 0.5, autoAlpha: 1 }, at + 0.05).to(ring, { scale: 1.6, autoAlpha: 0, duration: 0.45 }, at + 0.06);
+  }
+  /** 左右抖几下 */
+  jolt(target: string, at: number, times = 3, turn = 5) {
+    for (let i = 0; i < times * 2; i++) this.to(target, { rotation: i % 2 ? -turn : turn, duration: 0.07, ease: 'sine.inOut' }, at + i * 0.07);
+    return this.to(target, { rotation: 0, duration: 0.08 }, at + times * 0.14);
+  }
   /** 从 from 到 to 一直轻轻起伏 */
   idle(target: string, from: number, to: number, { y = -1.6, period = 1.5 } = {}) {
     const repeat = Math.max(1, Math.floor((to - from) / period / 2) * 2 - 1);

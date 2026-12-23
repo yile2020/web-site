@@ -1,42 +1,122 @@
 ---
-import { getEntry, render } from 'astro:content';
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
 import { site } from '../../site.config';
-import Inner from '../layouts/Inner.astro';
+import ContactForm from '../components/ContactForm.astro';
+import Icon from '../components/Icon.astro';
+import Base from '../layouts/Base.astro';
 import { phone } from '../lib/phone';
+import { breadcrumbs } from '../lib/schema';
 
-const entry = (await getEntry('pages', 'contact'))!;
-const { Content } = await render(entry);
-const { wecom, email, address } = site.contact;
-const rows = [
-  { name: '邮箱', value: email, url: email && `mailto:${email}` },
-  { name: '电话', value: phone?.text, url: phone?.url },
-  { name: '企业微信', value: wecom },
-  { name: '办公地址', value: address },
+const { title, description, lead } = (await getEntry('pages', 'contact'))!.data;
+const { wecom, wecomQr, email, address } = site.contact;
+
+const images = import.meta.glob<{ default: ImageMetadata }>('../assets/contact/*.{png,jpg,jpeg,webp,svg}', { eager: true });
+const qr = wecomQr && images[`../assets/contact/${wecomQr}`]?.default;
+if (wecomQr && !qr) throw new Error(`src/assets/contact/ 里没有 ${wecomQr}`);
+
+const points = [
+  { icon: 'chat', text: '没想清楚也能聊' },
+  { icon: 'check', text: '不合适会直接说' },
+  { icon: 'box', text: 'AI、软件、集成、数据都能做' },
+] as const;
+const steps = [
+  { title: '先问几个问题', text: '谁在用、一天多少次、出错了怎么办。' },
+  { title: '判断值不值得做', text: '现成产品更合适的，会告诉你去买。' },
+  { title: '写清范围和验收', text: '做什么、不做什么、怎么算做完，写下来再动手。' },
 ];
+/** 深色卡右下角的航迹线 */
+const trails = Array.from({ length: 16 }, (_, i) => ({
+  d: `M-10 ${505 + i * 5}C160 ${520 + i * 4} 330 ${470 + i * 5} 470 ${330 + i * 13}`,
+  opacity: (0.5 - i * 0.026).toFixed(3),
+}));
 ---
-<Inner {...entry.data} path="/contact/" contact={false}>
-  <div class="wrap section cols">
-    <section class="card">
-      <h2>联系方式</h2>
-      <dl>
-        {rows.map(({ name, value, url }) => (
-          <div>
-            <dt>{name}</dt>
-            <dd>{value ? (url ? <a href={url}>{value}</a> : value) : <span class="tag">待补充</span>}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
-    <div class="prose"><Content /></div>
+<Base
+  title={`${title} - ${site.name}`}
+  {description}
+  path="/contact/"
+  schema={[breadcrumbs([{ name: '首页', path: '/' }, { name: title, path: '/contact/' }])]}
+>
+  <div class="hero">
+    <div class="wrap">
+      <h1>说说现在怎么做，<em>我们来看怎么改</em></h1>
+      <p>{lead}</p>
+      <ul>{points.map(({ icon, text }) => <li><Icon name={icon} />{text}</li>)}</ul>
+    </div>
   </div>
-</Inner>
+
+  <div class="wrap main">
+    <div class="sheet" id="write">
+      <section class="side deep">
+        <svg class="trails" viewBox="0 0 460 560" preserveAspectRatio="none" fill="none" stroke="#22ddcb" aria-hidden="true">
+          {trails.map(({ d, opacity }) => <path d={d} stroke-opacity={opacity} vector-effect="non-scaling-stroke" />)}
+        </svg>
+        <h2>直接联系</h2>
+        {phone && <p class="hint">着急的话，直接打电话。</p>}
+        <dl>
+          {phone && <div class="tel"><dt>电话</dt><dd><a href={phone.url}>{phone.text}</a></dd></div>}
+          {email && <div><dt>邮箱</dt><dd><a href={`mailto:${email}`}>{email}</a></dd></div>}
+          {wecom && <div><dt>企业微信</dt><dd>{wecom}</dd></div>}
+          {address && <div><dt>办公地址</dt><dd>{address}</dd></div>}
+        </dl>
+        {qr && <div class="qr"><Image src={qr} width={248} height={248} alt="企业微信二维码" /><p>用微信扫一下，<br />加我们的企业微信。</p></div>}
+      </section>
+      <ContactForm />
+    </div>
+  </div>
+
+  <section class="wrap next">
+    <h2>发来以后会怎样</h2>
+    <ol>{steps.map(({ title, text }) => <li><h3>{title}</h3><p>{text}</p></li>)}</ol>
+  </section>
+</Base>
 
 <style>
-  .cols { display: grid; gap: 48px; padding-top: 40px; }
-  h2 { font-size: 26px; }
-  dl { margin-top: 20px; border-top: 1px solid #cfdfe0; }
-  dl div { display: flex; gap: 20px; padding-block: 16px; border-bottom: 1px solid #cfdfe0; }
-  dl div:last-child { border: 0; }
-  dt { width: 5em; flex: none; font-weight: 700; }
-  @media (min-width: 860px) { .cols { grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; } }
+  .hero {
+    padding-block: 40px 120px;
+    background: radial-gradient(38% 80% at 30% 0, rgb(34 221 203 / 22%), transparent), radial-gradient(36% 70% at 72% 0, rgb(0 122 112 / 9%), transparent);
+  }
+  h1 { font-size: clamp(34px, 4.4vw, 58px); font-weight: 700; line-height: 1.18; letter-spacing: -.02em; }
+  h1 em { display: block; width: fit-content; background: linear-gradient(95deg, #00566b, #007a70); -webkit-background-clip: text; background-clip: text; color: transparent; font-style: normal; }
+  .hero p { margin-top: 20px; color: var(--muted); font-size: 18px; }
+  .hero ul { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-top: 28px; padding: 0; list-style: none; font-size: 15px; }
+  .hero li { display: flex; align-items: center; gap: 8px; }
+  .hero li :global(svg) { width: 18px; height: 18px; color: var(--teal-text); }
+
+  .main { position: relative; margin-top: -90px; }
+  .sheet { display: grid; border-radius: var(--radius); overflow: hidden; background: #fff; box-shadow: 0 1px 0 rgb(10 37 64 / 5%), 0 30px 70px -30px rgb(10 37 64 / 28%); }
+  .side {
+    position: relative;
+    isolation: isolate;
+    padding: 32px 24px 48px;
+    background: radial-gradient(90% 60% at 100% 100%, rgb(34 221 203 / 50%), transparent 70%), radial-gradient(80% 70% at 0 0, #0b4a56, transparent), var(--deep);
+  }
+  .trails { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
+  .side h2 { font-size: 26px; }
+  .hint { margin-top: 6px; color: #b9d3d8; }
+  dl { display: grid; gap: 16px; margin-top: 30px; }
+  dt { color: #b9d3d8; font-size: 13px; }
+  dd { font-size: 17px; }
+  dd a { display: inline-block; color: #fff; text-decoration: none; }
+  dd a:hover { color: #7ff3e6; }
+  .tel dd { font-size: 28px; font-weight: 700; line-height: 1.5; font-variant-numeric: tabular-nums; }
+  .qr { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-top: 36px; font-size: 14px; }
+  .qr img { width: 124px; height: 124px; padding: 8px; border-radius: 14px; background: #fff; }
+
+  .next { padding-block: 64px; }
+  .next h2 { font-size: 32px; }
+  .next ol { display: grid; gap: 32px; margin-top: 32px; padding: 0; list-style: none; }
+  .next li { padding-top: 20px; border-top: 2px solid var(--teal); }
+  .next h3 { font-size: 19px; }
+  .next li p { margin-top: 8px; color: var(--muted); }
+
+  @media (min-width: 860.02px) {
+    .hero { padding-block: 72px 150px; }
+    :global(.js) .sheet { grid-template-columns: clamp(270px, 34%, 420px) 1fr; }
+    .side { padding: 44px clamp(24px, 2.8vw, 40px); }
+    .tel dd { font-size: clamp(28px, 2.4vw, 34px); }
+    .next { padding-block: 96px 110px; }
+    .next ol { grid-template-columns: repeat(3, 1fr); }
+  }
 </style>

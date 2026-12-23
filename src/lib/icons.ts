@@ -17,6 +17,8 @@ export const icons = {
   screen: '<rect x="3.5" y="5" width="17" height="11.5" rx="1.5"/><path d="M9 20h6M12 16.5V20"/>',
   web: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 9.5h17M6.5 7.3h.1M9 7.3h.1"/>',
   phone: '<rect x="7" y="3" width="10" height="18" rx="2.2"/><path d="M11 18h2"/>',
+  tel: '<path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/>',
   pen: '<path d="M5 19l1-4L16 5l3 3L9 18z"/>',
   code: '<path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/>',
 };

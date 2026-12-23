@@ -23,7 +23,10 @@ npm run check -- --live   # 用同样的规则检查线上地址
 |---|---|
 | 站点地址、预览开关、联系方式、备案号 | `site.config.ts` |
 | 服务、场景方案、项目、指南 | `src/content/` 下对应文件夹，一个 Markdown 文件一页 |
-| 合作方式、关于、联系、隐私政策、版权声明 | `src/content/pages/` |
+| 合作方式、关于、隐私政策、版权声明 | `src/content/pages/` |
+| 联系页 | 标题、说明和三个步骤在 `src/pages/contact.astro`，表单在 `src/components/ContactForm.astro`，搜索摘要在 `src/content/pages/contact.md` |
+| 企业微信二维码 | 图片放进 `src/assets/contact/`，文件名写到 `site.config.ts` 的 `wecomQr` |
+| 页脚的分列链接 | `src/data/footer.ts` |
 | 常见问答 | `src/content/faq/`，按 `group` 分组，`pending: true` 会显示「规则待确认」 |
 | 开源项目截图 | `src/assets/fastapi-react-admin/`，来自该仓库的 `docs/screenshots`，MIT 许可 |
 | 首页首屏文字、栏目页导语 | `src/pages/` |
@@ -45,11 +48,11 @@ npm run check -- --live   # 用同样的规则检查线上地址
 
 ## 待补清单
 
-上线前需要公司提供或确认。页面上分别显示「待补充」「待确认」。
+上线前需要公司提供或确认。页面上分别显示「待补充」「待确认」；联系页和页脚不显示还没有的项目。
 
 **待补充**
 
-- [ ] 企业微信、办公地址；邮箱暂用 owner 公开的个人邮箱，有公司邮箱后在 `site.config.ts` 换
+- [ ] 企业微信和二维码、办公地址；邮箱暂用 owner 公开的个人邮箱，有公司邮箱后在 `site.config.ts` 换
 - [ ] 对外联系人
 - [ ] ICP 备案号
 - [ ] 可以公开的图片；有真实案例时，需先取得客户同意
@@ -68,7 +71,8 @@ npm run check -- --live   # 用同样的规则检查线上地址
 
 - 颜色、圆角、阴影和公用类在 `src/styles/global.css`，只用 logo 的青色和深蓝。按钮全站一套，用 `src/components/Button.astro`。
 - 首页的服务和场景从 `src/content/` 按 `order` 读取，场景取前 5 个。加服务时在 `ServiceCards.astro` 按文件名补一张线条图，不补也能正常显示。
-- 脚本有六处：手机菜单、从链接打开对应问答，和首页的首屏航迹、项目页签、问题轮播、其他区块动画。关掉 JS 后内容和导航都还能用。
+- 脚本有七处：手机菜单、从链接打开对应问答、联系页的表单，和首页的首屏航迹、项目页签、问题轮播、其他区块动画。关掉 JS 后内容和导航都还能用，表单会隐藏，电话和邮箱照常可用。
+- 每页都有浮动的「电话」「咨询」，在 `src/components/ContactDock.astro`：宽 860 以内固定在底部，再宽浮在右侧中间。页面给它让出的位置在 `global.css`（`--dock-bar` 和 `--gutter`），改它的大小时两处一起改。
 - 首屏流动的航迹由 `src/scripts/hero-trails.ts` 画在画布上，离开画面就停；画不出来时显示 `Backdrop.astro` 里静态的线。
 - 问题区在宽 900、高 620 以上的屏幕上停住，卡片随页面滚动转过来；其他情况是左右滑动。滚动始终是浏览器自己的，脚本只按滚到哪里摆卡片。
 - 其他动画用 GSAP，只有首页加载，在 `src/scripts/sections.ts`：滚到时淡入一次、「开发」卡进度线走一次、服务卡柔光跟着鼠标。示意图和项目截图的动画是 CSS 写的，脚本只加类名来播放。起始状态都由脚本设，页面本身就是动画结束后的样子。
@@ -80,7 +84,7 @@ npm run check -- --live   # 用同样的规则检查线上地址
 
 - 多做了服务、场景方案、指南三个栏目列表页，导航和面包屑需要它们。
 - 项目栏目先放团队成员维护的开源项目，标明「开源项目，非客户案例」。星标数是写死的，带日期；更新时连同页面里核对的版本一起改。
-- 不放联系表单：GitHub Pages 没有后端，联系页只留联系方式的位置。
+- 联系表单不直接提交：GitHub Pages 没有后端，也不接第三方。内容在浏览器里整理成一段文字，由访客自己复制或用邮件发出。Windows 上的 Chrome 打不开超过 2048 个字符的邮件链接，内容长时改为先复制、再到邮件里粘贴。以后有了服务器改成直接提交，隐私政策要同时改。
 - 不做 llms.txt，不加 FAQPage 标记。
 - 字体用访客系统自带的，仓库里不放字体文件。logo 里的中文字形只用于 logo。
 - TypeScript 用 6.x，因为 `@astrojs/check` 还不支持 7。

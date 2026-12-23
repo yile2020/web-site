@@ -9,13 +9,15 @@
   --muted: #4a6078;
   --on-deep: #b4c4d4;
   --gutter: 16px;
+  /* 手机底部联系条占的高度，见 ContactDock.astro */
+  --dock-bar: 0px;
   --radius: 24px;
   --shadow: 0 14px 36px rgb(10 37 64 / 8%);
 }
 
 * { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; scroll-padding-top: 96px; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; scroll-padding-block: 96px var(--dock-bar); -webkit-text-size-adjust: 100%; }
 
 body {
   display: flex;
@@ -42,7 +44,7 @@ a[href^='tel:'] { white-space: nowrap; }
 :focus-visible { outline: 3px solid var(--teal-text); outline-offset: 3px; border-radius: 4px; }
 .deep :focus-visible { outline-color: var(--teal-bright); }
 
-.wrap { width: 100%; max-width: 1304px; margin-inline: auto; padding-inline: var(--gutter); }
+.wrap { width: 100%; max-width: 1304px; margin-inline: auto; padding-inline: max(var(--gutter), env(safe-area-inset-left), env(safe-area-inset-right)); }
 .section { padding-block: 72px; }
 .tint { background: var(--paper); }
 .deep { background: var(--deep); color: #fff; }
@@ -124,6 +126,18 @@ a.cover:focus-visible::before { outline: 3px solid var(--teal-text); outline-off
   .section { padding-block: 112px; }
   .grid-3 { grid-template-columns: repeat(3, 1fr); }
   .card { padding: 36px 32px; }
+}
+
+/* 给浮动联系按钮让位：手机在底部，电脑在右侧。屏幕够宽时两边本来就有空，不用让 */
+@media (max-width: 860px) {
+  :root { --dock-bar: calc(61px + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 860.02px) {
+  main, footer { --gutter: 96px; }
+}
+/* 页头栏目多，再宽一些才跟着一起让，左边缘才对得齐 */
+@media (min-width: 1100px) {
+  :root, main, footer { --gutter: max(32px, 96px - max(0px, (100vw - 1304px) / 2)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

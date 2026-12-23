@@ -15,15 +15,17 @@ export const site = {
   description:
     '深圳市宇宙启航科技有限公司（简称宇宙启航）在深圳做 AI 应用、软件定制、系统集成与运维、数据处理，不从事航天业务。',
 
-  /** 还没有的资料写 null，页面会显示「待补充」 */
+  /** 还没有的资料写 null，联系页和页脚就不显示这一项 */
   contact: {
     /** 只写数字，页面显示时自动分段 */
     phone: '17388746925' as string | null,
     wecom: null as string | null,
+    /** 企业微信二维码：图片放进 src/assets/contact/，这里写文件名，例如 'wecom.png'；联系页会显示出来 */
+    wecomQr: null as string | null,
     /** 暂用 owner 在 GitHub 主页公开的邮箱，换公司邮箱只改这里 */
     email: 'ita201125@gmail.com' as string | null,
     address: null as string | null,
   },
-  /** ICP 备案号，备案后填写 */
+  /** ICP 备案号，备案后填写；没有时页脚不显示 */
   icp: null as string | null,
 };

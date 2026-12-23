@@ -1,36 +1,47 @@
 ---
 import logo from '../../logo/horizontal/svg/horizontal-on-dark.svg';
 import { site } from '../../site.config';
-import { nav } from '../data/nav';
+import { footer } from '../data/footer';
 import { phone } from '../lib/phone';
 import { href } from '../lib/url';
 ---
 <footer class="deep">
   <div class="wrap">
     <div class="cols">
-      <img src={logo.src} width={Math.round((36 * logo.width) / logo.height)} height="36" alt="宇宙启航" loading="lazy" />
-      <nav aria-label="页脚导航">
-        <ul>
-          {nav.map((item) => <li><a href={href(item.path)}>{item.name}</a></li>)}
-        </ul>
-      </nav>
+      <div class="brand">
+        <img src={logo.src} width={Math.round((40 * logo.width) / logo.height)} height="40" alt="宇宙启航" loading="lazy" />
+        <p>在深圳做 AI 应用、软件定制、系统集成和数据处理。</p>
+        {phone && <a href={phone.url}>{phone.text}</a>}
+        {site.contact.email && <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>}
+      </div>
+      {footer.map(({ title, path, links }) => (
+        <nav aria-label={title}>
+          <h2>{path ? <a href={href(path)}>{title}</a> : title}</h2>
+          <ul>{links.map((link) => <li><a href={href(link.path)}>{link.name}</a></li>)}</ul>
+        </nav>
+      ))}
     </div>
     <p class="legal">
       <span>© 2026 {site.legalName}　保留所有权利</span>
-      {site.contact.email && <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>}
-      {phone && <a href={phone.url}>{phone.text}</a>}
       <a href={href('/copyright/')}>版权声明</a>
-      {site.icp ? <a href="https://beian.miit.gov.cn/">{site.icp}</a> : <span>ICP 备案号：备案后填写</span>}
       <a href={href('/privacy/')}>隐私政策</a>
+      {site.icp && <a href="https://beian.miit.gov.cn/">{site.icp}</a>}
     </p>
   </div>
 </footer>
 
 <style>
-  footer { padding-block: 40px; color: var(--on-deep); font-size: 14px; }
-  .cols { display: flex; flex-wrap: wrap; align-items: center; gap: 24px 48px; justify-content: space-between; }
-  ul { display: flex; flex-wrap: wrap; gap: 6px 24px; list-style: none; padding: 0; }
-  a { display: inline-block; padding-block: 3px; color: var(--on-deep); text-decoration: none; }
+  footer { padding-block: 64px calc(28px + var(--dock-bar)); color: var(--on-deep); font-size: 15px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 20px; }
+  .brand { grid-column: 1 / -1; }
+  .brand p { max-width: 17em; margin: 18px 0 14px; }
+  .brand a { display: block; width: fit-content; }
+  h2 { margin-bottom: 8px; color: #fff; font-size: 16px; line-height: 1.8; }
+  ul { padding: 0; list-style: none; }
+  a { display: inline-block; padding-block: 5px; color: var(--on-deep); text-decoration: none; }
+  h2 a { padding: 0; color: inherit; }
   a:hover { color: #fff; text-decoration: underline; }
-  .legal { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; margin-top: 28px; padding-top: 20px; border-top: 1px solid #23394e; }
+  .legal { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 24px; margin-top: 48px; padding-top: 20px; border-top: 1px solid #23394e; font-size: 14px; }
+  @media (min-width: 700px) { .cols { grid-template-columns: repeat(4, auto); justify-content: space-between; } }
+  @media (min-width: 1100px) { .cols { grid-template-columns: 1.7fr repeat(4, 1fr); gap: 40px; } .brand { grid-column: auto; } }
 </style>

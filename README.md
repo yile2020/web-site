@@ -23,7 +23,7 @@ npm run check -- --live   # 用同样的规则检查线上地址
 |---|---|
 | 站点地址、预览开关、联系方式、备案号 | `site.config.ts` |
 | 服务、场景方案、项目、指南 | `src/content/` 下对应文件夹，一个 Markdown 文件一页 |
-| 合作方式、关于、联系、隐私政策 | `src/content/pages/` |
+| 合作方式、关于、联系、隐私政策、版权声明 | `src/content/pages/` |
 | 常见问答 | `src/content/faq/`，按 `group` 分组，`pending: true` 会显示「规则待确认」 |
 | 开源项目截图 | `src/assets/fastapi-react-admin/`，来自该仓库的 `docs/screenshots`，MIT 许可 |
 | 首页首屏文字、栏目页导语 | `src/pages/` |

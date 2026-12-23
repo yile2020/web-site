@@ -15,7 +15,9 @@ import { href } from '../lib/url';
       </nav>
     </div>
     <p class="legal">
-      <span>{site.legalName}</span>
+      <span>© 2026 {site.legalName}　保留所有权利</span>
+      {site.contact.email && <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>}
+      <a href={href('/copyright/')}>版权声明</a>
       {site.icp ? <a href="https://beian.miit.gov.cn/">{site.icp}</a> : <span>ICP 备案号：备案后填写</span>}
       <a href={href('/privacy/')}>隐私政策</a>
     </p>

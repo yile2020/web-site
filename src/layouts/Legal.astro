@@ -1,0 +1,23 @@
+---
+/** 隐私政策、版权声明这类纯文字页，正文在 src/content/pages/ 下 */
+import { getEntry, render } from 'astro:content';
+import { isoDate } from '../lib/schema';
+import Inner from './Inner.astro';
+interface Props { id: string }
+const { id } = Astro.props;
+const entry = (await getEntry('pages', id))!;
+const { Content } = await render(entry);
+---
+<Inner {...entry.data} path={`/${id}/`} contact={false}>
+  <div class="wrap section">
+    <div class="prose">
+      <Content />
+      <p>更新于 {isoDate(entry.data.updated)}</p>
+    </div>
+  </div>
+</Inner>
+
+<style>
+  .section { padding-top: 40px; }
+  .prose { margin-inline: auto; }
+</style>

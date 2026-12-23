@@ -30,7 +30,7 @@ const total = String(questions.length).padStart(2, '0');
   const current = root.querySelector('.current')!;
   let index = 0;
 
-  const offset = (card: HTMLElement) => card.offsetLeft - (track.clientWidth - card.offsetWidth) / 2;
+  const offset = (card: HTMLElement) => card.offsetLeft - cards[0]!.offsetLeft;
 
   function update() {
     index = cards.reduce((best, card, i) =>
@@ -56,15 +56,17 @@ const total = String(questions.length).padStart(2, '0');
 </script>
 
 <style>
-  .questions { --card: min(540px, 100vw - 64px); }
+  /* 手机上卡片居中；宽屏从内容区左边开始，右边露出后面几张 */
+  .questions { --card: min(540px, 100vw - 64px); --start: calc(50% - var(--card) / 2); }
   .track {
     position: relative;
     display: flex;
     gap: 24px;
-    padding: 8px calc(50% - var(--card) / 2) 20px;
+    padding: 8px calc(100% - var(--start) - var(--card)) 20px var(--start);
     overflow-x: auto;
     list-style: none;
     scroll-snap-type: x mandatory;
+    scroll-padding-left: var(--start);
     scrollbar-color: #3b5268 transparent;
   }
   :global(.js) .track { scrollbar-width: none; }
@@ -80,11 +82,11 @@ const total = String(questions.length).padStart(2, '0');
     border-radius: 20px;
     background: var(--paper);
     color: var(--ink);
-    scroll-snap-align: center;
+    scroll-snap-align: start;
     transition: transform .3s;
   }
   /* 有脚本时，两侧的卡片压暗一档，突出当前这张 */
-  :global(.js) li:not(:global(.active)) { background: #c3d0d6; transform: translateY(10px); }
+  :global(.js) li:not(:global(.active), :focus-within) { background: #c3d0d6; transform: translateY(10px); }
   .meta { display: flex; justify-content: space-between; font-size: 14px; }
   h3 { font-size: clamp(27px, 3vw, 38px); }
   .arrow { font-weight: 500; }
@@ -96,5 +98,8 @@ const total = String(questions.length).padStart(2, '0');
   button { width: 48px; height: 48px; border: 1px solid #5d7488; border-radius: 50%; background: none; color: #fff; font: inherit; font-size: 18px; cursor: pointer; }
   button:hover { border-color: var(--teal-bright); color: var(--teal-bright); }
   button[aria-disabled='true'] { opacity: .4; cursor: default; }
-  @media (min-width: 760px) { li { min-height: 440px; padding: 36px; } }
+  @media (min-width: 760px) {
+    .questions { --start: max(var(--gutter), 50% - 652px + var(--gutter)); }
+    li { min-height: 440px; padding: 36px; }
+  }
 </style>

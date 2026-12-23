@@ -1,21 +1,4 @@
 ---
-import { getEntry, render } from 'astro:content';
-import Inner from '../layouts/Inner.astro';
-import { isoDate } from '../lib/schema';
-
-const entry = (await getEntry('pages', 'privacy'))!;
-const { Content } = await render(entry);
+import Legal from '../layouts/Legal.astro';
 ---
-<Inner {...entry.data} path="/privacy/" contact={false}>
-  <div class="wrap section">
-    <div class="prose">
-      <Content />
-      <p>更新于 {isoDate(entry.data.updated)}</p>
-    </div>
-  </div>
-</Inner>
-
-<style>
-  .section { padding-top: 40px; }
-  .prose { margin-inline: auto; }
-</style>
+<Legal id="privacy" />

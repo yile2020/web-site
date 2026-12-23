@@ -1,0 +1,45 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { satteri } from '@astrojs/markdown-satteri';
+import sitemap from '@astrojs/sitemap';
+import { defineConfig } from 'astro/config';
+import { site } from './site.config.ts';
+import { absoluteUrl, href } from './src/lib/url.ts';
+
+/** 从 Markdown 的 updated 字段取真实更新日期，写进 sitemap */
+function contentDates(): Map<string, string> {
+  const dates = new Map<string, string>();
+  for (const dir of ['services', 'scenarios', 'guides', 'pages']) {
+    for (const file of readdirSync(`src/content/${dir}`)) {
+      const updated = readFileSync(`src/content/${dir}/${file}`, 'utf8').match(/^updated: (\S+)/m)?.[1];
+      const slug = file.replace(/\.md$/, '');
+      if (updated) dates.set(absoluteUrl(dir === 'pages' ? `/${slug}/` : `/${dir}/${slug}/`), updated);
+    }
+  }
+  return dates;
+}
+
+const dates = contentDates();
+
+export default defineConfig({
+  site: site.origin,
+  base: site.base,
+  trailingSlash: 'always',
+  integrations: [
+    sitemap({
+      serialize: (item) => ({ ...item, lastmod: dates.get(item.url) }),
+    }),
+  ],
+  markdown: {
+    processor: satteri({
+      mdastPlugins: [
+        {
+          // Markdown 里的站内链接写 /contact/ 这种形式，构建时补上子路径
+          name: 'site-base',
+          link(node, ctx) {
+            if (node.url.startsWith('/')) ctx.setField(node, 'url', href(node.url));
+          },
+        },
+      ],
+    }),
+  },
+});

@@ -1,0 +1,90 @@
+---
+import logo from '../../logo/horizontal/svg/horizontal-color.svg';
+import { nav } from '../data/nav';
+import { href } from '../lib/url';
+
+const current = Astro.url.pathname;
+---
+<header class="bar">
+  <div class="wrap inner">
+    <a class="brand" href={href('/')}><img src={logo.src} width={Math.round((40 * logo.width) / logo.height)} height="40" alt="宇宙启航首页" /></a>
+    <button class="toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span class="lines" aria-hidden="true"></span><span class="label">菜单</span>
+    </button>
+    <nav id="site-nav" aria-label="主导航">
+      <ul>
+        {nav.map((item) => {
+          const url = href(item.path);
+          return (
+            <li>
+              <a href={url} class:list={{ cta: item.cta }} aria-current={current === url ? 'page' : current.startsWith(url) ? 'true' : undefined}>
+                {item.name}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('.toggle')!;
+  const nav = document.querySelector<HTMLElement>('#site-nav')!;
+  const label = button.querySelector('.label')!;
+
+  function setOpen(open: boolean) {
+    button.setAttribute('aria-expanded', String(open));
+    label.textContent = open ? '关闭' : '菜单';
+    nav.classList.toggle('open', open);
+  }
+
+  button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && nav.classList.contains('open')) {
+      setOpen(false);
+      button.focus();
+    }
+  });
+</script>
+
+<style>
+  .inner { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; padding-block: 14px; }
+  .brand { flex: none; }
+  ul { list-style: none; padding: 0; }
+  nav a { color: var(--ink); text-decoration: none; }
+  nav a:hover, nav a[aria-current] { color: var(--teal-text); }
+  nav a[aria-current] { font-weight: 700; }
+
+  .toggle {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .lines { width: 16px; height: 12px; border-block: 2px solid; position: relative; }
+  .lines::after { content: ''; position: absolute; inset: 3px 0 auto; border-top: 2px solid; }
+
+  @media (max-width: 819px) {
+    :global(.js) .toggle { display: inline-flex; }
+    :global(.js) nav:not(.open) { display: none; }
+    nav { flex-basis: 100%; margin-top: 10px; border-top: 1px solid var(--line); }
+    li { border-bottom: 1px solid var(--line); }
+    nav a { display: block; padding: 12px 0; }
+  }
+
+  @media (min-width: 820px) {
+    ul { display: flex; align-items: center; gap: 28px; font-size: 15px; }
+    nav a { display: block; padding: 8px 0; }
+    nav .cta { padding: 8px 18px; border-radius: 4px; background: var(--ink); color: #fff; }
+    nav .cta:hover, nav .cta[aria-current] { background: var(--teal-text); color: #fff; }
+  }
+</style>

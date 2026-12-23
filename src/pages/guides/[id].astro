@@ -1,0 +1,44 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import Split from '../../components/Split.astro';
+import Inner from '../../layouts/Inner.astro';
+import { getGuides } from '../../lib/content';
+import { article, isoDate } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  return (await getGuides()).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+interface Props { entry: CollectionEntry<'guides'> }
+const { entry } = Astro.props;
+const { id, data } = entry;
+const { Content } = await render(entry);
+const path = `/guides/${id}/`;
+const links = (await getGuides())
+  .filter((guide) => guide.id !== id)
+  .map((guide) => ({ name: guide.data.title, path: `/guides/${guide.id}/` }));
+---
+<Inner
+  title={data.title}
+  description={data.description}
+  {path}
+  type="article"
+  parents={[{ name: '指南', path: '/guides/' }]}
+  schema={[article({ ...data, path })]}
+>
+  <Split related={{ heading: '其他指南', links }}>
+    <div class="conclusion">
+      <h2>先说结论</h2>
+      <p>{data.conclusion}</p>
+    </div>
+    <div class="prose"><Content /></div>
+    <p class="date">更新于 <time datetime={isoDate(data.updated)}>{isoDate(data.updated)}</time></p>
+  </Split>
+</Inner>
+
+<style>
+  .conclusion { max-width: 42em; margin-bottom: 40px; padding: 20px 24px; border-radius: 6px; background: var(--paper); }
+  .conclusion h2 { font-size: 16px; color: var(--teal-text); }
+  .conclusion p { margin-top: 6px; font-size: 18px; font-weight: 500; }
+  .date { margin-top: 40px; color: var(--muted); font-size: 14px; }
+</style>

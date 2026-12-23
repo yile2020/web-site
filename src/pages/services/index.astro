@@ -1,0 +1,16 @@
+---
+import LinkList from '../../components/LinkList.astro';
+import Inner from '../../layouts/Inner.astro';
+import { getServices } from '../../lib/content';
+
+const items = (await getServices()).map(({ id, data }) => ({ name: data.title, text: data.summary, path: `/services/${id}/` }));
+---
+<Inner
+  title="服务"
+  heading="我们做三件事"
+  description="宇宙启航的三项服务：AI 应用开发、软件定制、系统集成与运维。每项写明适合什么情况、怎么做、交付什么。"
+  lead="AI 应用开发、软件定制、系统集成与运维。可以只做其中一件，也可以放在一个项目里做。"
+  path="/services/"
+>
+  <div class="wrap section"><LinkList {items} /></div>
+</Inner>

@@ -1,0 +1,66 @@
+---
+import '../styles/global.css';
+import { site } from '../../site.config';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { absoluteUrl, href } from '../lib/url';
+
+interface Props {
+  /** 完整标题，每页不同 */
+  title: string;
+  description: string;
+  /** 本页的站内路径；404 页没有固定地址，不传，也就没有 canonical */
+  path?: string;
+  type?: 'website' | 'article';
+  schema?: Record<string, unknown>[];
+}
+
+const { title, description, path, type = 'website', schema = [] } = Astro.props;
+const canonical = path && absoluteUrl(path);
+const noindex = site.preview || !path;
+const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': schema }).replaceAll('<', '\\u003c');
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="icon" href={href('/favicon.ico')} sizes="32x32" />
+    <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={href('/favicon-48.png')} type="image/png" sizes="48x48" />
+    <link rel="apple-touch-icon" href={href('/apple-touch-icon.png')} />
+    <link rel="manifest" href={href('/site.webmanifest')} />
+    <link rel="sitemap" href={href('/sitemap-index.xml')} />
+    <meta name="theme-color" content="#F2F7F7" />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={absoluteUrl('/share-1200x630.png')} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="宇宙启航" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {schema.length > 0 && <script is:inline type="application/ld+json" set:html={jsonLd} />}
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <a class="skip" href="#main">跳到正文</a>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<style>
+  main { flex: 1; }
+  main:focus { outline: none; }
+</style>

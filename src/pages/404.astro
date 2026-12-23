@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import { nav } from '../data/nav';
+import { href } from '../lib/url';
+---
+<Base title="页面不存在 - 宇宙启航" description="你打开的地址不存在，可以回到首页或从栏目里重新找。">
+  <div class="wrap section">
+    <h1>这个页面不存在</h1>
+    <p>地址可能写错了，或者页面已经移走。可以从下面重新找。</p>
+    <a class="button" href={href('/')}>回到首页</a>
+    <ul>
+      {nav.map((item) => <li><a href={href(item.path)}>{item.name}</a></li>)}
+    </ul>
+  </div>
+</Base>
+
+<style>
+  p { margin-block: 14px 24px; color: var(--muted); }
+  ul { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 28px; padding: 0; list-style: none; }
+  li a { display: inline-block; padding-block: 4px; }
+</style>

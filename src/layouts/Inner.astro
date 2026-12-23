@@ -1,0 +1,51 @@
+---
+/** 内页：面包屑 + h1 + 导语 + 航迹，下面放正文 */
+import { site } from '../../site.config';
+import Trail from '../components/Trail.astro';
+import { breadcrumbs, type Crumb } from '../lib/schema';
+import { href } from '../lib/url';
+import Base from './Base.astro';
+
+interface Props {
+  title: string;
+  /** h1，默认和 title 相同 */
+  heading?: string;
+  description: string;
+  lead?: string;
+  path: string;
+  /** 上级栏目，不含首页和本页 */
+  parents?: Crumb[];
+  type?: 'website' | 'article';
+  schema?: Record<string, unknown>[];
+}
+
+const { title, heading = title, description, lead, path, parents = [], type, schema = [] } = Astro.props;
+const crumbs = [{ name: '首页', path: '/' }, ...parents, { name: title, path }];
+---
+<Base title={`${title} - ${site.name}`} {description} {path} {type} schema={[...schema, breadcrumbs(crumbs)]}>
+  <div class="wrap head">
+    <nav aria-label="当前位置">
+      <ol>
+        {crumbs.slice(0, -1).map((crumb) => <li><a href={href(crumb.path)}>{crumb.name}</a></li>)}
+        <li aria-current="page">{title}</li>
+      </ol>
+    </nav>
+    <slot name="tag" />
+    <h1>{heading}</h1>
+    {lead && <p class="lead">{lead}</p>}
+  </div>
+  <Trail small />
+  <div class="body">
+    <slot />
+  </div>
+</Base>
+
+<style>
+  .head { padding-block: 20px 12px; }
+  ol { display: flex; flex-wrap: wrap; align-items: baseline; list-style: none; padding: 0; margin-bottom: 28px; font-size: 14px; color: var(--muted); }
+  li:not(:last-child)::after { content: '/'; margin-inline: 10px; color: #7d91a3; }
+  li a { display: inline-block; padding-block: 3px; }
+  h1 { max-width: 20em; }
+  .lead { max-width: 38em; margin-top: 14px; color: var(--muted); font-size: 17px; }
+  .body { background: #fff; }
+</style>

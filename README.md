@@ -1,2 +1,79 @@
-# yuzhou-qihang-site
-宇宙启航官网：Astro 静态站
+# 宇宙启航官网
+
+Astro 静态站，TypeScript，不用前端框架。推到 `main` 后由 GitHub Actions 构建，发布到 GitHub Pages。
+
+预览地址：https://yile2020.github.io/web-site/
+
+## 本地运行
+
+需要 Node.js 22.23.4 以上。
+
+```sh
+npm ci
+npm run dev        # 本地开发
+npm run typecheck  # 类型检查
+npm run build      # 构建到 dist/，每次清掉内容缓存，换 base 时正文链接才会更新
+npm run check      # 检查 dist：链接、标题、canonical、noindex、禁用词
+npm run check -- --live   # 用同样的规则检查线上地址
+```
+
+## 改内容
+
+| 要改什么 | 在哪里 |
+|---|---|
+| 站点地址、预览开关、联系方式、备案号 | `site.config.ts` |
+| 服务、场景方案、指南 | `src/content/` 下对应文件夹，一个 Markdown 文件一页 |
+| 合作方式、关于、联系、隐私政策 | `src/content/pages/` |
+| 常见问答 | `src/content/faq/`，`pending: true` 会显示「规则待确认」 |
+| 首页首屏文字、栏目页导语 | `src/pages/` |
+| logo、图标、分享图 | `logo/`，网站构建时直接引用，不另存副本 |
+
+- Markdown 里的站内链接写 `/contact/` 这种形式，构建时自动加子路径。
+- 改了正文就更新文件里的 `updated`，它会写进 sitemap。
+- `src/content/` 和页面里不能出现「最」「第一」「领先」等词，`npm run check` 会拦下来。
+
+## 换成正式域名
+
+改 `site.config.ts` 三项：`origin` 写新域名，`base` 写 `'/'`，`preview` 写 `false`。链接、图片、canonical、sitemap 和 robots.txt 会跟着变。
+
+- 预览期每页带 `noindex`，不提交给搜索平台。子路径下的 robots.txt 搜索引擎不会读，所以靠 `noindex`；robots.txt 和 sitemap 照样生成，留给正式域名用。
+- 百度不收索引型 sitemap，提交时用 `sitemap-0.xml`，不要用 `sitemap-index.xml`。
+
+## 待补清单
+
+上线前需要公司提供或确认。页面上分别显示「待补充」「待确认」。
+
+**待补充**
+
+- [ ] 电话、企业微信、邮箱、办公地址
+- [ ] 对外联系人、团队介绍
+- [ ] ICP 备案号
+- [ ] 可以公开的图片；有真实案例时，需先取得客户同意
+
+**待确认**
+
+- [ ] 源码是否交付、著作权归谁
+- [ ] 报价方式、付款节点、需求变更怎么计费、模型调用费用由谁承担
+- [ ] 维护期限、响应时间、服务时间和收费方式
+- [ ] 客户数据存在哪里、谁能看、项目结束后怎么处理
+- [ ] 隐私政策：保存期限、保存地点、负责人和受理方式，并审定全文
+- [ ] 全站文案由公司审一遍
+
+## 做这一版时的取舍
+
+- 多做了服务、场景方案、指南三个栏目列表页，导航和面包屑需要它们。
+- 不放联系表单：GitHub Pages 没有后端，联系页只留联系方式的位置。
+- 不做 llms.txt，不加 FAQPage 标记。
+- 字体用访客系统自带的，仓库里不放字体文件。logo 里的中文字形只用于 logo。
+- TypeScript 用 6.x，因为 `@astrojs/check` 还不支持 7。
+- 中文放在根路径，以后加英文放在 `/en/`。
+- `npm audit` 会报 Astro 依赖的 svgo 相关漏洞，目前没有上游修复。它只在构建时处理本仓库自己的 SVG，不进入线上页面。
+
+## 协作
+
+- 改动走 PR，检查通过后再合并。`main` 一更新就会发布。
+- 这是公开仓库。提交用 GitHub 提供的 noreply 邮箱；不要写入密钥、内部地址或未公开的公司资料。
+
+## 许可
+
+代码按 [MIT](LICENSE) 授权。`logo/` 整个文件夹、公司名称和网站文案不在 MIT 授权范围内，见 [LICENSE-CONTENT.md](LICENSE-CONTENT.md)。

@@ -1,45 +1,52 @@
 ---
 /**
- * 需求表单：在浏览器里把填的内容整理成一段文字，由访客自己复制或用邮件发出。
- * 不发请求、不存任何东西；没有脚本时整块不显示。
+ * 需求表单：填好后打开飞书表单，内容已经带过去，访客在那边点「提交」才算发出。
+ * 本站不发请求、不存任何东西；没有脚本时整块不显示。
  */
 import { site } from '../../site.config';
-const { email } = site.contact;
+import { href } from '../lib/url';
+const { email, feishuForm } = site.contact;
 ---
-<div class="request" data-email={email}>
+<div class="request" data-email={email} data-form={feishuForm}>
   {/* 脚本还没加载好就提交时，也不能让浏览器把内容带到网址里 */}
   <form novalidate onsubmit="return false">
     <h2>写下你的需求</h2>
     <div class="two">
       <div class="field">
         <label for="form-who">怎么称呼</label>
-        <input id="form-who" name="who" required autocomplete="name" placeholder="例如：陈先生" aria-describedby="form-who-error" />
+        <input id="form-who" name="who" required maxlength="50" autocomplete="name" placeholder="例如：陈先生" aria-describedby="form-who-error" />
         <p class="error" id="form-who-error" hidden>写一下怎么称呼你</p>
       </div>
       <div class="field">
         <label for="form-how">怎么联系你</label>
-        <input id="form-how" name="how" required placeholder="手机、微信或邮箱" aria-describedby="form-how-error" />
+        <input id="form-how" name="how" required maxlength="100" placeholder="手机、微信或邮箱" aria-describedby="form-how-error" />
         <p class="error" id="form-how-error" hidden>留一个能找到你的方式</p>
       </div>
     </div>
     <div class="field">
       <label for="form-what">现在怎么做，哪里费时间</label>
-      <textarea id="form-what" name="what" required rows="5" placeholder="例如：每天收到上百张送货单，两个人对着照片往系统里敲，敲错了月底才查出来。想在年后用上新办法。" aria-describedby="form-what-error"></textarea>
+      <textarea id="form-what" name="what" required maxlength="1500" rows="5" placeholder="例如：每天收到上百张送货单，两个人对着照片往系统里敲，敲错了月底才查出来。想在年后用上新办法。" aria-describedby="form-what-error"></textarea>
       <p class="error" id="form-what-error" hidden>简单说一句就行</p>
     </div>
     <div class="field">
       <label for="form-org">公司名称 <span>选填</span></label>
-      <input id="form-org" name="org" autocomplete="organization" />
+      <input id="form-org" name="org" maxlength="100" autocomplete="organization" />
     </div>
-    <button class="btn" type="submit">整理好，发给我们<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"></path></svg></button>
-    <p class="note">请先不要发合同、客户名单、账号密码、身份证号和其他机密资料，要看真实数据时再约定怎么传。填的内容只留在你的浏览器里，由你自己发出。</p>
+    {feishuForm && (
+      <div class="field">
+        <label class="agree"><input id="form-agree" name="agree" type="checkbox" required aria-describedby="form-agree-error" /><span>同意宇宙启航用这些信息联系我、了解这次的需求，存在飞书里。详见<a href={href('/privacy/')} target="_blank">隐私政策</a></span></label>
+        <p class="error" id="form-agree-error" hidden>同意后才能提交</p>
+      </div>
+    )}
+    <button class="btn" type="submit">{feishuForm ? '下一步，去提交' : '整理好'}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"></path></svg></button>
+    <p class="note">{feishuForm && '会打开飞书表单，内容已经帮你填好，不用注册飞书。'}请先不要发合同、客户名单、账号密码、身份证号和其他机密资料，要看真实数据时再约定怎么传。</p>
   </form>
   <div class="done" hidden>
-    <h2 tabindex="-1">整理好了，发给我们就行</h2>
+    <h2 tabindex="-1">{feishuForm ? '还差一步：在飞书表单里点「提交」' : '整理好了，发给我们就行'}</h2>
     <pre></pre>
     <div class="actions">
-      <button class="btn copy" type="button">复制内容</button>
-      {email && <a class="btn send">用邮件发送</a>}
+      {feishuForm && <a class="btn open" target="_blank" rel="noopener noreferrer">打开飞书表单</a>}
+      <button class:list={['btn', 'copy', { plain: feishuForm }]} type="button">复制内容</button>
       <button class="btn plain back" type="button">再改改</button>
     </div>
     <p class="note" role="status"></p>
@@ -53,16 +60,13 @@ const { email } = site.contact;
   const doneTitle = done.querySelector('h2')!;
   const result = done.querySelector('pre')!;
   const status = done.querySelector<HTMLElement>('[role=status]')!;
-  const send = done.querySelector<HTMLAnchorElement>('.send');
-  const { email } = root.dataset;
+  const open = done.querySelector<HTMLAnchorElement>('.open');
+  const { email, form: feishuForm } = root.dataset;
   const fields = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')];
-  /** Windows 上的 Chrome 打不开超过 2048 个字符的邮件链接，一个汉字要占 9 个 */
-  const mailLimit = 2000;
-  let tooLong = false;
 
   function check(field: HTMLInputElement | HTMLTextAreaElement) {
     if (!field.required) return true;
-    const ok = field.value.trim() !== '';
+    const ok = field.type === 'checkbox' ? (field as HTMLInputElement).checked : field.value.trim() !== '';
     field.setAttribute('aria-invalid', String(!ok));
     document.getElementById(`${field.id}-error`)!.hidden = ok;
     return ok;
@@ -72,10 +76,6 @@ const { email } = site.contact;
     form.hidden = finished;
     done.hidden = !finished;
   }
-
-  const mailLink = (subject: string, body: string) =>
-    // 邮件链接里的换行要写成 CRLF
-    `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.replace(/\n/g, '\r\n'))}`;
 
   form.addEventListener('input', ({ target }) => {
     const field = target as HTMLInputElement;
@@ -90,13 +90,13 @@ const { email } = site.contact;
     const [who, how, what, org] = ['who', 'how', 'what', 'org'].map((name) => fields.find((field) => field.name === name)!.value.trim());
     const text = `称呼：${who}\n联系方式：${how}${org ? `\n公司：${org}` : ''}\n\n现在的情况：\n${what}`;
     result.textContent = text;
-    if (send) {
-      const link = mailLink(`需求：${who}`, text);
-      tooLong = link.length > mailLimit;
-      send.href = tooLong ? mailLink('需求', '（内容较长，请把网页上整理好的文字粘贴到这里）') : link;
-      status.textContent = tooLong
-        ? '内容较长，邮件链接放不下。点「用邮件发送」会先帮你复制，到邮件里粘贴就行。'
-        : `没有弹出邮件窗口的话，复制内容，发到 ${email}。`;
+    status.textContent = email ? `也可以复制内容，发到 ${email}。` : '';
+    if (open) {
+      const answers = { 称呼: who, 联系方式: how, 公司: org, 需求: what };
+      const query = Object.entries(answers).filter(([, value]) => value).map(([name, value]) => `prefill_${encodeURIComponent(name)}=${encodeURIComponent(value!)}`);
+      open.href = `${feishuForm}?${query.join('&')}`;
+      status.textContent = `飞书表单应该已经打开了，点那边的「提交」才算发给我们。没打开就点上面的按钮${email ? `，或者复制内容发到 ${email}` : ''}。`;
+      open.click();
     }
     show(true);
     doneTitle.focus();
@@ -116,9 +116,6 @@ const { email } = site.contact;
   }
 
   done.querySelector('.copy')!.addEventListener('click', copy);
-  send?.addEventListener('click', () => {
-    if (tooLong) copy();
-  });
   done.querySelector('.back')!.addEventListener('click', () => {
     show(false);
     form.querySelector('textarea')!.focus();
@@ -142,7 +139,7 @@ const { email } = site.contact;
   h2 { font-size: 26px; }
   h2:focus { outline: none; }
   label { display: block; margin-bottom: 8px; font-size: 15px; font-weight: 600; line-height: 1.5; }
-  label span { color: var(--muted); font-weight: 400; }
+  label:not(.agree) span { color: var(--muted); font-weight: 400; }
   input, textarea {
     display: block;
     width: 100%;
@@ -160,11 +157,13 @@ const { email } = site.contact;
   :is(input, textarea):hover { background: #eaf1f2; }
   [aria-invalid='true'] { border-color: #c2410c; background: #fff7f3; }
   :is(input, textarea):focus { border-color: var(--teal-text); outline: 3px solid rgb(0 175 160 / 28%); outline-offset: 0; border-radius: 10px; background: #fff; }
+  .agree { display: flex; gap: 10px; margin: 0; font-size: 14px; font-weight: 400; cursor: pointer; }
+  .agree input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; padding: 0; accent-color: var(--teal-text); }
+  .agree a { color: var(--teal-text); }
   .error { margin-top: 6px; color: #b03a08; font-size: 14px; }
   .note { color: var(--muted); font-size: 14px; }
   pre { margin: 20px 0; padding: 20px; border-radius: 14px; background: #f1f5f6; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
-  .send { border-color: var(--ink); background: var(--ink); }
   @media (min-width: 560px) { .two { grid-template-columns: 1fr 1fr; } }
   @media (min-width: 860.02px) { .request { padding: 44px clamp(28px, 3.4vw, 48px) 40px; } }
 </style>

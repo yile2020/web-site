@@ -25,6 +25,11 @@ export const site = {
     /** 暂用 owner 在 GitHub 主页公开的邮箱，换公司邮箱只改这里 */
     email: 'ita201125@gmail.com' as string | null,
     address: null as string | null,
+    /**
+     * 需求表单提交到这张飞书表单（多维表格「官网需求收集」）。它的四个题目要叫「称呼」「联系方式」「公司」「需求」，
+     * 改了名字，联系页填的内容就带不过去。写 null 时联系页只能复制文字
+     */
+    feishuForm: 'https://fcnimqfz9wyc.feishu.cn/share/base/form/shrcnUxUxLckW8lkTPIl5zxxC1f' as string | null,
   },
   /** ICP 备案号，备案后填写；没有时页脚不显示 */
   icp: null as string | null,

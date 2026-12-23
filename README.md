@@ -27,6 +27,7 @@ npm run check -- --live   # 用同样的规则检查线上地址
 | 首页和服务页的智能体内容 | `src/components/AgentFlow.astro`、`AgentJobs.astro`、`AgentNews.astro`；三件大事的日期和说法改动时要重新核对原文 |
 | 合作方式、关于、隐私政策、版权声明 | `src/content/pages/` |
 | 联系页 | 标题、说明和三个步骤在 `src/pages/contact.astro`，表单在 `src/components/ContactForm.astro`，搜索摘要在 `src/content/pages/contact.md` |
+| 需求表单提交到哪里 | `site.config.ts` 的 `feishuForm`，是一张飞书表单；收到的内容在飞书多维表格「官网需求收集」里，有新的会发飞书提醒。飞书表单的题目改名后，要一起改 `ContactForm.astro` 里的名字 |
 | 企业微信二维码 | 图片放进 `src/assets/contact/`，文件名写到 `site.config.ts` 的 `wecomQr` |
 | 页脚的分列链接 | `src/data/footer.ts` |
 | 常见问答 | `src/content/faq/`，按 `group` 分组，`pending: true` 会显示「规则待确认」 |
@@ -86,7 +87,7 @@ npm run check -- --live   # 用同样的规则检查线上地址
 
 - 多做了服务、场景方案、指南三个栏目列表页，导航和面包屑需要它们。
 - 项目栏目放五篇项目案例和一个开源项目。案例写「由我们团队核心成员主导开发」，不称「客户案例」，不写客户名、产品原名、网址和用户数，界面都是示意；场景方案才是示例。开源项目标明「开源项目，非客户案例」。星标数是写死的，带日期；更新时连同页面里核对的版本一起改。
-- 联系表单不直接提交：GitHub Pages 没有后端，也不接第三方。内容在浏览器里整理成一段文字，由访客自己复制或用邮件发出。Windows 上的 Chrome 打不开超过 2048 个字符的邮件链接，内容长时改为先复制、再到邮件里粘贴。以后有了服务器改成直接提交，隐私政策要同时改。
+- 联系表单通过飞书提交：GitHub Pages 没有后端，所以在本站填好后打开飞书表单，用 `prefill_题目名=内容` 把填的带过去，访客在那边点「提交」。1500 字以内实测能完整带到（没登录飞书的访客要跳转几次，也不丢）。以后有了服务器或云函数，可以改成在本站直接提交，隐私政策要同时改。
 - 不做 llms.txt，不加 FAQPage 标记。
 - 字体用访客系统自带的，仓库里不放字体文件。logo 里的中文字形只用于 logo。
 - TypeScript 用 6.x，因为 `@astrojs/check` 还不支持 7。

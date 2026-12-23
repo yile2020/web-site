@@ -1,0 +1,39 @@
+---
+/** 正文 + 右侧栏（手机上侧栏排到正文后面） */
+import { href } from '../lib/url';
+interface Props {
+  related?: { heading: string; links: { name: string; path: string }[] };
+}
+const { related } = Astro.props;
+---
+<div class="wrap section split">
+  <div class="main"><slot /></div>
+  <aside>
+    {related && (
+      <div class="block">
+        <h2>{related.heading}</h2>
+        <ul>{related.links.map((link) => <li><a href={href(link.path)}>{link.name}</a></li>)}</ul>
+      </div>
+    )}
+    <div class="block">
+      <h2>想聊聊你的情况</h2>
+      <p>说清楚现在怎么做、哪里费时间就够了，不用先写方案。</p>
+      <a class="button" href={href('/contact/')}>说说你的需求</a>
+    </div>
+  </aside>
+</div>
+
+<style>
+  .split { display: grid; gap: 48px; }
+  .main { min-width: 0; }
+  aside { display: grid; gap: 32px; align-content: start; }
+  .block { border-top: 3px solid var(--ink); padding-top: 14px; }
+  .block:last-child { border-color: var(--teal); }
+  aside h2 { font-size: 18px; }
+  aside ul { list-style: none; padding: 0; margin-top: 8px; }
+  aside li a { display: inline-block; padding-block: 5px; }
+  aside p { margin-block: 6px 16px; color: var(--muted); font-size: 15px; }
+  @media (min-width: 940px) {
+    .split { grid-template-columns: minmax(0, 1fr) 280px; gap: 80px; }
+  }
+</style>

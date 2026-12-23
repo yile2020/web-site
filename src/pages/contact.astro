@@ -1,0 +1,39 @@
+---
+import { getEntry, render } from 'astro:content';
+import { site } from '../../site.config';
+import Inner from '../layouts/Inner.astro';
+
+const entry = (await getEntry('pages', 'contact'))!;
+const { Content } = await render(entry);
+const { phone, wecom, email, address } = site.contact;
+const rows = [
+  { name: '电话', value: phone, url: phone && `tel:${phone}` },
+  { name: '企业微信', value: wecom },
+  { name: '邮箱', value: email, url: email && `mailto:${email}` },
+  { name: '办公地址', value: address },
+];
+---
+<Inner {...entry.data} path="/contact/">
+  <div class="wrap section cols">
+    <section>
+      <h2>联系方式</h2>
+      <dl>
+        {rows.map(({ name, value, url }) => (
+          <div>
+            <dt>{name}</dt>
+            <dd>{value ? (url ? <a href={url}>{value}</a> : value) : <span class="tag">待补充</span>}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+    <div class="prose"><Content /></div>
+  </div>
+</Inner>
+
+<style>
+  .cols { display: grid; gap: 48px; }
+  dl { margin-top: 20px; border-top: 1px solid var(--line); }
+  dl div { display: flex; gap: 20px; padding-block: 16px; border-bottom: 1px solid var(--line); }
+  dt { width: 5em; flex: none; font-weight: 700; }
+  @media (min-width: 860px) { .cols { grid-template-columns: 1fr 1fr; gap: 80px; } }
+</style>

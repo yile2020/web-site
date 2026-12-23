@@ -1,0 +1,16 @@
+---
+import LinkList from '../../components/LinkList.astro';
+import Inner from '../../layouts/Inner.astro';
+import { getGuides } from '../../lib/content';
+
+const items = (await getGuides()).map(({ id, data }) => ({ name: data.title, text: data.conclusion, path: `/guides/${id}/` }));
+---
+<Inner
+  title="指南"
+  heading="做项目之前，先看这几篇"
+  description="给准备做 AI 应用或定制软件的企业看的指南：怎么选 AI 项目、需求清单写什么、验收怎么做，事实都附出处。"
+  lead="开头先给结论，引用的事实附出处。不找我们做，也用得上。"
+  path="/guides/"
+>
+  <div class="wrap section"><LinkList {items} /></div>
+</Inner>

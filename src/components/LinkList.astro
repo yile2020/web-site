@@ -1,0 +1,27 @@
+---
+/** 栏目列表页：标题 + 一句说明 */
+import { href } from '../lib/url';
+interface Props { items: { name: string; text: string; path: string }[] }
+const { items } = Astro.props;
+---
+<ul>
+  {items.map((item) => (
+    <li>
+      <h2><a href={href(item.path)}>{item.name}</a></h2>
+      <p>{item.text}</p>
+    </li>
+  ))}
+</ul>
+
+<style>
+  ul { list-style: none; padding: 0; }
+  li { padding-block: 24px; border-top: 1px solid var(--line); }
+  li:last-child { border-bottom: 1px solid var(--line); }
+  h2 { font-size: 21px; }
+  h2 a { color: var(--ink); text-decoration-color: var(--teal); }
+  p { margin-top: 6px; max-width: 42em; color: var(--muted); }
+  @media (min-width: 820px) {
+    li { display: grid; grid-template-columns: 5fr 7fr; gap: 40px; }
+    p { margin-top: 0; }
+  }
+</style>

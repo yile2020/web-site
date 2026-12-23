@@ -1,0 +1,22 @@
+---
+import { getEntry, render } from 'astro:content';
+import Faq from '../components/Faq.astro';
+import Steps from '../components/Steps.astro';
+import Inner from '../layouts/Inner.astro';
+
+const entry = (await getEntry('pages', 'cooperation'))!;
+const { Content } = await render(entry);
+---
+<Inner {...entry.data} path="/cooperation/">
+  <section class="wrap section">
+    <h2>五个步骤</h2>
+    <Steps />
+  </section>
+  <section class="wrap section">
+    <div class="prose"><Content /></div>
+  </section>
+  <section class="wrap section" id="faq">
+    <h2>常见问答</h2>
+    <Faq />
+  </section>
+</Inner>

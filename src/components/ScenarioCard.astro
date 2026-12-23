@@ -1,0 +1,31 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { href } from '../lib/url';
+interface Props { scenario: CollectionEntry<'scenarios'> }
+const { id, data } = Astro.props.scenario;
+const rows = [
+  ['问题', data.problem],
+  ['做法', data.approach],
+  ['交付', data.deliverables],
+  ['验收', data.acceptance],
+];
+---
+<article>
+  <header>
+    <h3><a href={href(`/scenarios/${id}/`)}>{data.title}</a></h3>
+    <span class="tag">方案示例，非客户案例</span>
+  </header>
+  <dl>
+    {rows.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}
+  </dl>
+</article>
+
+<style>
+  article { border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+  h3 a { color: var(--ink); text-decoration-color: var(--teal); }
+  dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  dl div { padding: 14px 20px; }
+  dt { font-weight: 700; font-size: 15px; }
+  dd { margin-top: 4px; color: var(--muted); font-size: 15px; }
+</style>

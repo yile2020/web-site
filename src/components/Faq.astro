@@ -1,0 +1,26 @@
+---
+import { getCollection, render } from 'astro:content';
+interface Props { homeOnly?: boolean }
+const { homeOnly = false } = Astro.props;
+const entries = (await getCollection('faq', ({ data }) => data.home || !homeOnly)).sort((a, b) => a.data.order - b.data.order);
+const items = await Promise.all(entries.map(async (entry) => ({ ...entry.data, Content: (await render(entry)).Content })));
+---
+<div class="faq">
+  {items.map(({ question, pending, Content }, i) => (
+    <details open={i === 0}>
+      <summary><h3>{question}</h3>{pending && <span class="tag">规则待确认</span>}</summary>
+      <div class="prose"><Content /></div>
+    </details>
+  ))}
+</div>
+
+<style>
+  .faq { margin-top: 24px; border-top: 1px solid var(--line); }
+  details { border-bottom: 1px solid var(--line); }
+  summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding-block: 14px; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: '+'; width: 1em; color: var(--teal-text); font-size: 20px; line-height: 1; text-align: center; }
+  details[open] summary::before { content: '−'; }
+  h3 { flex: 0 1 auto; max-width: calc(100% - 3em); font-size: 16px; font-weight: 500; }
+  .prose { padding: 0 0 18px 32px; color: var(--muted); font-size: 15px; }
+</style>

@@ -6,6 +6,6 @@ pending: false
 home: false
 ---
 
-目前没有可以公开的客户案例。能打开看的，是我们团队成员维护的开源项目：有源码、在线演示和测试报告，见[项目页](/projects/fastapi-react-admin/)。
+现在就能打开看的，是我们团队成员维护的开源项目：有源码、[在线演示](https://fra.wubunan.com/sign-in)和测试报告，介绍和演示账号见[项目页](/projects/fastapi-react-admin/)。
 
-网站上的[场景方案](/scenarios/)都是示例，用来说明做法，不是客户案例。
+真实客户项目正在整理，取得客户同意后再公开。网站上的[场景方案](/scenarios/)是说明做法的示例，不是客户案例。

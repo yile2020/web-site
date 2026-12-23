@@ -1,16 +1,188 @@
 ---
-import { getEntry, render } from 'astro:content';
-import Split from '../components/Split.astro';
-import Inner from '../layouts/Inner.astro';
-import { getServices } from '../lib/content';
-import { organization } from '../lib/schema';
+/** 关于页的版式。文字在 src/content/pages/about.md */
+import { getCollection, getEntry, render } from 'astro:content';
+import logo from '../../logo/horizontal/svg/horizontal-color.svg';
+import { site } from '../../site.config';
+import Button from '../components/Button.astro';
+import ContactBand from '../components/ContactBand.astro';
+import Crumbs from '../components/Crumbs.astro';
+import MiniWindow from '../components/MiniWindow.astro';
+import Phrase from '../components/Phrase.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Base from '../layouts/Base.astro';
+import { phone } from '../lib/phone';
+import { breadcrumbs, organization } from '../lib/schema';
+import { href } from '../lib/url';
 
-const entry = (await getEntry('pages', 'about'))!;
+const entry = (await getEntry('about', 'about'))!;
+const { title, pageTitle, description, heading, intro, company, proof, roles, ways, abilities, limits } = entry.data;
 const { Content } = await render(entry);
-const links = (await getServices()).map(({ id, data }) => ({ name: data.title, path: `/services/${id}/` }));
+const services = await Promise.all(abilities.services.map(async ({ service, text }) => ({ ...(await getEntry(service)), text })));
+
+/** 十以内写成汉字 */
+const count = (n: number) => '零一二三四五六七八九十'[n] ?? ` ${n} `;
+const counts = { cases: count((await getCollection('cases')).length), scenarios: count((await getCollection('scenarios')).length) };
+const fill = (text: string) => text.replace(/\{\{(cases|scenarios)\}\}/g, (_, name: keyof typeof counts) => counts[name]).trim();
+
+const { email } = site.contact;
+const facts = [
+  { name: '公司全称', value: site.legalName },
+  { name: '简称', value: site.name },
+  { name: '所在城市', value: company.city },
+  { name: '业务范围', value: company.scope },
+  { name: '电话', value: phone?.text, url: phone?.url },
+  { name: '邮箱', value: email, url: email && `mailto:${email}` },
+].filter(({ value }) => value);
+const crumbs = [{ name: '首页', path: '/' }, { name: title, path: '/about/' }];
 ---
-<Inner {...entry.data} path="/about/" schema={[organization()]}>
-  <Split related={[{ heading: '我们的服务', links }]}>
-    <div class="prose"><Content /></div>
-  </Split>
-</Inner>
+<Base title={`${pageTitle} - ${site.name}`} {description} path="/about/" schema={[organization(), breadcrumbs(crumbs)]}>
+  <div class="opening">
+    <div class="wrap">
+      <Crumbs {crumbs} align="start" />
+      <div class="pair">
+        <div>
+          <h1><Phrase text={heading} /></h1>
+          {intro.map((text) => <p>{text}</p>)}
+          <div class="actions">
+            <Button href={href('/contact/')}>说说你的需求</Button>
+            <Button href={href('/projects/')} variant="plain">看项目案例</Button>
+          </div>
+        </div>
+        <section class="company">
+          <h2 class="sr-only">公司信息</h2>
+          <img src={logo.src} width={Math.round((44 * logo.width) / logo.height)} height="44" alt="" />
+          <dl>{facts.map(({ name, value, url }) => <div><dt>{name}</dt><dd>{url ? <a href={url}>{value}</a> : value}</dd></div>)}</dl>
+          <p>{company.note}</p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <section class="wrap section">
+    <SectionHead title={proof.title} text={proof.text} />
+    <ul class="proof">
+      {proof.cards.map(({ kind, title, text, path }) => (
+        <li><span class="kind">{kind}</span><h3><a class="cover" href={href(path)}>{fill(title)}</a></h3><p>{text}</p></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section tint">
+    <div class="wrap">
+      <SectionHead title={roles.title} text={roles.text} />
+      <div class="names" aria-hidden="true"><span>我们负责</span><span>需要你</span></div>
+      <ol>
+        {roles.steps.map(({ title, us, you }) => (
+          <li>
+            <h3>{title}</h3>
+            <p><b>我们负责</b>{us}</p>
+            <p><b>需要你</b>{you.split(/(待确认)/).map((part) => part === '待确认' ? <strong>{part}</strong> : part)}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <SectionHead title={ways.title} text={ways.text} />
+    <ul class="ways">
+      {ways.cards.map(({ title, text, rows }) => (
+        <li class:list={{ drawn: rows }}>
+          {rows && <div class="art" aria-hidden="true"><MiniWindow {rows} /></div>}
+          <div class="text"><h3>{title}</h3><p>{text}</p></div>
+        </li>
+      ))}
+      <li class="go"><div class="text"><h3><a class="cover" href={href('/cooperation/')}>{ways.more.title}</a></h3><p>{ways.more.text}</p></div></li>
+    </ul>
+  </section>
+
+  <section class="wrap section flush">
+    <SectionHead title={abilities.title} text={abilities.text} />
+    <div class="abilities">
+      <ul>{services.map(({ id, data, text }) => <li><h3><a href={href(`/services/${id}/`)}>{data.title}</a></h3><p>{text}</p></li>)}</ul>
+      <div class="tech"><Content /></div>
+    </div>
+  </section>
+
+  <section class="section deep limits">
+    <div class="wrap">
+      <SectionHead title={limits.title} text={limits.text} />
+      <ul>{limits.cards.map(({ title, text }) => <li><h3>{title}</h3><p>{text}</p></li>)}</ul>
+    </div>
+  </section>
+  <ContactBand />
+</Base>
+
+<style>
+  ul, ol { padding: 0; list-style: none; }
+  .opening { padding-block: 28px clamp(48px, 6vw, 80px); background: linear-gradient(#fff, #e6f4f2); }
+  .pair { display: grid; gap: 44px; align-items: center; }
+  .pair > * { min-width: 0; }
+  h1 { font-size: clamp(32px, 3.9vw, 52px); }
+  .pair p { margin-top: 12px; color: var(--muted); font-size: 17px; }
+  .pair h1 + p { margin-top: 22px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+
+  .company { padding: 26px 24px; border: 1px solid #cfe0e0; border-radius: var(--radius); background: #fff; box-shadow: 0 30px 70px -40px rgb(10 37 64 / 45%); }
+  .company dl { margin-top: 16px; }
+  .company dl div { display: grid; grid-template-columns: 5.2em 1fr; gap: 12px; padding-block: 11px; border-top: 1px solid #e6eef0; }
+  .company dt { color: var(--muted); }
+  .company dd { min-width: 0; font-weight: 500; }
+  .company p { margin-top: 8px; padding-top: 14px; border-top: 1px solid #e6eef0; font-size: 14px; }
+
+  .proof { display: grid; gap: 18px; }
+  .proof li { position: relative; padding: 26px 24px 28px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; transition: box-shadow .3s, border-color .3s; }
+  .proof li:hover { border-color: #a9d5d1; box-shadow: var(--shadow); }
+  .proof p { margin-top: 8px; color: var(--muted); font-size: 15px; }
+  .kind { display: inline-block; margin-bottom: 18px; padding: 4px 12px; border-radius: 10px; background: #dcf1ee; color: #00655c; font-size: 14px; font-weight: 600; }
+
+  .names { display: none; }
+  ol { display: grid; gap: 12px; }
+  ol li { display: grid; gap: 8px; padding: 22px 24px; border-radius: 20px; background: #fff; }
+  ol b { display: block; color: var(--teal-text); font-size: 14px; font-weight: 600; }
+  ol strong { font-weight: 600; }
+
+  .ways { display: grid; gap: 18px; }
+  .ways li { position: relative; overflow: hidden; border-radius: var(--radius); background: var(--paper); }
+  .ways .text { padding: 26px; }
+  .ways p { margin-top: 8px; color: var(--muted); }
+  .ways .drawn { border: 1px solid var(--line); background: #fff; }
+  .art { padding: 28px 26px; background: linear-gradient(135deg, #e9f6f4, #cfeae7); }
+  /* 不裁边，不然键盘走到时看不到焦点框 */
+  .ways .go { overflow: visible; background: var(--teal-text); color: #fff; }
+  .ways .go p { color: #e2f5f3; }
+
+  .flush { padding-top: 0; }
+  .abilities { display: grid; gap: 36px; align-items: start; }
+  .abilities li { padding-block: 16px; border-top: 1px solid var(--line); }
+  .abilities h3, .tech :global(h3) { font-size: 18px; }
+  .abilities p { margin-top: 2px; color: var(--muted); }
+  .tech { padding: 22px 24px; border-radius: var(--radius); background: var(--paper); }
+  .tech :global(h3:not(:first-child)) { margin-top: 16px; padding-top: 16px; border-top: 1px solid #d8e6e7; }
+  .tech :global(p) { margin-top: 2px; color: var(--muted); }
+
+  .limits ul { display: grid; gap: 18px; }
+  .limits li { padding: 26px; border: 1px solid #1d3a50; border-radius: 22px; background: linear-gradient(140deg, #0b2a3f, #082035); }
+  .limits p { margin-top: 8px; color: var(--on-deep); }
+  /* 下面的联系区也是深色，中间隔一条线 */
+  .limits { border-bottom: 1px solid #1d3a50; }
+
+  @media (min-width: 760px) {
+    .proof { grid-template-columns: 1fr 1fr; }
+    .company { padding: 32px 34px; }
+    .names, ol li { display: grid; grid-template-columns: 9em 1fr 1fr; gap: 36px; padding: 22px 32px; }
+    .names { padding-block: 0 10px; color: var(--teal-text); font-weight: 600; }
+    .names span:first-child { grid-column: 2; }
+    ol b { position: absolute; clip-path: inset(50%); }
+    .ways { grid-template-columns: repeat(6, 1fr); }
+    .ways li { grid-column: span 2; }
+    .ways .drawn { grid-column: span 3; }
+    .limits ul { grid-template-columns: repeat(3, 1fr); }
+    .tech { padding: 28px 32px; }
+  }
+  @media (min-width: 1000px) {
+    .pair { grid-template-columns: 7fr 6fr; gap: 72px; }
+    .proof { grid-template-columns: repeat(4, 1fr); }
+    .abilities { grid-template-columns: 1fr 1fr; gap: 64px; }
+  }
+</style>

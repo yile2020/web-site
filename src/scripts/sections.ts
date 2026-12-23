@@ -43,13 +43,6 @@ export function animateSections() {
       });
     }
 
-    // 智能体那段对话：步骤按先后亮起，只走一次。没亮的也看得清
-    const run = document.querySelector('.agent-run')!;
-    if (below(run)) {
-      const steps = gsap.timeline({ paused: true }).from(run.querySelectorAll('li'), { opacity: 0.4, y: 8, duration: 0.45, stagger: 0.4, ease: 'power1.out', clearProps: 'opacity,transform' });
-      once(run, 25, () => steps.play());
-    }
-
     // 示意图露出大半时播一次，鼠标移到卡片上再播一次。动画写在 Mock.astro 里
     const listeners = new AbortController();
     const mocks = all('.scenario-grid .mock');

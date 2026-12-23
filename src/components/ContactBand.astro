@@ -1,6 +1,7 @@
 ---
 import { site } from '../../site.config';
 import { href } from '../lib/url';
+import Button from './Button.astro';
 const { phone, wecom, email } = site.contact;
 const rows = [
   { name: '邮箱', value: email, url: email && `mailto:${email}` },
@@ -12,7 +13,7 @@ const rows = [
   <div class="wrap">
     <h2>说说你的需求</h2>
     <p class="lead">现在怎么做、哪里费时间，说清楚这两点就可以开始聊。</p>
-    <a class="button" href={href('/contact/')}>看怎么联系</a>
+    <Button href={href('/contact/')} variant="bright">看怎么联系</Button>
     <dl>
       <div><dt>公司</dt><dd>{site.legalName}</dd></div>
       {rows.map(({ name, value, url }) => <div><dt>{name}</dt><dd>{value && url ? <a href={url}>{value}</a> : value ?? '待补充'}</dd></div>)}
@@ -23,8 +24,6 @@ const rows = [
 <style>
   section { padding-block: 80px 56px; text-align: center; background: radial-gradient(60% 90% at 50% 0%, #0b3a48, transparent) var(--deep); }
   .lead { margin-block: 14px 32px; color: var(--on-deep); font-size: 17px; }
-  .button { border-color: var(--teal-bright); background: var(--teal-bright); color: var(--deep); }
-  .button:hover { border-color: #fff; background: #fff; }
   dl { display: grid; gap: 14px; margin-top: 56px; padding-top: 28px; border-top: 1px solid #23394e; }
   dl div { display: flex; justify-content: center; gap: 12px; }
   dt { flex: none; color: var(--on-deep); }

@@ -66,7 +66,7 @@ npm run check -- --live   # 用同样的规则检查线上地址
 
 ## 页面样式
 
-- 颜色、圆角、阴影和公用类在 `src/styles/global.css`，只用 logo 的青色和深蓝。
+- 颜色、圆角、阴影和公用类在 `src/styles/global.css`，只用 logo 的青色和深蓝。按钮全站一套，用 `src/components/Button.astro`。
 - 首页的服务和场景从 `src/content/` 按 `order` 读取，场景取前 5 个。加服务时在 `ServiceCards.astro` 按文件名补一张线条图，不补也能正常显示。
 - 脚本有四处：手机菜单、问题轮播的按钮和页码、从链接打开对应问答、首页首屏动画。关掉 JS 后内容和导航都还能用。
 - 首屏动画用 GSAP，只有首页加载：一段光沿主航迹跑一次，双帆跟着摆一下，结束后回到静态样子。首页其他动效和内页都是 CSS。

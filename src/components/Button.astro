@@ -1,0 +1,11 @@
+---
+/** 全站的链接按钮，样式是 global.css 里的 .btn。主按钮自带细线箭头，次按钮不带 */
+interface Props {
+  href: string;
+  /** 浅色底用 primary、plain，深色底用 bright、line；plain 和 line 是次按钮 */
+  variant?: 'primary' | 'plain' | 'bright' | 'line';
+}
+const { href, variant = 'primary' } = Astro.props;
+const arrow = variant === 'primary' || variant === 'bright';
+---
+<a class:list={['btn', variant !== 'primary' && variant]} href={href}><slot />{arrow && <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"></path></svg>}</a>

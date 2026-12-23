@@ -8,7 +8,7 @@ const current = Astro.url.pathname;
 <header>
   <div class="wrap inner">
     <a class="brand" href={href('/')}><img src={logo.src} width={Math.round((40 * logo.width) / logo.height)} height="40" alt="宇宙启航首页" /></a>
-    <button class="toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+    <button class="btn plain toggle" type="button" aria-expanded="false" aria-controls="site-nav">
       <span class="lines" aria-hidden="true"></span><span class="label">菜单</span>
     </button>
     <nav id="site-nav" aria-label="主导航">
@@ -17,7 +17,7 @@ const current = Astro.url.pathname;
           const url = href(item.path);
           return (
             <li>
-              <a href={url} class:list={{ cta: item.cta }} aria-current={current === url ? 'page' : current.startsWith(url) ? 'true' : undefined}>
+              <a href={url} class={item.cta ? 'btn' : undefined} aria-current={current === url ? 'page' : current.startsWith(url) ? 'true' : undefined}>
                 {item.name}
               </a>
             </li>
@@ -57,20 +57,7 @@ const current = Astro.url.pathname;
   nav a:hover, nav a[aria-current] { color: var(--teal-text); }
   nav a[aria-current] { font-weight: 700; }
 
-  .toggle {
-    display: none;
-    align-items: center;
-    gap: 8px;
-    min-height: 44px;
-    padding: 0 16px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: #fff;
-    color: var(--ink);
-    font: inherit;
-    font-size: 15px;
-    cursor: pointer;
-  }
+  .toggle { display: none; gap: 8px; min-height: 44px; padding: 0 16px; font-size: 15px; }
   .lines { width: 16px; height: 12px; border-block: 2px solid; position: relative; }
   .lines::after { content: ''; position: absolute; inset: 3px 0 auto; border-top: 2px solid; }
 
@@ -80,12 +67,19 @@ const current = Astro.url.pathname;
     nav { flex-basis: 100%; max-height: calc(100vh - 80px); margin-top: 12px; overflow-y: auto; border-top: 1px solid var(--line); }
     li { border-bottom: 1px solid var(--line); }
     nav a { display: block; padding: 12px 0; }
+    /* 展开的菜单里，「联系我们」和其他栏目一样是一行文字 */
+    nav .btn, nav .btn:hover { border: 0; background: none; font-size: inherit; font-weight: inherit; }
+    nav .btn[aria-current] { font-weight: 700; }
   }
 
   @media (min-width: 820px) {
     ul { display: flex; align-items: center; gap: 32px; font-size: 15px; }
     nav a { display: block; padding: 8px 0; }
-    nav .cta { padding: 8px 22px; border-radius: 999px; background: var(--ink); color: #fff; }
-    nav .cta:hover, nav .cta[aria-current] { background: var(--teal-text); color: #fff; }
+    nav .btn { display: inline-flex; min-height: 42px; padding: 0 20px; border-color: var(--ink); background: var(--ink); color: #fff; font-size: 15px; font-weight: 500; }
+    nav .btn:hover, nav .btn[aria-current] { border-color: var(--teal-text); background: var(--teal-text); color: #fff; }
+    nav .btn[aria-current] { font-weight: 500; }
+  }
+  @media (min-width: 820px) and (pointer: coarse) {
+    nav .btn { min-height: 44px; }
   }
 </style>

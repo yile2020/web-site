@@ -1,5 +1,6 @@
 ---
 import Backdrop from '../components/Backdrop.astro';
+import Button from '../components/Button.astro';
 import ContactBand from '../components/ContactBand.astro';
 import Faq from '../components/Faq.astro';
 import OpenSource from '../components/OpenSource.astro';
@@ -33,8 +34,8 @@ const words = ['AI 应用', '软件定制', '系统集成', '数据处理'];
       <ul class="words">{words.map((word, i) => <li style={`--i:${i}`}>{word}</li>)}</ul>
       <p class="lead">AI 应用、软件定制、系统集成、数据处理都能做。需求明确就按需求开发，还没想清楚就从梳理问题开始一起做。</p>
       <div class="actions">
-        <a class="btn" href={href('/contact/')}>说说你的需求<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"></path></svg></a>
-        <a class="btn plain" href="#services">看看能做什么</a>
+        <Button href={href('/contact/')}>说说你的需求</Button>
+        <Button href="#services" variant="plain">看看能做什么</Button>
       </div>
     </div>
   </div>
@@ -160,29 +161,6 @@ const words = ['AI 应用', '软件定制', '系统集成', '数据处理'];
   .actions { display: grid; justify-content: center; gap: 16px; }
   @media (min-width: 600px) { .actions { grid-auto-flow: column; } }
 
-  /* 新按钮样式，先只用在首屏。不依赖全局 .button，以后统一全站时把这一段整个移到 global.css */
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    min-height: 52px;
-    padding: 0 28px;
-    border: 1px solid var(--teal-text);
-    border-radius: 12px;
-    background: var(--teal-text);
-    color: #fff;
-    font-size: 16px;
-    font-weight: 500;
-    text-decoration: none;
-    transition: background .2s, border-color .2s;
-  }
-  .btn:hover { border-color: #00625a; background: #00625a; }
-  .btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s; }
-  .btn:hover svg { transform: translateX(3px); }
-  /* 底色不透明：手机上航迹线从这个按钮后面经过 */
-  .btn.plain { border-color: #c9d7da; background: #fff; color: var(--ink); }
-  .btn.plain:hover { border-color: var(--ink); }
   .after { margin-top: 36px; text-align: center; }
   .source, .scenarios, .faq { padding-top: 0; }
   .scenario-grid { display: grid; gap: 20px; }

@@ -116,11 +116,13 @@ a.cover:focus-visible::before { outline: 3px solid var(--teal-text); outline-off
 
 /* 滚到时轻轻浮上来，只用 CSS。浏览器不支持就没有这个效果；开头也看得清，不等动画 */
 @media screen and (prefers-reduced-motion: no-preference) {
+  .rise { animation: float-up linear both; }
+  /* animation-timeline 要单独放：和 animation 合在一起时，压缩后的写法浏览器不认 */
   @supports (animation-timeline: view()) {
-    .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
+    .rise { animation-timeline: view(); animation-range: entry 0% entry 45%; }
   }
 }
-@keyframes rise { from { opacity: .6; transform: translateY(14px); } }
+@keyframes float-up { from { opacity: .6; transform: translateY(14px); } }
 
 /* Markdown 正文 */
 .prose { max-width: 42em; }

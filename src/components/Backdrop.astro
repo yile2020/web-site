@@ -1,37 +1,22 @@
 ---
 /** 首屏和内页页头的背景：淡网格、柔光，和几条上扬的航迹细线 */
 interface Props {
-  /** 首页用：在主航迹上叠一段光，由 index.astro 里的脚本移动它；没有脚本时看不见 */
-  light?: boolean;
+  /** 首页用：留一块画布，由 scripts/hero-trails.ts 画流动的航迹，画出来后盖过静态的线 */
+  flowing?: boolean;
 }
-const { light = false } = Astro.props;
-const trail = 'M0 268C400 292 740 214 1000 20';
+const { flowing = false } = Astro.props;
 ---
 <div class="backdrop" aria-hidden="true">
+  {flowing && <canvas hidden></canvas>}
   <svg viewBox="0 0 1000 300" preserveAspectRatio="none" fill="none">
-    <path d={`${trail}V300H0Z`} fill="url(#trail-fill)"></path>
-    <path d={trail} stroke="#00AFA0" stroke-opacity=".55" stroke-width="1.5" vector-effect="non-scaling-stroke"></path>
+    <path d="M0 268C400 292 740 214 1000 20V300H0Z" fill="url(#trail-fill)"></path>
+    <path d="M0 268C400 292 740 214 1000 20" stroke="#00AFA0" stroke-opacity=".55" stroke-width="1.5" vector-effect="non-scaling-stroke"></path>
     <path d="M0 280C400 300 740 232 1000 62" stroke="#00AFA0" stroke-opacity=".32" vector-effect="non-scaling-stroke"></path>
     <path d="M0 290C400 306 740 250 1000 104" stroke="#0A2540" stroke-opacity=".16" vector-effect="non-scaling-stroke"></path>
     <linearGradient id="trail-fill" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#22DDCB" stop-opacity=".16"></stop>
       <stop offset="1" stop-color="#22DDCB" stop-opacity="0"></stop>
     </linearGradient>
-    {light && (
-      <>
-        {/* 移动渐变坐标的做法改自 Magic UI 的 animated-beam（MIT，见 THIRD-PARTY.md）。渐变停在线的左端以外，整段是透明的。
-            由宽到窄叠四层，边缘自然变淡，不用模糊滤镜 */}
-        {[[18, .05], [11, .08], [6, .14], [2.25, 1]].map(([width, opacity]) => (
-          <path d={trail} stroke="url(#trail-light)" stroke-width={width} stroke-opacity={opacity} vector-effect="non-scaling-stroke"></path>
-        ))}
-        <linearGradient id="trail-light" gradientUnits="userSpaceOnUse" x1="-260" x2="0" y1="0" y2="0">
-          <stop offset="0" stop-color="#00AFA0" stop-opacity="0"></stop>
-          <stop offset=".5" stop-color="#00AFA0" stop-opacity=".5"></stop>
-          <stop offset=".78" stop-color="#22DDCB"></stop>
-          <stop offset="1" stop-color="#22DDCB" stop-opacity="0"></stop>
-        </linearGradient>
-      </>
-    )}
   </svg>
 </div>
 
@@ -55,5 +40,16 @@ const trail = 'M0 268C400 292 740 214 1000 20';
     background-position: center top;
     mask-image: radial-gradient(70% 75% at 50% 0%, #000, transparent);
   }
-  svg { position: absolute; left: 0; bottom: 0; width: 100%; height: min(58%, 340px); }
+  svg { position: absolute; left: 0; bottom: 0; width: 100%; height: min(58%, 340px); transition: opacity .5s; }
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    /* 左边淡一些，不和文字抢；底部渐隐，接上下一块白底 */
+    mask-image: linear-gradient(#000 calc(100% - 110px), transparent), linear-gradient(90deg, rgb(0 0 0 / 45%), #000 45%);
+    mask-composite: intersect;
+  }
+  canvas:not([hidden]) + svg { opacity: 0; }
+  @media (max-width: 899.98px) { canvas { opacity: .75; } }
 </style>

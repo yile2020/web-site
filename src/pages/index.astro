@@ -26,7 +26,7 @@ const words = ['AI 应用', '软件定制', '系统集成', '数据处理'];
   schema={[organization()]}
 >
   <div class="hero">
-    <Backdrop light />
+    <Backdrop flowing />
     <div class="wrap">
       <h1>
         <span class="first">把业务问题，<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M34 4C50 14 56 27 55 40Q46 46 34 47Z" fill="#007A70"></path><path d="M27 17C17 26 10 36 7 46Q17 49 27 47Z" fill="#22DDCB"></path></svg></span><span class="second"><span>做成真正</span><span>用起来的系统</span></span>
@@ -92,39 +92,9 @@ const words = ['AI 应用', '软件定制', '系统集成', '数据处理'];
 </Base>
 
 <script>
-  // 首屏动画：一段光沿主航迹跑一次，跑到右侧时双帆受风摆一下。没有这段脚本时，首屏就是动画结束后的样子
+  import { drawTrails } from '../scripts/hero-trails';
+
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-
-  async function sail() {
-    const { gsap } = await import('gsap');
-    if (reduced.matches) return;
-
-    const motion = gsap.timeline({ paused: true, onComplete: stop })
-      .to('#trail-light', { attr: { x1: 1000, x2: 1260 }, duration: 2.2, ease: 'sine.inOut' }, 0.3)
-      .to('.first svg', {
-        transformOrigin: '50% 80%',
-        keyframes: [
-          { rotation: 5, duration: 0.45, ease: 'sine.out' },
-          { rotation: -1.5, duration: 0.55, ease: 'sine.inOut' },
-          { rotation: 0, duration: 0.5, ease: 'sine.inOut' },
-        ],
-      }, 1.75);
-
-    // 首屏露出四成才开始，完全离开视口就暂停；切到别的标签页时浏览器会自己停
-    const watcher = new IntersectionObserver(([entry]) => {
-      if (!entry!.isIntersecting) motion.pause();
-      else if (entry!.intersectionRatio >= 0.4) motion.play();
-    }, { threshold: [0, 0.4] });
-    watcher.observe(document.querySelector('.hero')!);
-    reduced.addEventListener('change', stop);
-
-    function stop() {
-      watcher.disconnect();
-      reduced.removeEventListener('change', stop);
-      motion.revert();
-      gsap.set('.first svg', { clearProps: 'all' });
-    }
-  }
 
   // 其他区块的动画。改成减少动态效果或打印时，直接回到最终画面
   async function sections() {
@@ -136,7 +106,7 @@ const words = ['AI 应用', '软件定制', '系统集成', '数据处理'];
   }
 
   if (!reduced.matches) {
-    sail();
+    reduced.addEventListener('change', drawTrails(document.querySelector('.hero')!), { once: true });
     sections();
   }
 </script>
@@ -146,11 +116,13 @@ const words = ['AI 应用', '软件定制', '系统集成', '数据处理'];
   h1 { font-size: clamp(38px, 7.6vw, 80px); font-weight: 500; line-height: 1.35; }
   h1 > span { display: block; }
   .first { position: relative; width: fit-content; margin-inline: auto; }
-  .first svg { position: absolute; left: calc(100% - .45em); top: .12em; width: .72em; }
+  /* 航迹长到右侧时，双帆受风摆一下 */
+  .first svg { position: absolute; left: calc(100% - .45em); top: .12em; width: .72em; transform-origin: 50% 80%; animation: sway 1.5s 1.75s ease-in-out; }
+  @keyframes sway { 30% { transform: rotate(5deg); } 67% { transform: rotate(-1.5deg); } }
   .second { color: var(--teal-text); }
   .second span { display: inline-block; }
 
-  /* 四个词叠在同一格里轮流显示，转三轮后停在第一个；读屏按列表读一次。晚 1.5 秒开始，等航迹上的光跑完再换词 */
+  /* 四个词叠在同一格里轮流显示，转三轮后停在第一个；读屏按列表读一次。晚 1.5 秒开始，等航迹长出来再换词 */
   .words { display: grid; margin-top: 20px; padding: 0; list-style: none; font-size: clamp(20px, 2.2vw, 28px); color: var(--ink); }
   .words li { grid-area: 1 / 1; opacity: 0; animation: word 10s calc(var(--i) * 2.5s + 1.5s) 3; }
   .words li:first-child { opacity: 1; animation-name: first-word; }

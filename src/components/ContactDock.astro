@@ -1,17 +1,65 @@
 ---
-/** 每页都有的「电话」「咨询」：电脑上浮在右侧中间，手机上固定在底部。让出的位置在 global.css 里 */
+/**
+ * 每页都有的「电话」「咨询」：电脑上浮在右侧中间，手机上固定在底部。让出的位置在 global.css 里。
+ * 「电话」用手指点直接拨打；有鼠标时，移上去或点击会展开号码和「复制」，不弹拨号窗口。
+ */
 import { phone } from '../lib/phone';
 import { href } from '../lib/url';
 import Icon from './Icon.astro';
+import Reach from './Reach.astro';
 
 // 在联系页上直接跳到表单，光标由 ContactForm.astro 移过去
 const contact = href('/contact/');
 const ask = Astro.url.pathname === contact ? '#write' : contact;
 ---
 <nav class="dock" aria-label="快速联系">
-  {phone && <a href={phone.url}><i><Icon name="tel" /></i>电话<span>{phone.text}</span></a>}
+  {phone && (
+    <div class="call">
+      <a href={phone.url}><i><Icon name="tel" /></i>电话<span>{phone.text}</span></a>
+      <button type="button" aria-expanded="false" aria-controls="dock-phone"><i><Icon name="tel" /></i>电话</button>
+      <div class="panel" id="dock-phone" hidden><Reach kind="phone" /></div>
+    </div>
+  )}
   <a class="ask" href={ask}><i><Icon name="chat" /></i>咨询<span>写下需求</span></a>
 </nav>
+
+<script>
+  const call = document.querySelector<HTMLElement>('.dock .call');
+  if (call) {
+    const button = call.querySelector('button')!;
+    const panel = call.querySelector<HTMLElement>('.panel')!;
+    /** 点开的一直开着；鼠标移上去展开的，移走就收起 */
+    let pinned = false;
+    let timer = 0;
+    const show = (open: boolean) => {
+      clearTimeout(timer);
+      if (!open) pinned = false;
+      panel.hidden = !open;
+      button.ariaExpanded = String(open);
+    };
+
+    button.addEventListener('click', () => {
+      const open = !pinned;
+      show(open);
+      pinned = open;
+    });
+    call.addEventListener('pointerenter', ({ pointerType }) => pointerType === 'mouse' && show(true));
+    call.addEventListener('pointerleave', () => {
+      if (!pinned) timer = window.setTimeout(show, 200, false);
+    });
+    call.addEventListener('focusout', ({ relatedTarget }) => {
+      if (relatedTarget && !call.contains(relatedTarget as Node)) show(false);
+    });
+    document.addEventListener('pointerdown', ({ target }) => {
+      if (!call.contains(target as Node)) show(false);
+    });
+    document.addEventListener('keydown', ({ key }) => {
+      if (key !== 'Escape' || panel.hidden) return;
+      if (panel.contains(document.activeElement)) button.focus();
+      show(false);
+    });
+  }
+</script>
 
 <style>
   .dock {
@@ -22,7 +70,21 @@ const ask = Astro.url.pathname === contact ? '#write' : contact;
     background: #fff;
     box-shadow: 0 14px 40px -14px rgb(10 37 64 / 30%);
   }
-  a { position: relative; display: grid; align-items: center; justify-items: center; color: var(--ink); text-decoration: none; }
+  .call { display: grid; }
+  a, .call > button { position: relative; display: grid; align-items: center; justify-items: center; color: var(--ink); text-decoration: none; }
+  .call > button { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+  /* 有鼠标时用按钮，手指点用链接。没有脚本时都用链接 */
+  .call > button { display: none; }
+  @media (hover: hover) and (pointer: fine) {
+    :global(.js) .call > button { display: grid; }
+    :global(.js) .call > a { display: none; }
+  }
+  .panel { position: absolute; width: max-content; padding: 12px 14px 12px 18px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 18px; font-weight: 600; white-space: nowrap; box-shadow: 0 14px 40px -14px rgb(10 37 64 / 50%); }
+  .panel :global(.reach) { flex-wrap: nowrap; }
+  .panel :global(a) { color: #fff; text-decoration: none; font-variant-numeric: tabular-nums; }
+  .panel :global(:focus-visible) { outline-color: var(--teal-bright); }
+  /* 按钮和卡片之间的空隙也算在内，鼠标移过去时不会收起 */
+  .panel::before { content: ''; position: absolute; }
   i { display: grid; place-items: center; border-radius: 50%; background: var(--teal-text); color: #fff; transition: transform .2s; }
   .ask i { background: var(--ink); }
   i :global(svg) { width: 20px; height: 20px; }
@@ -45,7 +107,9 @@ const ask = Astro.url.pathname === contact ? '#write' : contact;
       border-width: 1px 0 0;
       border-radius: 18px 18px 0 0;
     }
-    a { grid-auto-flow: column; justify-content: center; gap: 8px; height: 44px; font-size: 15px; }
+    a, .call > button { grid-auto-flow: column; justify-content: center; gap: 8px; height: 44px; font-size: 15px; }
+    .panel { bottom: calc(100% + 10px); left: 12px; }
+    .panel::before { inset: 100% 0 -20px; }
     i { width: 32px; height: 32px; }
     span { display: none; }
     /* 填表时收起来：有的手机会把它顶到键盘上方，盖住输入框 */
@@ -56,9 +120,11 @@ const ask = Astro.url.pathname === contact ? '#write' : contact;
 
   @media (min-width: 860.02px) {
     .dock { right: clamp(12px, (100vw - 1400px) / 2, 20px); top: 50%; gap: 14px; padding: 16px 12px; border-radius: 34px; transform: translateY(-50%); }
-    a { gap: 4px; font-size: 13px; line-height: 1.6; }
+    a, .call > button { gap: 4px; font-size: 13px; line-height: 1.6; }
+    .panel { top: 10px; right: calc(100% + 10px); }
+    .panel::before { inset: 0 -24px 0 100%; }
     i { width: 42px; height: 42px; }
-    a:hover i { transform: scale(1.07); }
+    :is(a, button):hover i { transform: scale(1.07); }
     span {
       position: absolute;
       right: calc(100% + 22px);

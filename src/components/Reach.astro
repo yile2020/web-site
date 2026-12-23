@@ -1,0 +1,89 @@
+---
+/**
+ * 电话或邮箱：链接加「复制」，全站都用这一个。没配置时什么都不显示。
+ * copy="always" 手机上也有复制按钮；默认只在有鼠标的设备上有，手指点号码直接拨打。
+ * 号码分段的空格由样式加，不在文字里，手动选中复制出来也是连着的。
+ */
+import { site } from '../../site.config';
+import { phone } from '../lib/phone';
+interface Props {
+  kind: 'phone' | 'email';
+  copy?: 'always' | 'mouse';
+}
+const { kind, copy = 'mouse' } = Astro.props;
+const { email } = site.contact;
+const item = kind === 'phone' ? phone && { name: '电话', ...phone } : email && { name: '邮箱', url: `mailto:${email}`, text: email, parts: [email] };
+---
+{item && (
+  <span class="reach">
+    <a href={item.url}>{item.parts.map((part) => <span>{part}</span>)}</a>
+    <button class:list={copy} type="button" data-copy={item.text} aria-label={`复制${item.name}`}><span>复制</span><span>已复制</span><span>请手动复制</span></button>
+  </span>
+)}
+
+<script>
+  import { copy } from '../lib/copy';
+
+  // 读屏听这一句。先放好空的，后面改文字才会念
+  const status = document.createElement('p');
+  status.className = 'sr-only';
+  status.role = 'status';
+  document.body.append(status);
+
+  let timer = 0;
+  let last: HTMLElement | undefined;
+  function reset() {
+    clearTimeout(timer);
+    delete last?.dataset.state;
+    status.textContent = '';
+  }
+
+  document.addEventListener('click', async ({ target }) => {
+    const button = (target as Element).closest<HTMLElement>('[data-copy]');
+    if (!button) return;
+    const ok = await copy(button.dataset.copy!, button.parentElement!.querySelector('a')!);
+    reset();
+    last = button;
+    button.dataset.state = ok ? 'done' : 'failed';
+    status.textContent = ok ? '已复制' : '没能自动复制。已经选中，请手动复制。';
+    timer = window.setTimeout(reset, ok ? 2000 : 6000);
+  });
+</script>
+
+<style>
+  .reach { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; max-width: 100%; }
+  a { min-width: 0; }
+  a span + span::before { content: ' '; }
+
+  button {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    padding: 3px 8px;
+    border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+    border-radius: 7px;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.5;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+  }
+  button:hover { border-color: currentColor; background: color-mix(in srgb, currentColor 10%, transparent); }
+  /* 「复制」和「已复制」叠在同一格，换字时按钮不变宽。没复制成的那句长，出现时才占位置 */
+  button span { grid-area: 1 / 1; visibility: hidden; }
+  button span:last-child { display: none; }
+  button:not([data-state]) span:first-child, [data-state='done'] span:nth-child(2) { visibility: visible; }
+  [data-state='failed'] span:last-child { display: block; visibility: visible; }
+
+  /* 手指要点得准，高度都不小于 44px */
+  a:has(+ .always) { display: inline-block; padding-block: 7px; }
+  .always { min-width: 68px; min-height: 44px; padding-inline: 10px; border-radius: 10px; font-size: 15px; }
+  .mouse { display: none; }
+  @media (hover: hover) and (pointer: fine) { .mouse { display: inline-grid; } }
+  :global(html:not(.js)) button { display: none; }
+  @media print { button { display: none; } }
+</style>

@@ -2,8 +2,8 @@
 import logo from '../../logo/horizontal/svg/horizontal-on-dark.svg';
 import { site } from '../../site.config';
 import { footer } from '../data/footer';
-import { phone } from '../lib/phone';
 import { href } from '../lib/url';
+import Reach from './Reach.astro';
 ---
 <footer class="deep">
   <div class="wrap">
@@ -11,8 +11,8 @@ import { href } from '../lib/url';
       <div class="brand">
         <img src={logo.src} width={Math.round((40 * logo.width) / logo.height)} height="40" alt="宇宙启航" loading="lazy" />
         <p>在深圳做 AI 应用、软件定制、系统集成和数据处理。</p>
-        {phone && <a href={phone.url}>{phone.text}</a>}
-        {site.contact.email && <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>}
+        <Reach kind="phone" />
+        <Reach kind="email" />
       </div>
       {footer.map(({ title, path, links }) => (
         <nav aria-label={title}>
@@ -35,12 +35,12 @@ import { href } from '../lib/url';
   .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 20px; }
   .brand { grid-column: 1 / -1; }
   .brand p { max-width: 17em; margin: 18px 0 14px; }
-  .brand a { display: block; width: fit-content; }
+  .brand :global(.reach) { display: flex; }
   h2 { margin-bottom: 8px; color: #fff; font-size: 16px; line-height: 1.8; }
   ul { padding: 0; list-style: none; }
-  a { display: inline-block; padding-block: 5px; color: var(--on-deep); text-decoration: none; }
+  a, .brand :global(a) { display: inline-block; padding-block: 5px; color: var(--on-deep); text-decoration: none; }
   h2 a { padding: 0; color: inherit; }
-  a:hover { color: #fff; text-decoration: underline; }
+  a:hover, .brand :global(a:hover) { color: #fff; text-decoration: underline; }
   .legal { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 24px; margin-top: 48px; padding-top: 20px; border-top: 1px solid #23394e; font-size: 14px; }
   @media (min-width: 700px) { .cols { grid-template-columns: repeat(4, auto); justify-content: space-between; } }
   @media (min-width: 1100px) { .cols { grid-template-columns: 1.7fr repeat(4, 1fr); gap: 40px; } .brand { grid-column: auto; } }

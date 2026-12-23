@@ -1,15 +1,10 @@
 ---
 import { site } from '../../site.config';
-import { phone } from '../lib/phone';
 import { href } from '../lib/url';
 import Button from './Button.astro';
-const { wecom, email } = site.contact;
+import Reach from './Reach.astro';
 /** 还没有的不显示 */
-const rows = [
-  { name: '邮箱', value: email, url: email && `mailto:${email}` },
-  { name: '电话', value: phone?.text, url: phone?.url },
-  { name: '企业微信', value: wecom },
-].filter((row) => row.value);
+const { wecom, email, phone } = site.contact;
 ---
 <section class="deep">
   <div class="wrap">
@@ -18,7 +13,9 @@ const rows = [
     <Button href={href('/contact/')} variant="bright">看怎么联系</Button>
     <dl>
       <div><dt>公司</dt><dd>{site.legalName}</dd></div>
-      {rows.map(({ name, value, url }) => <div><dt>{name}</dt><dd>{url ? <a href={url}>{value}</a> : value}</dd></div>)}
+      {email && <div><dt>邮箱</dt><dd><Reach kind="email" /></dd></div>}
+      {phone && <div><dt>电话</dt><dd><Reach kind="phone" /></dd></div>}
+      {wecom && <div><dt>企业微信</dt><dd>{wecom}</dd></div>}
     </dl>
   </div>
 </section>
@@ -29,7 +26,7 @@ const rows = [
   dl { display: grid; gap: 14px; margin-top: 56px; padding-top: 28px; border-top: 1px solid #23394e; }
   dl div { display: flex; justify-content: center; gap: 12px; }
   dt { flex: none; color: var(--on-deep); }
-  dd a { color: #fff; }
+  dd :global(a) { color: #fff; }
   @media (min-width: 860px) {
     section { padding-top: 112px; }
   }

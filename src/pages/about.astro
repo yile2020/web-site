@@ -9,8 +9,8 @@ import Crumbs from '../components/Crumbs.astro';
 import MiniWindow from '../components/MiniWindow.astro';
 import Phrase from '../components/Phrase.astro';
 import SectionHead from '../components/SectionHead.astro';
+import Reach from '../components/Reach.astro';
 import Base from '../layouts/Base.astro';
-import { phone } from '../lib/phone';
 import { breadcrumbs, organization } from '../lib/schema';
 import { href } from '../lib/url';
 
@@ -24,15 +24,13 @@ const count = (n: number) => '零一二三四五六七八九十'[n] ?? ` ${n} `;
 const counts = { cases: count((await getCollection('cases')).length), scenarios: count((await getCollection('scenarios')).length) };
 const fill = (text: string) => text.replace(/\{\{(cases|scenarios)\}\}/g, (_, name: keyof typeof counts) => counts[name]).trim();
 
-const { email } = site.contact;
 const facts = [
   { name: '公司全称', value: site.legalName },
   { name: '简称', value: site.name },
   { name: '所在城市', value: company.city },
   { name: '业务范围', value: company.scope },
-  { name: '电话', value: phone?.text, url: phone?.url },
-  { name: '邮箱', value: email, url: email && `mailto:${email}` },
-].filter(({ value }) => value);
+];
+const reaches = [{ name: '电话', kind: 'phone' }, { name: '邮箱', kind: 'email' }] as const;
 const crumbs = [{ name: '首页', path: '/' }, { name: title, path: '/about/' }];
 ---
 <Base title={`${pageTitle} - ${site.name}`} {description} path="/about/" schema={[organization(), breadcrumbs(crumbs)]}>
@@ -51,7 +49,10 @@ const crumbs = [{ name: '首页', path: '/' }, { name: title, path: '/about/' }]
         <section class="company">
           <h2 class="sr-only">公司信息</h2>
           <img src={logo.src} width={Math.round((44 * logo.width) / logo.height)} height="44" alt="" />
-          <dl>{facts.map(({ name, value, url }) => <div><dt>{name}</dt><dd>{url ? <a href={url}>{value}</a> : value}</dd></div>)}</dl>
+          <dl>
+            {facts.map(({ name, value }) => <div><dt>{name}</dt><dd>{value}</dd></div>)}
+            {reaches.map(({ name, kind }) => site.contact[kind] && <div><dt>{name}</dt><dd><Reach {kind} /></dd></div>)}
+          </dl>
           <p>{company.note}</p>
         </section>
       </div>

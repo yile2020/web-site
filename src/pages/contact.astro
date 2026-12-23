@@ -5,6 +5,7 @@ import { getEntry } from 'astro:content';
 import { site } from '../../site.config';
 import ContactForm from '../components/ContactForm.astro';
 import Icon from '../components/Icon.astro';
+import Reach from '../components/Reach.astro';
 import Base from '../layouts/Base.astro';
 import { phone } from '../lib/phone';
 import { breadcrumbs } from '../lib/schema';
@@ -55,8 +56,8 @@ const trails = Array.from({ length: 16 }, (_, i) => ({
         <h2>直接联系</h2>
         {phone && <p class="hint">着急的话，直接打电话。</p>}
         <dl>
-          {phone && <div class="tel"><dt>电话</dt><dd><a href={phone.url}>{phone.text}</a></dd></div>}
-          {email && <div><dt>邮箱</dt><dd><a href={`mailto:${email}`}>{email}</a></dd></div>}
+          {phone && <div class="tel"><dt>电话</dt><dd><Reach kind="phone" copy="always" /></dd></div>}
+          {email && <div><dt>邮箱</dt><dd><Reach kind="email" copy="always" /></dd></div>}
           {wecom && <div><dt>企业微信</dt><dd>{wecom}</dd></div>}
           {address && <div><dt>办公地址</dt><dd>{address}</dd></div>}
         </dl>
@@ -98,12 +99,13 @@ const trails = Array.from({ length: 16 }, (_, i) => ({
   .trails { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
   .side h2 { font-size: 26px; }
   .hint { margin-top: 6px; color: #b9d3d8; }
-  dl { display: grid; gap: 16px; margin-top: 30px; }
+  dl { display: grid; gap: 12px; margin-top: 30px; }
   dt { color: #b9d3d8; font-size: 13px; }
   dd { font-size: 17px; }
-  dd a { display: inline-block; color: #fff; text-decoration: none; }
-  dd a:hover { color: #7ff3e6; }
-  .tel dd { font-size: 28px; font-weight: 700; line-height: 1.5; font-variant-numeric: tabular-nums; }
+  dd :global(a) { color: #fff; text-decoration: none; }
+  dd :global(a:hover) { color: #7ff3e6; }
+  .tel dd { font-size: 26px; font-weight: 700; line-height: 1.5; font-variant-numeric: tabular-nums; }
+  .tel :global(a) { padding-block: 4px; }
   .qr { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-top: 36px; font-size: 14px; }
   .qr img { width: 124px; height: 124px; padding: 8px; border-radius: 14px; background: #fff; }
 
@@ -118,7 +120,7 @@ const trails = Array.from({ length: 16 }, (_, i) => ({
     .hero { padding-block: 72px 150px; }
     :global(.js) .sheet { grid-template-columns: clamp(270px, 34%, 420px) 1fr; }
     .side { padding: 44px clamp(24px, 2.8vw, 40px); }
-    .tel dd { font-size: clamp(28px, 2.4vw, 34px); }
+    .tel dd { font-size: clamp(24px, 3.4vw - 17px, 32px); }
     .next { padding-block: 96px 110px; }
     .next ol { grid-template-columns: repeat(3, 1fr); }
   }

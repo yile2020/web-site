@@ -9,6 +9,7 @@ import { site } from '../../site.config';
 import { hook } from '../lib/hook';
 import { phone } from '../lib/phone';
 import { href } from '../lib/url';
+import Reach from './Reach.astro';
 const { email, feishuForm } = site.contact;
 const secret = '请先不要发合同、客户名单、账号密码、身份证号和其他机密资料，要看真实数据时再约定怎么传。';
 ---
@@ -51,7 +52,7 @@ const secret = '请先不要发合同、客户名单、账号密码、身份证�
         <p class="error wait" role="status"></p>
         <div class="failed" hidden>
           <h3 tabindex="-1">没发出去</h3>
-          <p>你填的都还在。可以再试一次，或者换个办法发给我们。{phone && <Fragment>着急的话直接打电话：<a href={phone.url}>{phone.text}</a></Fragment>}</p>
+          <p>你填的都还在。可以再试一次，或者换个办法发给我们。{phone && <Fragment>着急的话直接打电话：<Reach kind="phone" /></Fragment>}</p>
           <div class="actions">
             <button class="btn" type="submit">再试一次</button>
             {feishuForm && <a class="btn plain open" target="_blank" rel="noopener noreferrer">改用备用表单</a>}
@@ -73,7 +74,7 @@ const secret = '请先不要发合同、客户名单、账号密码、身份证�
     <div class="done" hidden>
       <h2 tabindex="-1">已收到</h2>
       <pre class="sent"></pre>
-      {phone && <p>着急的话直接打电话：<a href={phone.url}>{phone.text}</a></p>}
+      {phone && <p>着急的话直接打电话：<Reach kind="phone" /></p>}
     </div>
   ) : (
     <div class="done" hidden>
@@ -91,6 +92,7 @@ const secret = '请先不要发合同、客户名单、账号密码、身份证�
 {feishuForm && <noscript><p class="no-script">也可以在<a href={feishuForm}>飞书表单</a>里写下需求，不用注册飞书。</p></noscript>}
 
 <script>
+  import { copy } from '../lib/copy';
   import { asText, formLink, groupMessage, type Answers } from '../lib/request';
 
   type Field = HTMLInputElement | HTMLTextAreaElement;
@@ -213,17 +215,8 @@ const secret = '请先不要发合同、客户名单、账号密码、身份证�
   if (hook) open?.addEventListener('click', () => (open.href = formLink(feishuForm!, answers())));
 
   root.querySelector('.copy')!.addEventListener('click', async () => {
-    let ok = false;
     copied.textContent = asText(answers());
-    try {
-      await navigator.clipboard.writeText(copied.textContent);
-      ok = true;
-    } catch {
-      // 不让用剪贴板时，选中文字再试一次；还不行就留着选中的状态，让访客自己复制
-      copied.hidden = false;
-      getSelection()!.selectAllChildren(copied);
-      ok = document.execCommand('copy');
-    }
+    const ok = await copy(copied.textContent, copied);
     copyStatus.textContent = ok ? `已复制${email ? `，粘贴后发到 ${email} 就行` : ''}。` : '没能自动复制。文字已经选中，请手动复制。';
   });
   root.querySelector('.back')?.addEventListener('click', () => {
@@ -282,7 +275,6 @@ const secret = '请先不要发合同、客户名单、账号密码、身份证�
   .failed .actions { margin: 16px 0 0; }
   .failed :is(pre, .note:not(:empty)) { margin: 16px 0 0; }
   .failed pre { background: #fff; }
-  p a { color: var(--teal-text); white-space: nowrap; }
   .no-script { padding: 32px 24px; }
   .note { color: var(--muted); font-size: 14px; }
   pre { margin: 20px 0; padding: 20px; border-radius: 14px; background: #f1f5f6; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }

@@ -1,0 +1,50 @@
+---
+import Icon from '../Icon.astro';
+import Title from './Title.astro';
+---
+<Title icon="user" text="客服提问"><span class="chip ok"><Icon name="spark" />AI 起草，人来确认</span></Title>
+<div class="chat">
+  <div class="talk">
+    <div class="ask pop"><p>旧款的配件，新款能用吗？</p><span class="who"><Icon name="user" /></span></div>
+    <div class="answer pop" style="--d:.42s">
+      <span class="who ai"><Icon name="spark" /></span>
+      <div class="bubble"><small>AI 起草<span class="chip warn">待确认</span></small><p>可以用，更换前先<mark>核对接口尺寸</mark><sup>1</sup>。</p></div>
+    </div>
+    <div class="acts pop" style="--d:1.45s"><span><Icon name="pen" />修改</span><span class="on"><Icon name="check" />确认发出</span></div>
+  </div>
+  <div class="source">
+    <small><Icon name="file" />出处<sup>1</sup></small>
+    <div class="page pop" style="--d:.7s;--from:translateX(14px)">
+      <b>产品手册</b><i class="bar" style="width:88%"></i><i class="bar" style="width:64%"></i>
+      <p>配件更换<i class="bar teal grow" style="width:92%;--d:1.2s"></i><i class="bar teal grow" style="width:70%;--d:1.32s"></i></p>
+      <i class="bar" style="width:80%"></i><i class="bar" style="width:90%"></i><i class="bar" style="width:46%"></i>
+    </div>
+  </div>
+</div>
+
+<style>
+  .talk { display: grid; align-content: space-between; gap: 16px; padding: 18px 16px; }
+  .ask, .answer { display: flex; gap: 9px; }
+  .ask { justify-content: flex-end; align-items: flex-end; }
+  .ask p { padding: 9px 14px; border-radius: 13px 13px 3px; background: var(--ink); color: #fff; font-size: 14px; }
+  .who { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: #e4ebee; color: var(--muted); }
+  .ai { background: var(--ink); color: var(--teal-bright); }
+  .bubble { flex: 1; padding: 11px 14px 13px; border: 1px solid #d5e7e5; border-radius: 3px 13px 13px; background: #f5fafa; font-size: 14px; }
+  .bubble small { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  mark { position: relative; display: inline-block; padding-inline: 2px; background: none; color: inherit; isolation: isolate; }
+  mark::before { content: ''; position: absolute; inset: 58% 0 0; z-index: -1; background: #a8e6df; }
+  sup { margin-left: 2px; padding: 0 4px; border-radius: 4px; background: var(--teal-text); color: #fff; font-size: 10px; font-weight: 600; line-height: 14px; vertical-align: 4px; }
+
+  .source { padding: 14px 16px 18px; border-top: 1px solid #e6eef0; background: #eef5f5; }
+  .source > small { display: flex; align-items: center; gap: 4px; margin-bottom: 9px; }
+  .page .bar { margin-top: 7px; }
+  .page p { position: relative; margin: 12px -6px 5px; padding: 7px 8px 9px; border-left: 2px solid var(--teal); background: #e2f5f2; font-size: 12px; font-weight: 600; isolation: isolate; }
+  .page p::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #a8e6df; opacity: 0; }
+  :global(.play) mark::before { animation: mock-grow .5s .9s ease-out backwards; }
+  :global(.play) .page p::before { animation: mock-flash .9s 1.15s; }
+
+  @container (min-width: 460px) {
+    .chat { display: grid; grid-template-columns: 1fr 208px; }
+    .source { border-top: 0; border-left: 1px solid #e6eef0; }
+  }
+</style>

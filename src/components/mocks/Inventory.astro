@@ -1,0 +1,68 @@
+---
+import Icon from '../Icon.astro';
+import Barcode from './Barcode.astro';
+import Title from './Title.astro';
+---
+<div class="scan">
+  <div class="phone">
+    <div class="camera">
+      <svg class="carton" viewBox="0 0 150 130"><path fill="#2a5666" d="M75 12l58 24-58 26-58-26z" /><path fill="#1e4553" d="M17 36l58 26v60L17 94z" /><path fill="#17384a" d="M133 36L75 62v60l58-28z" /><path fill="#3a6d7c" d="M66 16l58 24-10 4.5L56 20.3z" /></svg>
+      <div class="label"><small>货位</small><Barcode /></div>
+      <svg class="corners" viewBox="0 0 126 78"><path d="M1.5 15V6.5a5 5 0 0 1 5-5H15M111 1.5h8.5a5 5 0 0 1 5 5V15M124.5 63v8.5a5 5 0 0 1-5 5H111M15 76.5H6.5a5 5 0 0 1-5-5V63" /></svg>
+      <span class="beam"></span>
+    </div>
+    <p class="pop" style="--d:1.5s;--from:scale(.8)"><Icon name="check" />已识别</p>
+  </div>
+  <div class="form">
+    <Title icon="box" text="出入库登记" />
+    <div class="switch"><span class="on">入库</span><span>出库</span></div>
+    <ul>
+      <li><Icon name="pin" />货位<span class="chip ok pop" style="--d:1.65s;--from:scale(.5)"><Icon name="check" />已扫码</span></li>
+      <li><Icon name="link" />单据<span class="chip ok pop" style="--d:1.91s;--from:scale(.5)"><Icon name="check" />已关联</span></li>
+      <li><Icon name="user" />经手人<i class="bar dark grow" style="width:54px;--d:2.17s"></i></li>
+    </ul>
+    <p class="note">每次增减都关联单据</p>
+  </div>
+</div>
+
+<style>
+  .scan { display: grid; grid-template-columns: 130px 1fr; height: 100%; background: linear-gradient(90deg, #e6f1f1 130px, #fff 0); }
+  .phone { align-self: end; justify-self: center; width: 112px; height: 236px; padding: 7px 7px 0; border-radius: 24px 24px 0 0; background: #0d2236; box-shadow: 0 16px 30px -12px rgb(10 37 64 / 50%); }
+  .camera { position: relative; height: 180px; overflow: hidden; border-radius: 17px 17px 0 0; background: radial-gradient(90% 60% at 50% 20%, #2b4a5c, #10293a); }
+  .carton { position: absolute; left: 0; top: 30px; width: 98px; }
+  .label { position: absolute; left: 18px; top: 74px; width: 62px; padding: 4px 6px 6px; border-radius: 3px; background: #fff; box-shadow: 0 3px 8px rgb(0 0 0 / 35%); }
+  .label small { margin-bottom: 3px; color: #33506a; font-size: 9px; line-height: 10px; }
+  .label :global(.barcode) { width: 100%; height: 22px; }
+  .corners { position: absolute; left: 24px; top: 78px; display: none; width: calc(100% - 48px); fill: none; stroke: var(--teal-bright); stroke-width: 2.5; }
+  .beam { position: absolute; left: 14px; right: 14px; top: 96px; height: 2px; background: var(--teal-bright); box-shadow: 0 0 10px 2px rgb(34 221 203 / 60%); }
+  .phone p { display: flex; align-items: center; justify-content: center; gap: 5px; height: 50px; color: #fff; font-size: 12.5px; }
+  .phone p :global(.ic) { padding: 2px; border-radius: 50%; background: var(--teal); stroke-width: 3; }
+  :global(.play) .beam { animation: beam 1.9s ease-in-out; }
+  :global(.play) .corners { animation: blink .5s 1.3s; }
+  @keyframes beam { 0%, 67% { transform: translateY(-34px); } 33% { transform: translateY(24px); } }
+  @keyframes blink { 50% { opacity: .25; } }
+
+  .form :global(.title) { padding: 0 12px; background: none; }
+  .switch { display: grid; grid-template-columns: 1fr 1fr; margin: 10px 12px 2px; padding: 3px; border-radius: 9px; background: #edf3f4; line-height: 28px; text-align: center; }
+  .switch span { border-radius: 7px; color: var(--muted); }
+  .switch .on { background: #fff; color: var(--teal-text); font-weight: 600; box-shadow: 0 1px 3px rgb(10 37 64 / 14%); }
+  ul { margin: 0 12px; }
+  li { display: flex; align-items: center; gap: 8px; height: 46px; border-bottom: 1px solid #e9f0f1; }
+  li > :global(.ic) { color: var(--muted); }
+  li > :last-child { margin-left: auto; }
+  .note { margin: 10px 12px; color: var(--muted); font-size: 12px; }
+
+  @container (min-width: 460px) {
+    .scan { grid-template-columns: 204px 1fr; background: linear-gradient(90deg, #e6f1f1 204px, #fff 0); }
+    .phone { width: 156px; height: 266px; }
+    .camera { height: 208px; }
+    .carton { left: 5px; width: 132px; }
+    .label { left: 36px; top: 88px; width: 70px; }
+    .corners { display: block; }
+    .beam { left: 28px; right: 28px; top: 116px; }
+    .form :global(.title) { padding: 0 18px; }
+    .switch { margin: 14px 18px 4px; }
+    ul { margin: 0 18px; }
+    .note { margin: 13px 18px; }
+  }
+</style>

@@ -7,8 +7,10 @@ interface Props {
   scenario: CollectionEntry<'scenarios'>;
   /** 列表页展开写问题、做法、交付、验收 */
   detailed?: boolean;
+  /** 首页占整行的那张，标题大一档 */
+  large?: boolean;
 }
-const { scenario, detailed = false } = Astro.props;
+const { scenario, detailed = false, large = false } = Astro.props;
 const { id, data } = scenario;
 const hasMock = id in mocks;
 const rows = [
@@ -18,8 +20,8 @@ const rows = [
   ['验收', data.acceptance],
 ];
 ---
-<article class="card">
-  <div class:list={['top', { split: hasMock }]}>
+<article class:list={['card', { large, wide: detailed || large }]}>
+  <div class="top">
     <div class="text">
       <h3><a class="cover" href={href(`/scenarios/${id}/`)}><Phrase text={data.title} /></a></h3>
       <p class="problem">{data.approach}</p>
@@ -31,15 +33,26 @@ const rows = [
 </article>
 
 <style>
-  article { display: grid; align-items: center; background: linear-gradient(135deg, var(--paper), #e3f3f1); }
-  .top { display: grid; gap: 28px; align-items: center; }
+  article { padding: 16px 16px 24px; background: linear-gradient(135deg, var(--paper), #e3f3f1); }
+  .top { display: grid; gap: 22px; align-items: center; }
+  /* 示意图放在文字上面；宽屏上占整行的卡片改成左右排 */
+  .top :global(.mock) { order: -1; }
   h3 { font-size: clamp(24px, 2vw, 28px); }
   .problem { margin-block: 12px 16px; color: var(--muted); font-size: 15px; }
   dl { display: grid; gap: 18px 28px; margin-top: 32px; padding-top: 24px; border-top: 1px solid #cfe0e0; }
   dt { font-weight: 600; }
   dd { margin-top: 2px; color: var(--muted); font-size: 15px; }
   @media (min-width: 620px) {
-    .split { grid-template-columns: 8fr 7fr; }
+    article { padding: 18px 18px 26px; }
+    .text, dl { padding-inline: 12px; }
     dl { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  }
+  @media (min-width: 1100px) {
+    article:not(.wide) :global(.mock) { height: 300px; }
+    .wide { padding: 48px 56px; }
+    .wide .top { grid-template-columns: 5fr 7fr; gap: 56px; }
+    .wide :global(.mock) { order: 0; }
+    .wide .text, dl { padding-inline: 0; }
+    .large h3 { font-size: 38px; }
   }
 </style>

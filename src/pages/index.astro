@@ -55,7 +55,7 @@ const words = ['AI 应用', '软件定制', '系统集成', '数据处理'];
   <section class="section scenarios">
     <div class="wrap">
       <SectionHead title="几个常见问题，会怎么解决" text="都是方案示例，不是客户案例，界面为示意。" />
-      <div class="scenario-grid">{scenarios.map((scenario) => <ScenarioCard {scenario} />)}</div>
+      <div class="scenario-grid">{scenarios.map((scenario, i) => <ScenarioCard {scenario} large={i === 0} />)}</div>
       <p class="after"><a class="arrow" href={href('/scenarios/')}>看每个方案怎么做、怎么验收</a></p>
     </div>
   </section>
@@ -161,7 +161,6 @@ const words = ['AI 应用', '软件定制', '系统集成', '数据处理'];
   .scenario-grid { display: grid; gap: 20px; }
   @media (min-width: 1100px) {
     .scenario-grid { grid-template-columns: 1fr 1fr; }
-    .scenario-grid > :global(:first-child) { grid-column: 1 / -1; padding: 48px 56px; }
-    .scenario-grid > :global(:first-child h3) { font-size: 38px; }
+    .scenario-grid > :global(:first-child) { grid-column: 1 / -1; }
   }
 </style>

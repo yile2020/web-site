@@ -1,0 +1,97 @@
+---
+import Icon from '../Icon.astro';
+import Barcode from './Barcode.astro';
+import Title from './Title.astro';
+
+/** 送货单上的四项，bar 是单据上和读出后的字迹长短 */
+const fields = [
+  { name: '客户', bar: ['82%', '46%'] },
+  { name: '货号', bar: ['64%', '36%'] },
+  { name: '数量', warn: true },
+  { name: '交期', bar: ['54%', '30%'] },
+];
+/** 第 i 项读到的时间 */
+const at = (i: number, delay = 0) => `--d:${(0.43 + i * 0.29 + delay).toFixed(2)}s`;
+---
+<Title icon="file" text="单据录入"><span class="chip warn"><Icon name="alert" />1 项待核对</span></Title>
+<div class="entry">
+  <div class="paper">
+    <b>送货单</b>
+    <span class="code"><Barcode /></span>
+    <dl>
+      {fields.map(({ name, bar, warn }, i) => (
+        <div class:list={{ warn }}>
+          <dt>{name}</dt>
+          <dd>
+            <span class="mark fade" style={at(i)}></span>
+            {bar ? <i class="bar" style={`width:${bar[0]}`}></i> : <svg class="scrawl" viewBox="0 0 60 18"><path d="M4 13c2-8 6-10 7-6s-5 8-3 8 7-9 11-9-4 9 0 9 6-10 10-9 0 8 3 8 4-3 8-5 4 5 10 2" /></svg>}
+          </dd>
+        </div>
+      ))}
+    </dl>
+    <p class="sign">签收<i class="bar" style="width:44px"></i></p>
+    <span class="seal"><span>收货章</span></span>
+    <span class="scan"></span>
+  </div>
+  <svg class="lines" viewBox="0 0 52 236" preserveAspectRatio="none">
+    {[[75, 25], [107, 71], [139, 117], [171, 163]].map(([from, to], i) => (
+      <path class:list={['grow', { warn: fields[i]!.warn }]} style={at(i, 0.12)} d={`M0 ${from}C30 ${from} 22 ${to} 52 ${to}`} vector-effect="non-scaling-stroke" />
+    ))}
+  </svg>
+  <div class="fields">
+    {fields.map(({ name, bar, warn }, i) => (
+      <p class:list={['pop', { warn }]} style={`${at(i, 0.38)};--from:translateX(-8px)`}>
+        {name}
+        {bar ? <i class="bar dark grow" style={`width:${bar[1]};${at(i, 0.46)}`}></i> : <em>看不清，请核对</em>}
+        <span class="state pop" style={`${at(i, 0.72)};--from:scale(.3)`}><Icon name={warn ? 'alert' : 'check'} /></span>
+      </p>
+    ))}
+    <div class="acts"><span class="original">看原件</span><span class="on">核对后保存</span></div>
+  </div>
+</div>
+
+<style>
+  .entry { display: grid; grid-template-columns: 47% 14px 1fr; padding: 10px; }
+  .paper { position: relative; height: 236px; padding: 12px 14px; overflow: hidden; border: 1px solid #e4dfd0; border-radius: 4px; background: linear-gradient(#fffefa, #faf7ec); }
+  .paper b { display: block; font-size: 14px; letter-spacing: .15em; }
+  .code { position: absolute; right: 12px; top: 14px; width: 42px; }
+  .code :global(.barcode) { width: 100%; height: 16px; }
+  dl { position: absolute; left: 14px; right: 14px; top: 58px; border: 1px solid #cfc9b6; font-size: 12px; }
+  dl div { display: grid; grid-template-columns: 44px 1fr; align-items: center; height: 32px; }
+  dl div + div { border-top: 1px solid #ddd7c5; }
+  dt { color: #6b6552; text-align: center; }
+  dd { position: relative; display: flex; align-items: center; height: 100%; padding: 0 8px; border-left: 1px solid #ddd7c5; }
+  dd .bar { background: #aeb6b4; }
+  .mark { position: absolute; inset: 0; border: 1.5px solid rgb(0 175 160 / 55%); background: rgb(34 221 203 / 13%); }
+  dl .warn .mark { border-color: #d99a26; background: rgb(240 195 106 / 22%); }
+  .scrawl { position: relative; width: 62px; fill: none; stroke: #33506a; stroke-width: 1.6; stroke-linecap: round; }
+  .seal { position: absolute; right: 14px; bottom: 6px; display: grid; place-items: center; width: 52px; height: 52px; border: 2px solid #c2453a; border-radius: 50%; color: #c2453a; font-size: 11px; font-weight: 600; transform: rotate(-14deg); opacity: .72; mix-blend-mode: multiply; }
+  .seal::before { content: ''; position: absolute; inset: 3px; border: 1px solid; border-radius: 50%; }
+  .sign { position: absolute; left: 14px; bottom: 14px; display: flex; align-items: center; gap: 6px; color: #6b6552; font-size: 12px; }
+  .scan { position: absolute; inset: 0 0 auto; height: 100%; border-bottom: 2px solid var(--teal); background: linear-gradient(transparent calc(100% - 34px), rgb(0 175 160 / 28%)); transform: translateY(-101%); }
+  :global(.play) .scan { animation: scan 1.9s linear; }
+  @keyframes scan { from { transform: translateY(-100%); } to { transform: none; } }
+
+  .lines { width: 100%; height: 236px; fill: none; stroke: #5cc7bd; stroke-width: 1.4; }
+  .lines .warn { stroke: #d99a26; stroke-dasharray: 4 3; }
+
+  .fields { display: grid; grid-template-rows: repeat(4, 38px) auto; gap: 8px; padding-top: 6px; }
+  .fields p { display: flex; align-items: center; gap: 7px; padding: 0 8px; border: 1px solid #dfe9ea; border-radius: 8px; font-weight: 500; }
+  .fields .warn { border-color: #e7b95a; background: #fffaf0; }
+  .state { margin-left: auto; color: var(--teal-text); }
+  .warn .state { color: #b9801a; }
+  em { display: none; color: #7a4b00; font-size: 12px; font-style: normal; font-weight: 400; }
+  .acts { align-self: end; padding-top: 5px; }
+  .acts .original { display: none; }
+
+  @container (min-width: 460px) {
+    .entry { grid-template-columns: 200px 32px 1fr; padding: 10px 14px; }
+    .paper b { letter-spacing: .35em; text-align: center; text-indent: .35em; }
+    .fields p { gap: 12px; padding: 0 11px; }
+    em { display: inline; }
+    .acts .original { display: inline-flex; }
+  }
+  @container (min-width: 540px) {
+    .entry { grid-template-columns: 226px 52px 1fr; }
+  }
+</style>

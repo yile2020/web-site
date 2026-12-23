@@ -1,0 +1,72 @@
+---
+import Icon from '../Icon.astro';
+import Title from './Title.astro';
+
+const checks = [
+  { name: '付款期限', note: '合同里找得到', result: '已写明', ok: true },
+  { name: '违约责任', note: '模板有，合同没有', result: '缺少' },
+  { name: '验收标准', note: '有一处被改过', result: '和模板不同' },
+  { name: '争议解决', note: '合同里找得到', result: '已写明', ok: true },
+];
+/** 第 i 条查到的时间 */
+const at = (i: number, delay = 0) => `--d:${(0.15 + i * 0.43 + delay).toFixed(2)}s`;
+---
+<Title icon="file" text="合同审核"><span class="parts">{checks.map(({ ok }, i) => <i class:list={['grow', { ok }]} style={at(i, 0.2)}></i>)}</span></Title>
+<div class="review">
+  <div class="page">
+    <b>合同</b>
+    <p class="found" style={at(0)}><span>付款</span><i class="bar teal" style="width:94%"></i><i class="bar teal" style="width:62%"></i></p>
+    <p class="missing" style={at(1)}>这里少一条</p>
+    <p class="changed" style={at(2)}><span>验收</span><i class="bar cut" style="width:90%"></i><i class="bar" style="width:74%"></i></p>
+    <p class="found" style={at(3)}><span>争议</span><i class="bar teal" style="width:86%"></i><i class="bar teal" style="width:40%"></i></p>
+    <div class="sign"><span>甲方<i class="bar" style="width:34px"></i></span><span>乙方<i class="bar" style="width:34px"></i></span></div>
+  </div>
+  <ul>
+    {checks.map(({ name, note, result, ok }, i) => (
+      <li>
+        <span class:list={['state', 'pop', { ok }]} style={`${at(i, 0.22)};--from:scale(.4)`}><Icon name={ok ? 'check' : 'alert'} /></span>
+        <div>{name}<small>{note}</small></div>
+        <span class:list={['chip', 'pop', ok ? 'ok' : 'warn']} style={`${at(i, 0.32)};--from:translateX(8px)`}>{result}</span>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .parts { display: grid; grid-template-columns: repeat(4, 20px); gap: 3px; }
+  .parts i { height: 5px; border-radius: 3px; background: #e0a53a; }
+  .parts .ok { background: var(--teal); }
+  .review { padding: 12px 16px 12px 14px; }
+
+  .page { display: none; height: 234px; padding: 11px 12px; }
+  .page b { margin-bottom: 6px; }
+  .page p { position: relative; margin-top: 6px; padding: 4px 8px 7px 38px; border-radius: 4px; }
+  .page p span { position: absolute; left: 7px; top: 5px; color: var(--muted); font-size: 11px; }
+  .page p .bar { margin-top: 6px; }
+  .page p::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 3px rgb(0 175 160 / 35%); opacity: 0; }
+  :global(.play) .page p::after { animation: mock-flash .8s var(--d); }
+  .found { background: #eaf7f5; }
+  .page .missing { padding: 4px 8px; border: 1px dashed #d99a26; background: #fffaf0; color: #7a4b00; font-size: 11.5px; text-align: center; }
+  .changed { background: #fdf3dc; }
+  .changed .bar { background: #e3b764; }
+  .cut { position: relative; }
+  .cut::after { content: ''; position: absolute; left: -3px; right: -3px; top: 2px; height: 1.5px; background: #9a4a1c; }
+  .sign { position: absolute; inset: auto 12px 9px; display: flex; justify-content: space-between; padding-top: 8px; border-top: 1px solid #e6ecec; color: var(--muted); font-size: 11px; }
+  .sign span { display: flex; align-items: center; gap: 6px; }
+
+  li { display: flex; align-items: center; gap: 10px; height: 56px; font-weight: 500; }
+  li + li { border-top: 1px solid #e9f0f1; }
+  li div { flex: 1; line-height: 1.4; }
+  li small { font-weight: 400; }
+  .state { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: #fdf0d2; color: #9a6200; }
+  .state.ok { background: #dcf1ee; color: var(--teal-text); }
+  .state :global(.ic) { width: 14px; height: 14px; stroke-width: 2.2; }
+
+  @container (min-width: 460px) {
+    .review { display: grid; grid-template-columns: 180px 1fr; gap: 14px; }
+    .page { display: block; }
+  }
+  @container (min-width: 540px) {
+    .review { grid-template-columns: 196px 1fr; gap: 18px; }
+  }
+</style>

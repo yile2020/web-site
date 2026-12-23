@@ -1,6 +1,6 @@
 /** 首页首屏以下的动画，只由 index.astro 加载。
     起始状态全在这里设，没有这段脚本时页面就是动画结束后的样子。
-    淡入改自 Magic UI 的 blur-fade，对话依次出现改自 animated-list，卡片柔光改自 magic-card（MIT，见 THIRD-PARTY.md） */
+    淡入改自 Magic UI 的 blur-fade，卡片柔光改自 magic-card（MIT，见 THIRD-PARTY.md） */
 import { gsap } from 'gsap';
 
 const all = (selector: string) => gsap.utils.toArray<HTMLElement>(selector);
@@ -43,13 +43,30 @@ export function animateSections() {
       });
     }
 
-    const chat = document.querySelector('.scenario-grid .chat')!;
-    if (below(chat)) {
-      const talk = gsap.timeline({ paused: true, defaults: { duration: 0.35, ease: 'power2.out' } });
-      ['.ask', '.answer', '.source', '.actions'].forEach((part, i) => {
-        talk.from(chat.querySelector(part), { opacity: 0, y: 8, scale: 0.94, clearProps: 'opacity,transform' }, i * 0.35);
-      });
-      once(chat, 30, () => talk.play());
+    // 示意图露出大半时播一次，鼠标移到卡片上再播一次。动画写在 Mock.astro 里
+    const listeners = new AbortController();
+    const mocks = all('.scenario-grid .mock');
+    // 快到时才停到起始状态，滚过去了就停掉。五张同时在播的话，手机快速滚动会变慢
+    const near = new IntersectionObserver((entries) => {
+      for (const { isIntersecting, target, boundingClientRect } of entries) {
+        if (isIntersecting && !target.classList.contains('play')) {
+          target.classList.add('play', 'hold');
+          once(target, 30, () => target.classList.remove('hold'));
+        } else if (!isIntersecting && boundingClientRect.bottom <= 0) {
+          target.classList.remove('play', 'hold');
+          near.unobserve(target);
+        }
+      }
+    }, { rootMargin: '0px 0px 40% 0px' });
+    observers.push(near);
+    for (const mock of mocks) {
+      if (below(mock)) near.observe(mock);
+      mock.closest('article')!.addEventListener('pointerenter', (event) => {
+        if ((event as PointerEvent).pointerType !== 'mouse' || mock.getAnimations({ subtree: true }).length > 0) return;
+        mock.classList.remove('play');
+        void mock.offsetWidth; // 让浏览器先认下去掉的类，再加回来才会重播
+        mock.classList.add('play');
+      }, listeners);
     }
 
     const build = document.querySelector('.build-art')!;
@@ -58,7 +75,11 @@ export function animateSections() {
       once(build, 20, () => line.play());
     }
 
-    return () => observers.forEach((observer) => observer.disconnect());
+    return () => {
+      observers.forEach((observer) => observer.disconnect());
+      listeners.abort();
+      mocks.forEach((mock) => mock.classList.remove('play', 'hold'));
+    };
   });
 
   media.add('(hover: hover) and (pointer: fine)', () => {

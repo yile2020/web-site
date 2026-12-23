@@ -36,6 +36,7 @@ const dots = questions.map((_, i) => point(i / last).split(' '));
           <p class="answer">{answer}</p>
           <QuestionWidget {id} />
           <p class="foot"><small>{source}</small><span class="arrow" aria-hidden="true">看回答</span></p>
+          <span class="shade"></span>
         </li>
       ))}
     </ul>
@@ -53,9 +54,7 @@ const dots = questions.map((_, i) => point(i / last).split(' '));
             {dots.map(([x, y]) => <circle cx={x} cy={y} r="3.5" />)}
           </svg>
         </div>
-        <svg viewBox="-6 0 452 58">
-          <g class="boat"><g transform="translate(-17 -36) scale(.56)"><path d="M34 4C50 14 56 27 55 40Q46 46 34 47Z" fill="#fff" /><path d="M27 17C17 26 10 36 7 46Q17 49 27 47Z" fill="#22DDCB" /></g></g>
-        </svg>
+        <div class="boat"><svg viewBox="0 0 60 60"><path d="M34 4C50 14 56 27 55 40Q46 46 34 47Z" fill="#fff" /><path d="M27 17C17 26 10 36 7 46Q17 49 27 47Z" fill="#22DDCB" /></svg></div>
       </div>
       <p aria-hidden="true"><b class="current">01</b> / {twoDigits(questions.length)}</p>
       <button type="button" class="next" aria-label="下一个问题">→</button>
@@ -72,6 +71,7 @@ const dots = questions.map((_, i) => point(i / last).split(' '));
   const stage = find('.stage');
   const track = find('.track');
   const cards = [...track.children] as HTMLElement[];
+  const shades = cards.map((card) => card.querySelector<HTMLElement>('.shade')!);
   const last = cards.length - 1;
   const prev = find('.prev');
   const next = find('.next');
@@ -79,7 +79,7 @@ const dots = questions.map((_, i) => point(i / last).split(' '));
   const status = find('.status');
   const sailed = find('.sailed');
   const line = find<SVGPathElement>('.line');
-  const boat = find<SVGGElement>('.boat');
+  const boat = find('.boat');
 
   const roomy = matchMedia('(min-width: 900px) and (min-height: 620px) and (prefers-reduced-motion: no-preference)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -146,7 +146,20 @@ const dots = questions.map((_, i) => point(i / last).split(' '));
     return from + turn * turn * (3 - 2 * turn);
   }
 
+  /**
+   * 船走的航迹，第一次转动时取好点，以后只查表。每帧现取的话，浏览器每帧都要重新排版。
+   * 不在脚本开头取：手机上航迹是隐藏的，有的浏览器对隐藏的图形取点会报错。
+   */
+  let trail: DOMPoint[] = [];
+  function plotTrail() {
+    const length = line.getTotalLength();
+    trail = Array.from({ length: 142 }, (_, i) => line.getPointAtLength((length * i) / 140));
+    // 多取的末尾一点沿原方向延长，走到头时船身不会忽然放平
+    trail[141] = new DOMPoint(2 * trail[140]!.x - trail[139]!.x, 2 * trail[140]!.y - trail[139]!.y);
+  }
+
   function paint() {
+    if (!trail.length) plotTrail();
     const radius = Math.max(1050, innerWidth * 0.78);
     cards.forEach((card, i) => {
       const away = i - position;
@@ -159,23 +172,25 @@ const dots = questions.map((_, i) => point(i / last).split(' '));
       const z = radius * (1 - Math.cos(angle)) * 0.9;
       card.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${((-angle * 180) / Math.PI).toFixed(2)}deg) rotateZ(${(-2.2 * d).toFixed(2)}deg)`;
       card.style.zIndex = String(20 - Math.round(distance * 4));
-      card.style.setProperty('--dim', (clamp(distance) * 0.24 + clamp(distance - 1) * 0.45).toFixed(3));
+      shades[i]!.style.opacity = (clamp(distance) * 0.24 + clamp(distance - 1) * 0.45).toFixed(3);
       card.classList.toggle('away', distance >= 2.6);
     });
 
-    const length = line.getTotalLength();
-    const here = line.getPointAtLength((length * position) / last);
-    const ahead = line.getPointAtLength((length * position) / last + 4);
-    const tilt = Math.atan2(ahead.y - here.y, Math.max(ahead.x - here.x, 0.1)) * 30;
-    boat.style.transform = `translate(${here.x.toFixed(1)}px, ${here.y.toFixed(1)}px) rotate(${tilt.toFixed(1)}deg)`;
+    const along = (position / last) * (trail.length - 2);
+    const here = trail[Math.floor(along)]!;
+    const ahead = trail[Math.floor(along) + 1]!;
+    const x = here.x + (ahead.x - here.x) * (along % 1);
+    const y = here.y + (ahead.y - here.y) * (along % 1);
+    const tilt = Math.atan2(ahead.y - here.y, ahead.x - here.x) * 30;
+    boat.style.transform = `translate(${(((x + 6) / 452) * 100).toFixed(2)}%, ${((y / 58) * 100).toFixed(2)}%) rotate(${tilt.toFixed(1)}deg)`;
     // 走过的一段：外层往左移、里层往右移，露出来的正好到船的位置
-    const hidden = 100 - ((here.x + 10) / 452) * 100;
+    const hidden = 100 - ((x + 10) / 452) * 100;
     sailed.style.transform = `translateX(${(-hidden).toFixed(2)}%)`;
     (sailed.firstElementChild as SVGElement).style.transform = `translateX(${hidden.toFixed(2)}%)`;
 
     const nearest = Math.round(position);
     if (nearest !== index) setCurrent(nearest);
-    if (Math.abs(position - nearest) < 0.3 && section.getBoundingClientRect().top < innerHeight / 2) cards[nearest]!.classList.add('play');
+    if (Math.abs(position - nearest) < 0.3 && covering) cards[nearest]!.classList.add('play');
   }
 
   /** 跟着滚动转，稍微滞后一点，停下来就不再算 */
@@ -215,6 +230,7 @@ const dots = questions.map((_, i) => point(i / last).split(' '));
         void card.offsetWidth; // 直接换到新位置，不从转动的位置飞过去
         card.removeAttribute('style');
       }
+      for (const shade of shades) shade.removeAttribute('style');
       if (covering) section.scrollIntoView({ block: 'start', behavior: 'instant' });
       go(at, 'instant');
     }
@@ -359,12 +375,16 @@ const dots = questions.map((_, i) => point(i / last).split(' '));
     backface-visibility: hidden;
     will-change: transform;
   }
-  .pin li::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--deep); opacity: var(--dim, 0); pointer-events: none; }
+  .shade { display: none; }
+  .pin .shade { position: absolute; inset: 0; display: block; border-radius: inherit; background: var(--deep); opacity: 0; will-change: opacity; pointer-events: none; }
   .pin li.away { opacity: 0; pointer-events: none; }
   .pin .controls { position: relative; z-index: 20; gap: 22px; margin: 0 0 clamp(20px, 4vh, 44px); }
   .pin .rail { position: relative; display: block; width: min(452px, 40vw); aspect-ratio: 452 / 58; }
   .rail svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .sailed { position: absolute; inset: 0; overflow: hidden; }
+  /* 和航迹一样大的透明层，船画在它的左上角，移动时不用重新排版 */
+  .boat { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
+  .rail .boat svg { inset: auto; left: -17px; top: -36px; width: 34px; height: 34px; }
 
   /* 屏幕不高时，卡片改成左右两栏，矮一些 */
   @media (max-height: 859.98px) {

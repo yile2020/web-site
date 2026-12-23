@@ -48,7 +48,7 @@ const trails = Array.from({ length: 16 }, (_, i) => ({
 
   <div class="wrap main">
     <div class="sheet" id="write">
-      <section class="side deep">
+      <section class="side">
         <svg class="trails" viewBox="0 0 460 560" preserveAspectRatio="none" fill="none" stroke="#22ddcb" aria-hidden="true">
           {trails.map(({ d, opacity }) => <path d={d} stroke-opacity={opacity} vector-effect="non-scaling-stroke" />)}
         </svg>
@@ -86,12 +86,15 @@ const trails = Array.from({ length: 16 }, (_, i) => ({
 
   .main { position: relative; margin-top: -90px; }
   .sheet { display: grid; border-radius: var(--radius); overflow: hidden; background: #fff; box-shadow: 0 1px 0 rgb(10 37 64 / 5%), 0 30px 70px -30px rgb(10 37 64 / 28%); }
+  /* 不用公用的 .deep：页头遇到它会整条变深，而这张卡在电脑上只占左边 */
   .side {
     position: relative;
     isolation: isolate;
     padding: 32px 24px 48px;
     background: radial-gradient(90% 60% at 100% 100%, rgb(34 221 203 / 50%), transparent 70%), radial-gradient(80% 70% at 0 0, #0b4a56, transparent), var(--deep);
+    color: #fff;
   }
+  .side :focus-visible { outline-color: var(--teal-bright); }
   .trails { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
   .side h2 { font-size: 26px; }
   .hint { margin-top: 6px; color: #b9d3d8; }

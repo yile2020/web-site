@@ -96,7 +96,8 @@ async function checkPage(url: string, isNotFound = false) {
       continue;
     }
     const result = await load(link.href);
-    if (result.status !== 200) fail(`链接失效：${target}（${result.status}）`);
+    // 404 页里的 #main 指向它自己，状态码本来就是 404
+    if (result.status !== 200 && link.href !== url) fail(`链接失效：${target}（${result.status}）`);
     else if (hash && !result.body.includes(`id="${decodeURIComponent(hash.slice(1))}"`)) fail(`锚点不存在：${target}`);
   }
 }

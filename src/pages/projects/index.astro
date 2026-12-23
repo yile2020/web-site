@@ -1,0 +1,35 @@
+---
+import Inner from '../../layouts/Inner.astro';
+import { getProjects } from '../../lib/content';
+import { href } from '../../lib/url';
+
+const projects = await getProjects();
+---
+<Inner
+  title="项目"
+  heading="可以打开看的项目"
+  description="宇宙启航团队成员维护的开源项目，源码、文档、测试报告和在线演示都能直接打开看。真实客户项目会在取得同意后再放上来。"
+  lead="先放团队成员维护的开源项目：源码、文档、测试报告都公开，可以自己打开核对。真实客户项目，取得对方同意后再放上来。"
+  path="/projects/"
+>
+  <div class="wrap section">
+    <ul>
+      {projects.map(({ id, data }) => (
+        <li class="card">
+          <span class="tag">{data.label}</span>
+          <h2><a class="cover" href={href(`/projects/${id}/`)}>{data.title}</a></h2>
+          <p>{data.summary}</p>
+          <span class="arrow" aria-hidden="true">看做到了哪一步</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Inner>
+
+<style>
+  .section { padding-top: 40px; }
+  ul { display: grid; gap: 20px; padding: 0; list-style: none; }
+  h2 { margin-top: 16px; font-size: clamp(24px, 2.2vw, 30px); }
+  p { max-width: 42em; margin-block: 12px 28px; color: var(--muted); }
+  .arrow { font-weight: 500; }
+</style>

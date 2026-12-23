@@ -87,6 +87,8 @@ async function checkPage(url: string, isNotFound = false) {
     ...all(body, /<meta property="og:image" content="(.*?)"/g),
   ];
   for (const target of new Set(targets)) {
+    // 同一个 github.io 下的其他项目，写了完整网址就算站外链接
+    if (/^https?:/.test(target) && !target.startsWith(root)) continue;
     const link = new URL(target.replaceAll('&amp;', '&'), url);
     if (link.origin !== new URL(root).origin) continue;
     const { hash } = link;

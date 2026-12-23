@@ -1,0 +1,36 @@
+---
+import { getEntries, render, type CollectionEntry } from 'astro:content';
+import Split from '../../components/Split.astro';
+import Inner from '../../layouts/Inner.astro';
+import { getProjects } from '../../lib/content';
+import { sourceCode } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  return (await getProjects()).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+interface Props { entry: CollectionEntry<'projects'> }
+const { entry } = Astro.props;
+const { id, data } = entry;
+const { Content } = await render(entry);
+const path = `/projects/${id}/`;
+const links = (await getEntries(data.services)).map((service) => ({ name: service.data.title, path: `/services/${service.id}/` }));
+---
+<Inner
+  title={data.title}
+  description={data.description}
+  lead={data.summary}
+  {path}
+  parents={[{ name: '项目', path: '/projects/' }]}
+  schema={data.source ? [sourceCode({ ...data, path }, data.source)] : []}
+>
+  <p class="tag" slot="tag">{data.label}</p>
+  <Split related={{ heading: '相关的服务', links }}>
+    <div class="prose shots"><Content /></div>
+  </Split>
+</Inner>
+
+<style>
+  .tag { margin-bottom: 10px; }
+  .shots :global(img) { height: auto; border: 1px solid var(--line); border-radius: 6px; }
+</style>

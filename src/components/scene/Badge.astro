@@ -1,0 +1,11 @@
+---
+/** 圆标：ok 打勾，no 打叉，ask 问号。原点在中心，半径 24 */
+interface Props { id?: string; x: number; y: number; kind: 'ok' | 'no' | 'ask'; scale?: number; hidden?: boolean }
+const { id, x, y, kind, scale = 1, hidden = true } = Astro.props;
+---
+<g data-p={id} transform={`translate(${x} ${y})${scale === 1 ? '' : ` scale(${scale})`}`} visibility={hidden ? 'hidden' : undefined}>
+  <circle r="27" fill="#fff" /><circle r="24" fill={{ ok: '#007a70', no: '#b04f1d', ask: '#fde9c0' }[kind]} />
+  {kind === 'ask'
+    ? <text y="11" text-anchor="middle" font-size="32" font-weight="700" fill="#8a5600">?</text>
+    : <path d={kind === 'ok' ? 'M-11 0L-3 9L12-9' : 'M-9-9L9 9M9-9L-9 9'} fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />}
+</g>

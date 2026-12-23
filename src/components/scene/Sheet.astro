@@ -1,0 +1,31 @@
+---
+/** 一张表：抬头加几行「名称 值」。原点在中心。每一行能单独标亮（.hi1、.hi2…）、单独出现（.row1、.row2…）。
+    warn 是第几行贴黄条，黄条的部件名是「名字-note」 */
+import { ink } from './parts';
+import Logo from './Logo.astro';
+interface Props { id: string; x: number; y: number; width?: number; title: string; rows: [string, string][]; tone?: 'white' | 'cream'; warn?: number; note?: string; hidden?: boolean }
+const { id, x, y, width = 250, title, rows, tone = 'white', warn, note = '对不上', hidden = true } = Astro.props;
+const height = 58 + rows.length * 44;
+const left = -width / 2;
+const top = -height / 2;
+const noteWidth = [...note].length * 27 + 26;
+---
+<g data-p={id} transform={`translate(${x} ${y})`} visibility={hidden ? 'hidden' : undefined}>
+  <rect x={left + 5} y={top + 9} width={width} height={height} rx="14" fill={ink} opacity=".12" />
+  <rect x={left} y={top} width={width} height={height} rx="14" fill={tone === 'white' ? '#fff' : '#fbf4e2'} />
+  <path d={`M${left} ${top + 48}V${top + 14}q0-14 14-14H${-left - 14}q14 0 14 14V${top + 48}Z`} fill={tone === 'white' ? '#dff1ef' : '#efe0bb'} />
+  <Logo x={left + 14} y={top + 11} width={26} /><text x={left + 50} y={top + 34} font-size="27" font-weight="600" fill={ink}>{title}</text>
+  {rows.map(([name, value], i) => (
+    <g class={`row${i + 1}`}>
+      <rect class={`hi${i + 1}`} visibility="hidden" x={left + 6} y={top + 53 + i * 44} width={width - 12} height="40" rx="8" fill="#ffe3a6" />
+      <text x={left + 18} y={top + 82 + i * 44} font-size="27" fill="#4a6078">{name}</text><text x={-left - 18} y={top + 82 + i * 44} text-anchor="end" font-size="27" font-weight="600" fill={ink}>{value}</text>
+      {i > 0 && <path d={`M${left + 16} ${top + 51 + i * 44}H${-left - 16}`} stroke="#dbe6e8" stroke-width="2" />}
+    </g>
+  ))}
+  {warn && (
+    <g data-p={`${id}-note`} transform={`translate(${-left + 10} ${top + 73 + (warn - 1) * 44}) rotate(-4)`} visibility="hidden">
+      <path d={`M-16-23H${noteWidth - 16}V17L${noteWidth - 28} 25H-16Z`} fill="#f6c244" /><path d={`M${noteWidth - 16} 17H${noteWidth - 28}V25Z`} fill="#c98f14" />
+      <text x={noteWidth / 2 - 16} y="10" text-anchor="middle" font-size="27" font-weight="600" fill="#4a3000">{note}</text>
+    </g>
+  )}
+</g>

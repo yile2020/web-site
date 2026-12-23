@@ -1,0 +1,13 @@
+---
+/** 纸箱。原点在底部中间，92 × 74，胶带上印着公司标志 */
+import { ink } from './parts';
+import Logo from './Logo.astro';
+interface Props { id?: string; x: number; y: number; scale?: number; hidden?: boolean }
+const { id, x, y, scale = 1, hidden } = Astro.props;
+---
+<g data-p={id} transform={`translate(${x} ${y})${scale === 1 ? '' : ` scale(${scale})`}`} visibility={hidden ? 'hidden' : undefined}>
+  <rect x="-46" y="-74" width="92" height="74" rx="5" fill="#d9a566" /><path d="M24-74H41Q46-74 46-69V-5Q46 0 41 0H24Z" fill={ink} opacity=".1" />
+  <path d="M-46-69Q-46-74-41-74H41Q46-74 46-69V-58H-46Z" fill="#c78f4e" /><rect x="-10" y="-74" width="20" height="30" fill="#f0cf9c" />
+  <rect x="-37" y="-36" width="34" height="25" rx="3" fill="#fff" /><path d="M-32-31V-17M-27-31V-17M-24-31V-17M-19-31V-17M-14-31V-17M-9-31V-17" stroke={ink} stroke-width="2.500" />
+  <Logo x={14} y={-32} width={19} color="#8a5a24" />
+</g>

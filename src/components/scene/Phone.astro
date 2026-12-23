@@ -1,0 +1,13 @@
+---
+/** 大手机，用来推近看。原点在中心，190 × 330，屏幕里的内容放在插槽里（屏幕 170 × 270，中心在原点） */
+import { ink } from './parts';
+import Logo from './Logo.astro';
+interface Props { id: string; x: number; y: number; scale?: number; hidden?: boolean }
+const { id, x, y, scale = 1, hidden = true } = Astro.props;
+---
+<g data-p={id} transform={`translate(${x} ${y})${scale === 1 ? '' : ` scale(${scale})`}`} visibility={hidden ? 'hidden' : undefined}>
+  <rect x="-90" y="-156" width="190" height="330" rx="30" fill={ink} opacity=".14" /><rect x="-95" y="-165" width="190" height="330" rx="30" fill={ink} />
+  <rect x="-85" y="-155" width="170" height="310" rx="21" fill="#f4faf9" /><path d="M-85-134Q-85-155-64-155H64Q85-155 85-134V-112H-85Z" fill="#dff1ef" />
+  <Logo x={-72} y={-147} width={26} /><rect x="-20" y="-150" width="40" height="9" rx="4.500" fill={ink} /><rect x="-26" y="142" width="52" height="5" rx="2.500" fill={ink} opacity=".35" />
+  <slot />
+</g>

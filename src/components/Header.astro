@@ -5,7 +5,7 @@ import { href } from '../lib/url';
 
 const current = Astro.url.pathname;
 ---
-<header class="bar">
+<header>
   <div class="wrap inner">
     <a class="brand" href={href('/')}><img src={logo.src} width={Math.round((40 * logo.width) / logo.height)} height="40" alt="宇宙启航首页" /></a>
     <button class="toggle" type="button" aria-expanded="false" aria-controls="site-nav">
@@ -49,7 +49,8 @@ const current = Astro.url.pathname;
 </script>
 
 <style>
-  .inner { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; padding-block: 14px; }
+  header { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid rgb(10 37 64 / 7%); background: rgb(255 255 255 / 82%); backdrop-filter: blur(14px); }
+  .inner { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; padding-block: 12px; }
   .brand { flex: none; }
   ul { list-style: none; padding: 0; }
   nav a { color: var(--ink); text-decoration: none; }
@@ -61,9 +62,9 @@ const current = Astro.url.pathname;
     align-items: center;
     gap: 8px;
     min-height: 44px;
-    padding: 0 12px;
+    padding: 0 16px;
     border: 1px solid var(--line);
-    border-radius: 4px;
+    border-radius: 999px;
     background: #fff;
     color: var(--ink);
     font: inherit;
@@ -76,15 +77,15 @@ const current = Astro.url.pathname;
   @media (max-width: 819px) {
     :global(.js) .toggle { display: inline-flex; }
     :global(.js) nav:not(.open) { display: none; }
-    nav { flex-basis: 100%; margin-top: 10px; border-top: 1px solid var(--line); }
+    nav { flex-basis: 100%; max-height: calc(100vh - 80px); margin-top: 12px; overflow-y: auto; border-top: 1px solid var(--line); }
     li { border-bottom: 1px solid var(--line); }
     nav a { display: block; padding: 12px 0; }
   }
 
   @media (min-width: 820px) {
-    ul { display: flex; align-items: center; gap: 28px; font-size: 15px; }
+    ul { display: flex; align-items: center; gap: 32px; font-size: 15px; }
     nav a { display: block; padding: 8px 0; }
-    nav .cta { padding: 8px 18px; border-radius: 4px; background: var(--ink); color: #fff; }
+    nav .cta { padding: 8px 22px; border-radius: 999px; background: var(--ink); color: #fff; }
     nav .cta:hover, nav .cta[aria-current] { background: var(--teal-text); color: #fff; }
   }
 </style>

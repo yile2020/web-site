@@ -6,7 +6,7 @@ import { isoDate } from '../lib/schema';
 const entry = (await getEntry('pages', 'privacy'))!;
 const { Content } = await render(entry);
 ---
-<Inner {...entry.data} path="/privacy/">
+<Inner {...entry.data} path="/privacy/" contact={false}>
   <div class="wrap section">
     <div class="prose">
       <Content />
@@ -14,3 +14,8 @@ const { Content } = await render(entry);
     </div>
   </div>
 </Inner>
+
+<style>
+  .section { padding-top: 40px; }
+  .prose { margin-inline: auto; }
+</style>

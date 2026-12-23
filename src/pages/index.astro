@@ -1,16 +1,22 @@
 ---
+import Backdrop from '../components/Backdrop.astro';
+import ContactBand from '../components/ContactBand.astro';
 import Faq from '../components/Faq.astro';
+import OpenSource from '../components/OpenSource.astro';
+import Process from '../components/Process.astro';
+import Questions from '../components/Questions.astro';
 import ScenarioCard from '../components/ScenarioCard.astro';
+import SectionHead from '../components/SectionHead.astro';
+import ServiceCards from '../components/ServiceCards.astro';
 import Situations from '../components/Situations.astro';
-import Steps from '../components/Steps.astro';
-import Trail from '../components/Trail.astro';
 import Base from '../layouts/Base.astro';
-import { getScenarios, getServices } from '../lib/content';
+import { getScenarios } from '../lib/content';
 import { organization } from '../lib/schema';
 import { href } from '../lib/url';
 
-const services = await getServices();
-const [example] = await getScenarios();
+// 第一个占整行，后面每行两个
+const scenarios = (await getScenarios()).slice(0, 5);
+const words = ['AI 应用', '软件定制', '系统集成', '数据处理'];
 ---
 <Base
   title="宇宙启航 - 深圳 AI 应用、软件定制、系统集成与数据处理"
@@ -19,77 +25,105 @@ const [example] = await getScenarios();
   schema={[organization()]}
 >
   <div class="hero">
+    <Backdrop />
     <div class="wrap">
-      <h1>把业务问题，<br />做成真正用起来的系统</h1>
-      <p>AI 应用、软件定制、系统集成、数据处理都能做。需求明确就按需求开发，还没想清楚就从梳理问题开始一起做。</p>
+      <h1>
+        <span class="first">把业务问题，<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M34 4C50 14 56 27 55 40Q46 46 34 47Z" fill="#007A70"></path><path d="M27 17C17 26 10 36 7 46Q17 49 27 47Z" fill="#22DDCB"></path></svg></span><span class="second"><span>做成真正</span><span>用起来的系统</span></span>
+      </h1>
+      <ul class="words">{words.map((word, i) => <li style={`--i:${i}`}>{word}</li>)}</ul>
+      <p class="lead">AI 应用、软件定制、系统集成、数据处理都能做。需求明确就按需求开发，还没想清楚就从梳理问题开始一起做。</p>
       <div class="actions">
-        <a class="button" href={href('/contact/')}>说说你的需求</a>
-        <a class="text-link" href={href('/cooperation/')}>看看怎么合作</a>
+        <a class="button arrow" href={href('/contact/')}>说说你的需求</a>
+        <a class="button ghost arrow" href="#services">看看能做什么</a>
       </div>
     </div>
-    <Trail />
   </div>
 
-  <section class="on-ink services">
+  <section class="section" id="services">
     <div class="wrap">
-      <h2>我们能做什么</h2>
-      <ul>
-        {services.map(({ id, data }) => (
-          <li>
-            <h3><a href={href(`/services/${id}/`)}>{data.title}</a></h3>
-            <p>{data.summary}</p>
-          </li>
-        ))}
-      </ul>
-      <p class="also">能做的不限于这三项。拿不准的，<a href={href('/contact/')}>欢迎先聊</a>。</p>
+      <SectionHead title="我们能做什么" text="从一个业务问题，到一套有人在用的系统。" />
+      <ServiceCards />
+      <p class="after">能做的不限于这些。拿不准的，<a href={href('/contact/')}>欢迎先聊</a>。</p>
     </div>
   </section>
 
-  <section class="section">
+  <section class="section source">
+    <div class="wrap"><OpenSource /></div>
+  </section>
+
+  <section class="section scenarios">
     <div class="wrap">
-      <h2>你现在是哪种情况</h2>
+      <SectionHead title="几个常见问题，会怎么解决" text="都是方案示例，不是客户案例，界面为示意。" />
+      <div class="scenario-grid">{scenarios.map((scenario) => <ScenarioCard {scenario} />)}</div>
+      <p class="after"><a class="arrow" href={href('/scenarios/')}>看每个方案怎么做、怎么验收</a></p>
+    </div>
+  </section>
+
+  <section class="section deep">
+    <div class="wrap"><SectionHead title="你可能也在想这些" text="挑一个点开，每张都有对应的回答。" /></div>
+    <Questions />
+  </section>
+
+  <section class="section tint">
+    <div class="wrap">
+      <SectionHead title="你现在是哪种情况" text="起点不同，合作方式也不同。远程还是上门，按项目定。" />
       <Situations />
-      <p class="more">远程还是上门，按项目定。<br /><a class="text-link" href={href('/cooperation/')}>看每种情况怎么合作</a></p>
+      <p class="after"><a class="arrow" href={href('/cooperation/')}>看每种情况怎么合作</a></p>
     </div>
   </section>
 
   <section class="section">
     <div class="wrap">
-      <h2>一个需求会怎么落地</h2>
-      <div class="example"><ScenarioCard scenario={example} /></div>
-      <a class="text-link" href={href('/scenarios/')}>看其他场景方案</a>
+      <SectionHead title="怎么合作" text="每一步做什么、看什么结果，事先说清楚。" />
+      <Process />
     </div>
   </section>
 
-  <section class="section">
+  <section class="section faq">
     <div class="wrap">
-      <h2>合作步骤</h2>
-      <Steps />
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="wrap">
-      <h2>常被问到的</h2>
+      <SectionHead title="常见问答" text="公司规则还没定的，标了「规则待确认」。" />
       <Faq homeOnly />
-      <p class="more"><a class="text-link" href={href('/cooperation/#faq')}>看全部问答</a></p>
+      <p class="after"><a class="arrow" href={href('/cooperation/#faq')}>看全部问答</a></p>
     </div>
   </section>
+
+  <ContactBand />
 </Base>
 
 <style>
-  .hero { padding-top: clamp(44px, 7vw, 88px); }
-  .hero h1 { font-size: clamp(32px, 5.6vw, 60px); line-height: 1.25; }
-  .hero p { max-width: 34em; margin-block: 20px 28px; color: var(--muted); font-size: 17px; }
-  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
-  .services { padding-block: 40px 56px; }
-  .services ul { display: grid; gap: 28px 40px; margin-top: 26px; padding: 0; list-style: none; }
-  .services h3 { font-size: 20px; }
-  .services h3 a { color: #fff; text-decoration-color: var(--teal-bright); }
-  .services p { margin-top: 8px; color: var(--on-ink); font-size: 15px; }
-  .services .also { margin-top: 32px; }
-  .also a { color: #fff; text-decoration-color: var(--teal-bright); }
-  .example { margin-block: 24px; }
-  .more { margin-top: 24px; }
-  @media (min-width: 760px) { .services ul { grid-template-columns: repeat(3, 1fr); } }
+  .hero { position: relative; isolation: isolate; padding-block: clamp(64px, 9vw, 120px) clamp(96px, 13vw, 190px); text-align: center; }
+  h1 { font-size: clamp(38px, 7.6vw, 80px); font-weight: 500; line-height: 1.35; }
+  h1 > span { display: block; }
+  .first { position: relative; width: fit-content; margin-inline: auto; }
+  .first svg { position: absolute; left: calc(100% - .45em); top: .12em; width: .72em; }
+  .second { color: var(--teal-text); }
+  .second span { display: inline-block; }
+
+  /* 四个词叠在同一格里轮流显示，转三轮后停在第一个；读屏按列表读一次 */
+  .words { display: grid; margin-top: 20px; padding: 0; list-style: none; font-size: clamp(20px, 2.2vw, 28px); color: var(--ink); }
+  .words li { grid-area: 1 / 1; opacity: 0; animation: word 10s calc(var(--i) * 2.5s) 3; }
+  .words li:first-child { opacity: 1; animation-name: first-word; }
+  @keyframes word {
+    0% { opacity: 0; transform: translateY(10px); }
+    4%, 22% { opacity: 1; transform: none; }
+    26%, 100% { opacity: 0; transform: translateY(-10px); }
+  }
+  @keyframes first-word {
+    0%, 22% { opacity: 1; transform: none; }
+    26% { opacity: 0; transform: translateY(-10px); }
+    96% { opacity: 0; transform: translateY(10px); }
+    100% { opacity: 1; transform: none; }
+  }
+
+  .lead { text-wrap: balance; max-width: 44em; margin: 20px auto 40px; color: var(--muted); font-size: 17px; }
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+  .actions .button { width: min(280px, 100%); }
+  .after { margin-top: 36px; text-align: center; }
+  .source, .scenarios, .faq { padding-top: 0; }
+  .scenario-grid { display: grid; gap: 20px; }
+  @media (min-width: 1100px) {
+    .scenario-grid { grid-template-columns: 1fr 1fr; }
+    .scenario-grid > :global(:first-child) { grid-column: 1 / -1; padding: 48px 56px; }
+    .scenario-grid > :global(:first-child h3) { font-size: 38px; }
+  }
 </style>

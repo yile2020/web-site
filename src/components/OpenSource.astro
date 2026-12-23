@@ -1,0 +1,59 @@
+---
+import { Image } from 'astro:assets';
+import shot from '../assets/projects/fastapi-react-admin.webp';
+
+const points = [
+  '数据权限管到每一行：谁能看哪些数据，按部门和角色定。',
+  '审批流程在页面上画：条件分支、会签、转交都有。',
+  'AI 接进来后，只能用当前登录人的权限做事。',
+  '网页、桌面和手机端放在同一个代码仓库。',
+];
+---
+<article>
+  <div class="text">
+    <p class="kind">开源项目</p>
+    <h2>fastapi-react-admin</h2>
+    <p class="intro">我们团队成员维护的开源项目：一套可以直接拿来改的企业后台，MIT 许可证。</p>
+    <ul>{points.map((point) => <li>{point}</li>)}</ul>
+    <div class="actions">
+      <a class="button bright arrow" href="https://fra.wubunan.com">打开演示</a>
+      <a class="button line arrow" href="https://github.com/yile2020/fastapi-react-admin">看源码</a>
+    </div>
+  </div>
+  <figure>
+    <Image src={shot} widths={[640, 1000, 1800]} sizes="(min-width: 1000px) 900px, 640px" alt="fastapi-react-admin 的审批流程设计页：左边是带条件分支的请假流程图，右边设置审批人、多人审批方式和超时处理" />
+  </figure>
+</article>
+
+<style>
+  article {
+    display: grid;
+    gap: 40px;
+    overflow: hidden;
+    border-radius: 32px;
+    padding: 36px 24px 24px;
+    background: radial-gradient(70% 90% at 85% 10%, #0b4a52, transparent), var(--deep);
+    color: #fff;
+  }
+  .kind { color: var(--teal-bright); font-weight: 600; }
+  h2 { margin-top: 8px; font-size: clamp(26px, 3vw, 40px); }
+  .intro { margin-top: 14px; color: var(--on-deep); font-size: 17px; }
+  ul { display: grid; gap: 10px; margin-top: 24px; padding: 0; list-style: none; }
+  li { position: relative; padding-left: 24px; }
+  li::before { content: ''; position: absolute; left: 0; top: .8em; width: 12px; height: 2px; background: var(--teal-bright); }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  .button { min-height: 50px; padding-inline: 22px; font-size: 16px; }
+  .bright, .bright:hover { border-color: var(--teal-bright); background: var(--teal-bright); color: var(--deep); }
+  .line, .line:hover { border-color: #4d6a80; background: transparent; color: #fff; }
+  .line:hover { border-color: #fff; }
+  a:focus-visible { outline-color: var(--teal-bright); }
+  /* 截图按原比例放大后裁切，界面里的字才看得清；手机上跳过左边的菜单栏 */
+  figure { height: 340px; min-width: 0; margin: 0; overflow: hidden; border-radius: 14px; }
+  img { width: max(640px, 118%); max-width: none; height: auto; margin-left: -106px; }
+  @media (min-width: 620px) { img { margin-left: 0; width: 100%; } figure { height: auto; } }
+  @media (min-width: 1000px) {
+    article { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; padding: 56px; }
+    figure { position: relative; min-height: 460px; }
+    img { position: absolute; left: 0; top: 0; width: 900px; }
+  }
+</style>

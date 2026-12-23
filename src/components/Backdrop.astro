@@ -1,0 +1,38 @@
+---
+/** 首屏和内页页头的背景：淡网格、柔光，和几条上扬的航迹细线 */
+---
+<div class="backdrop" aria-hidden="true">
+  <svg viewBox="0 0 1000 300" preserveAspectRatio="none" fill="none">
+    <path d="M0 268C400 292 740 214 1000 20V300H0Z" fill="url(#trail-fill)"></path>
+    <path d="M0 268C400 292 740 214 1000 20" stroke="#00AFA0" stroke-opacity=".55" stroke-width="1.5" vector-effect="non-scaling-stroke"></path>
+    <path d="M0 280C400 300 740 232 1000 62" stroke="#00AFA0" stroke-opacity=".32" vector-effect="non-scaling-stroke"></path>
+    <path d="M0 290C400 306 740 250 1000 104" stroke="#0A2540" stroke-opacity=".16" vector-effect="non-scaling-stroke"></path>
+    <linearGradient id="trail-fill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#22DDCB" stop-opacity=".16"></stop>
+      <stop offset="1" stop-color="#22DDCB" stop-opacity="0"></stop>
+    </linearGradient>
+  </svg>
+</div>
+
+<style>
+  .backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    background:
+      radial-gradient(42% 60% at 28% 0%, rgb(34 221 203 / 20%), transparent),
+      radial-gradient(40% 55% at 78% 12%, rgb(0 122 112 / 10%), transparent),
+      #fff;
+  }
+  .backdrop::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(rgb(10 37 64 / 6%) 1px, transparent 1px), linear-gradient(90deg, rgb(10 37 64 / 6%) 1px, transparent 1px);
+    background-size: 56px 56px;
+    background-position: center top;
+    mask-image: radial-gradient(70% 75% at 50% 0%, #000, transparent);
+  }
+  svg { position: absolute; left: 0; bottom: 0; width: 100%; height: min(58%, 340px); }
+</style>

@@ -1,0 +1,15 @@
+---
+interface Props { title: string; text?: string }
+const { title, text } = Astro.props;
+---
+<div class="head">
+  <h2>{title}</h2>
+  {text && <p>{text}</p>}
+</div>
+
+<style>
+  .head { max-width: 46em; margin: 0 auto 40px; text-align: center; }
+  p { text-wrap: balance; margin-top: 12px; color: var(--muted); font-size: 17px; }
+  :global(.deep) p { color: var(--on-deep); }
+  @media (min-width: 760px) { .head { margin-bottom: 56px; } p { font-size: 18px; } }
+</style>

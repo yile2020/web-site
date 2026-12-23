@@ -1,0 +1,31 @@
+---
+import { site } from '../../site.config';
+import { href } from '../lib/url';
+const { phone, wecom, email } = site.contact;
+const rows = [['电话', phone], ['企业微信', wecom], ['邮箱', email]];
+---
+<section class="deep">
+  <div class="wrap">
+    <h2>说说你的需求</h2>
+    <p class="lead">现在怎么做、哪里费时间，说清楚这两点就可以开始聊。</p>
+    <a class="button" href={href('/contact/')}>看怎么联系</a>
+    <dl>
+      <div><dt>公司</dt><dd>{site.legalName}</dd></div>
+      {rows.map(([name, value]) => <div><dt>{name}</dt><dd>{value ?? '待补充'}</dd></div>)}
+    </dl>
+  </div>
+</section>
+
+<style>
+  section { padding-block: 80px 56px; text-align: center; background: radial-gradient(60% 90% at 50% 0%, #0b3a48, transparent) var(--deep); }
+  .lead { margin-block: 14px 32px; color: var(--on-deep); font-size: 17px; }
+  .button { border-color: var(--teal-bright); background: var(--teal-bright); color: var(--deep); }
+  .button:hover { border-color: #fff; background: #fff; }
+  dl { display: grid; gap: 14px; margin-top: 56px; padding-top: 28px; border-top: 1px solid #23394e; }
+  dl div { display: flex; justify-content: center; gap: 12px; }
+  dt { color: var(--on-deep); }
+  @media (min-width: 860px) {
+    section { padding-top: 112px; }
+    dl { grid-template-columns: 2fr 1fr 1fr 1fr; }
+  }
+</style>

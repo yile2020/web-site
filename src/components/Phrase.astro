@@ -1,0 +1,6 @@
+---
+/** 标题按词断行：词与词之间放 <wbr>，配合全局的 keep-all，末行不会只剩一个字；单字词（如「但」「与」）跟着后面的词走 */
+interface Props { text: string }
+const words = [...new Intl.Segmenter('zh', { granularity: 'word' }).segment(Astro.props.text)].map((s) => s.segment);
+---
+{words.map((word, i) => <>{i > 0 && words[i - 1]!.length > 1 && !/^[，。、？！：；）」]/.test(word) && <wbr />}{word}</>)}

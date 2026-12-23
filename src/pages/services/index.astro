@@ -1,16 +1,20 @@
 ---
-import LinkList from '../../components/LinkList.astro';
+import ServiceCards from '../../components/ServiceCards.astro';
 import Inner from '../../layouts/Inner.astro';
-import { getServices } from '../../lib/content';
-
-const items = (await getServices()).map(({ id, data }) => ({ name: data.title, text: data.summary, path: `/services/${id}/` }));
 ---
 <Inner
   title="服务"
   heading="我们能做什么"
-  description="宇宙启航的三项服务：AI 应用开发、软件定制、系统集成与运维。每项写明适合什么情况、怎么做、交付什么。"
-  lead="AI 应用开发、软件定制、系统集成与运维。可以只做其中一项，也可以放在一个项目里做。能做的不限于这三项，拿不准的欢迎先聊。"
+  description="宇宙启航能做的事：AI 应用、软件定制、系统集成、数据处理和运维。每项写明适合什么情况、怎么做、交付什么。"
+  lead="可以只做其中一项，也可以几项放在一个项目里做。能做的不限于这些，拿不准的欢迎先聊。"
   path="/services/"
 >
-  <div class="wrap section"><LinkList {items} /></div>
+  <div class="wrap section">
+    <h2 class="sr-only">服务列表</h2>
+    <ServiceCards />
+  </div>
 </Inner>
+
+<style>
+  .section { padding-top: 40px; }
+</style>

@@ -7,18 +7,17 @@ const scenarios = await getScenarios();
 ---
 <Inner
   title="场景方案"
-  heading="几个常见需求，会怎么落地"
+  heading="几个常见问题，会怎么解决"
   description="三个方案示例：知识库问答、单据和数据处理、老系统改造对接。写清问题、做法、交付和验收，均为示例，不是客户案例。"
   lead="这些是用来说明做法的方案示例，不是客户案例。实际范围和标准按你的情况定。"
   path="/scenarios/"
 >
   <div class="wrap section list">
-    <h2 class="hidden">方案示例</h2>
-    {scenarios.map((scenario) => <ScenarioCard {scenario} />)}
+    <h2 class="sr-only">方案示例</h2>
+    {scenarios.map((scenario) => <ScenarioCard {scenario} detailed />)}
   </div>
 </Inner>
 
 <style>
-  .list { display: grid; gap: 28px; }
-  .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .list { display: grid; gap: 24px; padding-top: 40px; }
 </style>

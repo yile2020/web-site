@@ -13,9 +13,9 @@ const rows = [
   { name: '办公地址', value: address },
 ];
 ---
-<Inner {...entry.data} path="/contact/">
+<Inner {...entry.data} path="/contact/" contact={false}>
   <div class="wrap section cols">
-    <section>
+    <section class="card">
       <h2>联系方式</h2>
       <dl>
         {rows.map(({ name, value, url }) => (
@@ -31,9 +31,11 @@ const rows = [
 </Inner>
 
 <style>
-  .cols { display: grid; gap: 48px; }
-  dl { margin-top: 20px; border-top: 1px solid var(--line); }
-  dl div { display: flex; gap: 20px; padding-block: 16px; border-bottom: 1px solid var(--line); }
+  .cols { display: grid; gap: 48px; padding-top: 40px; }
+  h2 { font-size: 26px; }
+  dl { margin-top: 20px; border-top: 1px solid #cfdfe0; }
+  dl div { display: flex; gap: 20px; padding-block: 16px; border-bottom: 1px solid #cfdfe0; }
+  dl div:last-child { border: 0; }
   dt { width: 5em; flex: none; font-weight: 700; }
-  @media (min-width: 860px) { .cols { grid-template-columns: 1fr 1fr; gap: 80px; } }
+  @media (min-width: 860px) { .cols { grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; } }
 </style>

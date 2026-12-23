@@ -1,0 +1,92 @@
+---
+/** 五个合作步骤的拼格卡片，首页和合作方式页共用。小图都是示意 */
+---
+<ol>
+  <li class="card talk">
+    <h3>1. 初聊</h3>
+    <p>弄清问题，判断值不值得做。</p>
+    <div class="art talk-art" aria-hidden="true">
+      <span>现在怎么做</span><span>卡在哪里</span><span>谁受影响</span><b>值不值得做</b>
+    </div>
+  </li>
+  <li class="card trial">
+    <h3>2. 小范围验证</h3>
+    <p>用真实数据试，看效果，再决定要不要往下做。</p>
+    <div class="art trial-art" aria-hidden="true">
+      <p><i></i><span class="ok">答对</span></p>
+      <p><i class="mid"></i><span class="no">答错，看原因</span></p>
+      <p><i class="short"></i><span class="skip-tag">资料里没有</span></p>
+    </div>
+  </li>
+  <li class="card build">
+    <h3>3. 开发</h3>
+    <p>按约定范围做，随时能看进度。</p>
+    <div class="art build-art" aria-hidden="true">
+      <span class="done">约定范围</span><span class="done">分段一可操作</span><span class="now">分段二进行中</span><span>整体测试</span>
+    </div>
+  </li>
+  <li class="card check">
+    <h3>4. 验收</h3>
+    <p>对照事先写好的标准逐条测。</p>
+    <div class="art check-art" aria-hidden="true">
+      <p>用真实业务走一遍<span class="ok">通过</span></p>
+      <p>逐个核对权限<span class="ok">通过</span></p>
+      <p>实际恢复一次备份<span class="skip-tag">没测</span></p>
+    </div>
+  </li>
+  <li class="card keep">
+    <div>
+      <h3>5. 维护</h3>
+      <p>修问题、做更新、答疑。</p>
+    </div>
+    <p class="todo"><span class="tag">待确认</span>维护期限、响应时间和费用</p>
+  </li>
+</ol>
+
+<style>
+  ol { display: grid; gap: 20px; padding: 0; list-style: none; }
+  li { border: 1px solid var(--line); background: #fff; }
+  h3 { font-size: 24px; }
+  li > p, .keep div > p { margin-top: 8px; color: var(--muted); }
+  .art { margin-top: 32px; font-size: 14px; line-height: 1.6; }
+  .ok, .no, .skip-tag { flex: none; padding: 1px 10px; border-radius: 6px; font-size: 13px; }
+  .ok { background: #ddf0ee; color: #006a61; }
+  .no { background: #fdf0d2; color: #7a4b00; }
+  .skip-tag { background: #e6ecef; color: #3d5166; }
+
+  .talk { background: linear-gradient(160deg, #fff 40%, #e3f3f1); }
+  .talk-art { display: grid; grid-template-columns: 1fr auto; gap: 10px 36px; align-items: center; }
+  .talk-art span { grid-column: 1; padding: 10px 16px; border-radius: 12px; background: var(--paper); border: 1px solid var(--line); }
+  .talk-art b { position: relative; grid-column: 2; grid-row: 1 / 4; padding: 14px 16px; border-radius: 12px; background: var(--teal-text); color: #fff; font-weight: 500; }
+  .talk-art b::before { content: ''; position: absolute; right: 100%; top: 50%; width: 36px; border-top: 2px dashed var(--teal); }
+
+  .trial-art { display: grid; gap: 10px; padding: 18px; border-radius: 16px; background: var(--paper); }
+  .trial-art p { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 10px 14px; border-radius: 10px; background: #fff; }
+  .trial-art i { flex: 0 1 60%; height: 8px; border-radius: 4px; background: #d5dfe2; }
+  .trial-art .mid { flex-basis: 48%; }
+  .trial-art .short { flex-basis: 36%; }
+
+  .build { border-color: var(--deep); background: var(--deep); color: #fff; }
+  .build > p { color: var(--on-deep); }
+  .build-art { display: grid; gap: 14px; }
+  .build-art span { position: relative; padding: 14px 0 0; border-top: 3px solid #34495d; color: var(--on-deep); }
+  .build-art .done { border-color: var(--teal-bright); color: #fff; }
+  .build-art .now { border-image: linear-gradient(90deg, var(--teal-bright) 45%, #34495d 45%) 1; color: #fff; }
+
+  .check-art { display: grid; }
+  .check-art p { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 12px; border-top: 1px solid var(--line); }
+
+  .keep { background: var(--paper); }
+  .todo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 20px; }
+
+  @media (min-width: 620px) { .build-art { grid-template-columns: repeat(4, 1fr); gap: 10px; } }
+  @media (min-width: 860px) {
+    ol { grid-template-columns: repeat(12, 1fr); }
+    .talk, .check { grid-column: span 5; }
+    .trial, .build { grid-column: span 7; }
+    .keep { grid-column: span 12; display: flex; align-items: center; justify-content: space-between; gap: 40px; }
+    .todo { margin-top: 0; }
+    .build { display: flex; flex-direction: column; }
+    .build-art { margin-block: auto 24px; padding-top: 40px; }
+  }
+</style>

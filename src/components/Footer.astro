@@ -3,18 +3,11 @@ import logo from '../../logo/horizontal/svg/horizontal-on-dark.svg';
 import { site } from '../../site.config';
 import { nav } from '../data/nav';
 import { href } from '../lib/url';
-
-const { phone, wecom, email } = site.contact;
-const todo = '待补充';
 ---
-<footer class="on-ink">
+<footer class="deep">
   <div class="wrap">
     <div class="cols">
-      <div>
-        <img src={logo.src} width={Math.round((36 * logo.width) / logo.height)} height="36" alt="宇宙启航" loading="lazy" />
-        <p class="name">{site.legalName}</p>
-        <p>电话：{phone ?? todo}　企业微信：{wecom ?? todo}　邮箱：{email ?? todo}</p>
-      </div>
+      <img src={logo.src} width={Math.round((36 * logo.width) / logo.height)} height="36" alt="宇宙启航" loading="lazy" />
       <nav aria-label="页脚导航">
         <ul>
           {nav.map((item) => <li><a href={href(item.path)}>{item.name}</a></li>)}
@@ -22,6 +15,7 @@ const todo = '待补充';
       </nav>
     </div>
     <p class="legal">
+      <span>{site.legalName}</span>
       {site.icp ? <a href="https://beian.miit.gov.cn/">{site.icp}</a> : <span>ICP 备案号：备案后填写</span>}
       <a href={href('/privacy/')}>隐私政策</a>
     </p>
@@ -29,12 +23,10 @@ const todo = '待补充';
 </footer>
 
 <style>
-  footer { padding-block: 36px; color: var(--on-ink); font-size: 14px; }
-  img { margin-bottom: 20px; }
-  .name { color: #fff; font-size: 16px; font-weight: 700; margin-bottom: 4px; }
-  .cols { display: flex; flex-wrap: wrap; gap: 20px 48px; justify-content: space-between; }
-  ul { display: flex; flex-wrap: wrap; gap: 6px 20px; list-style: none; padding: 0; }
-  a { display: inline-block; padding-block: 3px; color: var(--on-ink); }
-  a:hover { color: #fff; }
-  .legal { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; margin-top: 24px; padding-top: 16px; border-top: 1px solid #2a4460; }
+  footer { padding-block: 40px; color: var(--on-deep); font-size: 14px; }
+  .cols { display: flex; flex-wrap: wrap; align-items: center; gap: 24px 48px; justify-content: space-between; }
+  ul { display: flex; flex-wrap: wrap; gap: 6px 24px; list-style: none; padding: 0; }
+  a { display: inline-block; padding-block: 3px; color: var(--on-deep); text-decoration: none; }
+  a:hover { color: #fff; text-decoration: underline; }
+  .legal { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; margin-top: 28px; padding-top: 20px; border-top: 1px solid #23394e; }
 </style>

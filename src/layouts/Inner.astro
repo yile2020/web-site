@@ -1,7 +1,9 @@
 ---
-/** 内页：面包屑 + h1 + 导语 + 航迹，下面放正文 */
+/** 内页：面包屑 + h1 + 导语，下面放正文，结尾是深色联系区 */
 import { site } from '../../site.config';
-import Trail from '../components/Trail.astro';
+import Backdrop from '../components/Backdrop.astro';
+import ContactBand from '../components/ContactBand.astro';
+import Phrase from '../components/Phrase.astro';
 import { breadcrumbs, type Crumb } from '../lib/schema';
 import { href } from '../lib/url';
 import Base from './Base.astro';
@@ -17,35 +19,36 @@ interface Props {
   parents?: Crumb[];
   type?: 'website' | 'article';
   schema?: Record<string, unknown>[];
+  /** 联系页和隐私政策不需要再放联系区 */
+  contact?: boolean;
 }
 
-const { title, heading = title, description, lead, path, parents = [], type, schema = [] } = Astro.props;
+const { title, heading = title, description, lead, path, parents = [], type, schema = [], contact = true } = Astro.props;
 const crumbs = [{ name: '首页', path: '/' }, ...parents, { name: title, path }];
 ---
 <Base title={`${title} - ${site.name}`} {description} {path} {type} schema={[...schema, breadcrumbs(crumbs)]}>
-  <div class="wrap head">
-    <nav aria-label="当前位置">
-      <ol>
-        {crumbs.slice(0, -1).map((crumb) => <li><a href={href(crumb.path)}>{crumb.name}</a></li>)}
-        <li aria-current="page">{title}</li>
-      </ol>
-    </nav>
-    <slot name="tag" />
-    <h1>{heading}</h1>
-    {lead && <p class="lead">{lead}</p>}
+  <div class="head">
+    <Backdrop />
+    <div class="wrap">
+      <nav aria-label="当前位置">
+        <ol>
+          {crumbs.slice(0, -1).map((crumb) => <li><a href={href(crumb.path)}>{crumb.name}</a></li>)}
+          <li aria-current="page">{title}</li>
+        </ol>
+      </nav>
+      <slot name="tag" />
+      <h1><Phrase text={heading} /></h1>
+      {lead && <p class="lead">{lead}</p>}
+    </div>
   </div>
-  <Trail small />
-  <div class="body">
-    <slot />
-  </div>
+  <slot />
+  {contact && <ContactBand />}
 </Base>
 
 <style>
-  .head { padding-block: 20px 12px; }
-  ol { display: flex; flex-wrap: wrap; align-items: baseline; list-style: none; padding: 0; margin-bottom: 28px; font-size: 14px; color: var(--muted); }
+  .head { position: relative; isolation: isolate; padding-block: 28px clamp(72px, 9vw, 120px); text-align: center; }
+  ol { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; list-style: none; padding: 0; margin-bottom: clamp(32px, 5vw, 64px); font-size: 14px; color: var(--muted); }
   li:not(:last-child)::after { content: '/'; margin-inline: 10px; color: #7d91a3; }
   li a { display: inline-block; padding-block: 3px; }
-  h1 { max-width: 20em; }
-  .lead { max-width: 38em; margin-top: 14px; color: var(--muted); font-size: 17px; }
-  .body { background: #fff; }
+  .lead { text-wrap: balance; max-width: 40em; margin: 18px auto 0; color: var(--muted); font-size: 18px; }
 </style>

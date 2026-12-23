@@ -1,7 +1,7 @@
 ---
 title: 老系统还在用，但改不动、接不上
 description: 方案示例：老系统没有接口、没人维护，先摸清现状，再分步改造，并和新系统对接。写明问题、做法、交付和验收，不是客户案例。
-services: [integration, software]
+services: [legacy, integration]
 order: 3
 problem: 老系统没人敢改，和新系统之间靠人来回抄数据。
 approach: 先摸清现状并备份，再补接口打通数据，需要改的部分分步替换。

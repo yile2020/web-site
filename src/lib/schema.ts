@@ -32,6 +32,22 @@ export function service(name: string, description: string, path: string): Node {
   };
 }
 
+/** 开源项目不是公司产品，所以不写 provider / author */
+export function sourceCode(
+  data: { title: string; description: string; path: string },
+  source: { repo: string; license: string; languages: string[] },
+): Node {
+  return {
+    '@type': 'SoftwareSourceCode',
+    name: data.title,
+    description: data.description,
+    url: absoluteUrl(data.path),
+    codeRepository: source.repo,
+    license: source.license,
+    programmingLanguage: source.languages,
+  };
+}
+
 export function article(data: {
   title: string;
   description: string;

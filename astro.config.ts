@@ -8,7 +8,7 @@ import { absoluteUrl, href } from './src/lib/url.ts';
 /** 从 Markdown 的 updated 字段取真实更新日期，写进 sitemap */
 function contentDates(): Map<string, string> {
   const dates = new Map<string, string>();
-  for (const dir of ['services', 'scenarios', 'guides', 'pages']) {
+  for (const dir of ['services', 'scenarios', 'projects', 'guides', 'pages']) {
     for (const file of readdirSync(`src/content/${dir}`)) {
       const updated = readFileSync(`src/content/${dir}/${file}`, 'utf8').match(/^updated: (\S+)/m)?.[1];
       const slug = file.replace(/\.md$/, '');

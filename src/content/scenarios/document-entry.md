@@ -1,7 +1,7 @@
 ---
 title: 单据靠手工录，报表靠手工拼
 description: 方案示例：订单、送货单上传后自动读取，由人核对后入库，再按统一口径每天汇总成报表。写明问题、做法、交付和验收，不是客户案例。
-services: [software, ai]
+services: [data, ai, software]
 order: 2
 problem: 单据格式不一，靠人一张张录；月底再从几张表里拼报表。
 approach: 自动读出单据内容，人核对后入库，再按统一口径每天汇总。

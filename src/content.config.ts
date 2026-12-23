@@ -43,6 +43,21 @@ const guides = defineCollection({
   }),
 });
 
+/** 现在只有开源项目；真实客户项目取得同意后也放这里 */
+const projects = defineCollection({
+  loader: md('projects'),
+  schema: base.extend({
+    order: z.number(),
+    summary: z.string(),
+    /** 页面上的标注，例如「开源项目，非客户案例」 */
+    label: z.string(),
+    /** 做这类系统会用到的服务 */
+    services: z.array(reference('services')).min(1),
+    /** 有公开源码的项目才写，用于结构化数据 */
+    source: z.object({ repo: z.url(), license: z.url(), languages: z.array(z.string()) }).optional(),
+  }),
+});
+
 const pages = defineCollection({
   loader: md('pages'),
   schema: base.extend({
@@ -64,4 +79,4 @@ const faq = defineCollection({
   }),
 });
 
-export const collections = { services, scenarios, guides, pages, faq };
+export const collections = { services, scenarios, projects, guides, pages, faq };

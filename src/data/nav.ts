@@ -1,9 +1,19 @@
-export const nav: { name: string; path: string; cta?: boolean }[] = [
+type NavItem = { name: string; path: string };
+
+/** 页头直接摆出来的栏目 */
+export const columns: NavItem[] = [
   { name: '服务', path: '/services/' },
   { name: '场景方案', path: '/scenarios/' },
   { name: '项目', path: '/projects/' },
   { name: '合作方式', path: '/cooperation/' },
   { name: '指南', path: '/guides/' },
   { name: '关于', path: '/about/' },
-  { name: '联系我们', path: '/contact/', cta: true },
 ];
+
+const contact: NavItem = { name: '联系我们', path: '/contact/' };
+
+/** 页头「更多」里的 */
+export const more: NavItem[] = [{ name: '常见问答', path: '/faq/' }, contact];
+
+/** 页脚和 404 页平铺的栏目 */
+export const nav: NavItem[] = [...columns, contact];

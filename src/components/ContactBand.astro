@@ -4,11 +4,12 @@ import { phone } from '../lib/phone';
 import { href } from '../lib/url';
 import Button from './Button.astro';
 const { wecom, email } = site.contact;
+/** 还没有的不显示 */
 const rows = [
   { name: '邮箱', value: email, url: email && `mailto:${email}` },
   { name: '电话', value: phone?.text, url: phone?.url },
   { name: '企业微信', value: wecom },
-];
+].filter((row) => row.value);
 ---
 <section class="deep">
   <div class="wrap">
@@ -17,7 +18,7 @@ const rows = [
     <Button href={href('/contact/')} variant="bright">看怎么联系</Button>
     <dl>
       <div><dt>公司</dt><dd>{site.legalName}</dd></div>
-      {rows.map(({ name, value, url }) => <div><dt>{name}</dt><dd>{value && url ? <a href={url}>{value}</a> : value ?? '待补充'}</dd></div>)}
+      {rows.map(({ name, value, url }) => <div><dt>{name}</dt><dd>{url ? <a href={url}>{value}</a> : value}</dd></div>)}
     </dl>
   </div>
 </section>
@@ -31,6 +32,8 @@ const rows = [
   dd a { color: #fff; }
   @media (min-width: 860px) {
     section { padding-top: 112px; }
-    dl { grid-template-columns: 2fr 1.6fr 1fr 1fr; }
+  }
+  @media (min-width: 940px) {
+    dl { display: flex; flex-wrap: wrap; justify-content: space-evenly; gap: 14px 32px; }
   }
 </style>

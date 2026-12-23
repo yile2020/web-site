@@ -1,0 +1,15 @@
+---
+/** 说话的气泡。原点在尾巴尖上，弹出来时从说话的人那里长大。
+    side 是气泡在尾巴的哪一边；字号固定 27，手机上不小于 12px */
+import { ink } from './parts';
+interface Props { id: string; x: number; y: number; text: string; side?: 'left' | 'right' | 'up'; tone?: 'ink' | 'white' | 'teal' | 'amber'; hidden?: boolean }
+const { id, x, y, text, side = 'right', tone = 'ink', hidden = true } = Astro.props;
+const [fill, color] = { ink: [ink, '#fff'], white: ['#fff', ink], teal: ['#007a70', '#fff'], amber: ['#fde9c0', '#6b4300'] }[tone];
+const width = [...text].reduce((sum, char) => sum + (/[\x00-\xff]/.test(char) ? 15 : 27), 0) + 44;
+const box = { right: [16, -29], left: [-16 - width, -29], up: [-width / 2, -76] }[side];
+const tail = { right: 'M0 0L20-13V13Z', left: 'M0 0L-20-13V13Z', up: 'M0 0L-13-20H13Z' }[side];
+---
+<g data-p={id} transform={`translate(${x} ${y})`} visibility={hidden ? 'hidden' : undefined}>
+  <path d={tail} fill={fill} /><rect x={box[0]} y={box[1]} width={width} height="58" rx="20" fill={fill} />
+  <text x={box[0] + width / 2} y={box[1] + 38.5} text-anchor="middle" font-size="27" font-weight="500" fill={color}>{text}</text>
+</g>

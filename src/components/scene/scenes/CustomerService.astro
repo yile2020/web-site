@@ -1,0 +1,84 @@
+---
+/** 客服：客户反复问同样的问题。这里摆的是静态画面（没有脚本、减少动态效果时看到的），动作在 scripts/scenes/customer-service.ts */
+import Bubble from '../Bubble.astro';
+import Cabinet from '../Cabinet.astro';
+import Desk from '../Desk.astro';
+import Logo from '../Logo.astro';
+import Paper from '../Paper.astro';
+import { ink } from '../parts';
+import Person from '../Person.astro';
+import Portrait from '../Portrait.astro';
+import Robot from '../Robot.astro';
+import Room from '../Room.astro';
+---
+<Room id="cs" plant={792} />
+
+<g data-p="next" visibility="hidden">
+  <Person id="old" x={850} y={450} scale={1.2} hair="gray" hairColor="#a7b3bb" skin="mid" outfit="vest" cloth="#6d8396" mood="flat" glasses />
+  <Desk x={850} y={338} width={220} laptop={-18}>
+    <g transform="translate(74 0)"><rect x="-30" y="-14" width="60" height="14" rx="2" fill="#fff" /><rect x="-26" y="-27" width="58" height="13" rx="2" fill="#dfeaec" /><rect x="-31" y="-40" width="58" height="13" rx="2" fill="#fff" /><path d="M-24-34H14M-20-21H20M-24-7H16" stroke="#bcd3d6" stroke-width="3" /></g>
+  </Desk>
+</g>
+
+<Person id="clerk" x={590} y={450} scale={1.2} hair="short" cloth="#00897e" headset />
+<Desk x={590} y={338} />
+<g data-p="sweat" transform="translate(650 186)" visibility="hidden"><path d="M0-16C10-1 12 10 0 12C-12 10-10-1 0-16Z" fill="#3fa9dc" /><path d="M-4 3q1 4 4 4" fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round" /></g>
+
+<Cabinet id="cab" x={350} y={430}>
+  <Paper slot="d1" id="book" x={0} y={-300} title="说明书" kind="book" />
+  <Paper slot="d2" id="price" x={0} y={-300} title="价目表" kind="price" />
+  <Paper slot="d3" id="chat" x={0} y={-300} title="聊天记录" kind="chat" />
+</Cabinet>
+
+{/* 第二幕散在外面的三份，收进柜子时换成柜子里的那份 */}
+<Paper id="loose-chat" x={0} y={0} title="聊天记录" kind="chat" />
+<Paper id="loose-price" x={0} y={0} title="价目表" kind="price" />
+<Paper id="loose-book" x={0} y={0} title="说明书" kind="book" />
+
+<g data-p="binback" transform="translate(222 430)" visibility="hidden"><ellipse cy="2" rx="50" ry="7" fill={ink} opacity=".13" /><ellipse cy="-84" rx="43" ry="9" fill="#24405a" /></g>
+<Paper id="oldprice" x={600} y={120} title="价目表" kind="price" old />
+<g data-p="bin" transform="translate(222 430)" visibility="hidden">
+  <path d="M-43-84Q0-70 43-84L35-6Q34 0 28 0H-28Q-34 0-35-6Z" fill="#8fa6b2" /><path d="M-22-70L-18-10M0-68V-10M22-70L18-10" stroke="#fff" stroke-opacity=".5" stroke-width="4" stroke-linecap="round" />
+</g>
+
+<Robot id="bot" x={236} y={402} arms={[16, -18, 128, 14]} />
+
+<Portrait id="c1" x={100} y={335} color="#f7c56f"><Person id="ann" y={208} scale={1.15} hair="bob" hairColor="#4a2f27" outfit="knit" cloth="#c96f3b" /></Portrait>
+<Portrait id="c2" x={80} y={258} scale={0.68} color="#a9cfe0" hidden><Person id="ben" y={208} scale={1.15} hair="short" hairColor="#2b2b33" skin="mid" outfit="knit" cloth="#3f6d92" mood="ask" /></Portrait>
+<Portrait id="c3" x={80} y={388} scale={0.68} color="#c9dcc0" hidden><Person id="cat" y={208} scale={1.15} hair="pony" hairColor="#6b4030" outfit="polo" cloth="#5f8f79" mood="ask" /></Portrait>
+
+<Bubble id="q1" x={146} y={128} text="老款能用吗？" />
+<Bubble id="q2" x={146} y={258} text="老款能用吗？" />
+<Bubble id="q3" x={146} y={388} text="老款能用吗？" />
+<Bubble id="yes" x={530} y={262} text="能用" side="left" tone="teal" />
+<Bubble id="ask" x={125} y={246} text="老款能用吗？" side="up" hidden={false} />
+<Bubble id="cheap" x={125} y={246} text="能便宜点吗？" side="up" />
+<Bubble id="again" x={850} y={160} text="又来问我？" side="up" tone="white" />
+<Bubble id="none" x={206} y={240} text="没找到" side="up" tone="amber" />
+<Bubble id="mine" x={590} y={150} text="这个我来答" side="up" tone="teal" />
+<Bubble id="reply" x={128} y={246} text="能用，先量尺寸" side="up" tone="teal" />
+<g data-p="huh" transform="translate(684 246)" visibility="hidden"><circle r="27" fill="#fde9c0" /><text y="12.500" text-anchor="middle" font-size="36" font-weight="700" fill="#8a5600">?</text></g>
+
+<g data-p="spread" transform="translate(362 134)" visibility="hidden">
+  <path d="M-128-62Q-64-78 0-60Q64-78 128-62V74Q64 58 0 76Q-64 58-128 74Z" fill={ink} opacity=".14" transform="translate(4 7)" />
+  <path d="M-132-58Q-64-76 0-58Q64-76 132-58V72Q64 56 0 74Q-64 56-132 72Z" fill="#00897e" />
+  <path d="M-124-64Q-62-80 0-62V66Q-62 48-124 64ZM124-64Q62-80 0-62V66Q62 48 124 64Z" fill="#fff" /><path d="M0-62V66Q-10 60-24 57V-69Q-10-66 0-62Z" fill={ink} opacity=".07" />
+  <g fill="none" stroke="#c6d8db" stroke-width="6" stroke-linecap="round"><path d="M-106-38Q-64-48-24-40M-106-18Q-70-26-40-23M-106 2Q-64-8-24 0M-106 22Q-76 16-52 16M24-40Q50-46 72-44M24 38Q64 30 106 38" /></g>
+  <g class="mark"><path d="M20-18Q64-28 110-18V12Q64 2 20 12Z" fill="#ffd98a" /><path d="M32-3Q64-11 98-4" fill="none" stroke="#8a5600" stroke-width="6" stroke-linecap="round" /></g>
+  <g class="tab" transform="translate(112 -56)"><rect x="-39" y="-20" width="78" height="40" rx="10" fill="#f0a93b" /><text y="9.500" text-anchor="middle" font-size="27" font-weight="600" fill="#3d2600">12页</text></g>
+</g>
+
+<g data-p="draft" transform="translate(384 112)">
+  <rect x="-146" y="-78" width="300" height="176" rx="18" fill={ink} opacity=".13" />
+  <rect x="-150" y="-88" width="300" height="176" rx="18" fill="#fff" /><path d="M-150-70Q-150-88-132-88H132Q150-88 150-70V-40H-150Z" fill="#e6f3f2" />
+  <Logo x={-136} y={-78} width={28} />
+  <g data-p="t1" visibility="hidden"><rect x="50" y="-82" width="88" height="37" rx="10" fill="#fde9c0" /><text x="94" y="-54" text-anchor="middle" font-size="27" font-weight="500" fill="#6b4300">草稿</text></g>
+  <g data-p="t2"><rect x="24" y="-82" width="114" height="37" rx="10" fill="#007a70" /><text x="81" y="-54" text-anchor="middle" font-size="27" font-weight="500" fill="#fff">看过了</text></g>
+  <text x="-132" y="8" font-size="31" font-weight="600" fill={ink}>能用，先量尺寸</text>
+  <g data-p="line" transform="translate(-39 17)"><path d="M0 0Q50 5 124 0" fill="none" stroke="#f0a93b" stroke-width="5" stroke-linecap="round" /></g>
+  <path d="M-132 40Q-122 34-113 40Q-104 34-94 40V66Q-104 60-113 66Q-122 60-132 66Z" fill="#00897e" /><path d="M-113 40V66" stroke="#fff" stroke-width="2.500" />
+  <text x="-86" y="63" font-size="27" fill="#00655c">说明书12页</text>
+  <g data-p="send" transform="translate(101 53)"><rect x="-38" y="-22" width="76" height="44" rx="12" fill="#007a70" /><text y="9.500" text-anchor="middle" font-size="27" font-weight="500" fill="#fff">发送</text></g>
+</g>
+<g data-p="pen" transform="translate(800 190)" visibility="hidden"><path d="M0 0L6-16L52-62L66-48L20-2Z" fill="#f0a93b" /><path d="M0 0L6-16L20-2Z" fill="#f6cfae" /><path d="M0 0L3-7L8-2Z" fill={ink} /><path d="M46-56L52-62L66-48L60-42Z" fill={ink} /></g>
+<g data-p="tap" transform="translate(0 0)" visibility="hidden"><circle r="34" fill="none" stroke="#00afa0" stroke-width="6" /></g>

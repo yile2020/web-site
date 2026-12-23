@@ -1,0 +1,108 @@
+---
+/** 场景页动画下面的内容：用之前和用之后、适合你吗、点开看的细节、相关链接。
+    细节来自 Markdown 正文，一个二级标题收成一条；标题前面的段落放在最上面 */
+import type { CollectionEntry } from 'astro:content';
+import { href } from '../../lib/url';
+import Mock, { mocks } from '../Mock.astro';
+
+interface Props {
+  entry: CollectionEntry<'scenarios'>;
+  related: { heading: string; links: { name: string; path: string }[] }[];
+}
+const { entry, related } = Astro.props;
+const story = entry.data.story!;
+const [intro, ...parts] = (entry.rendered?.html ?? '').split(/<h2[^>]*>(.*?)<\/h2>/s);
+const details = parts.flatMap((title, i) => (i % 2 === 0 ? [{ title, html: parts[i + 1] }] : []));
+const groups = related.filter(({ links }) => links.length > 0);
+---
+<section class="section tint">
+  <div class="wrap">
+    <h2>用之前，用之后</h2>
+    <div class="compare">
+      <div><h3>现在</h3><ul>{story.before.map((text) => <li>{text}</li>)}</ul></div>
+      <div class="after"><h3>以后</h3><ul>{story.after.map((text) => <li>{text}</li>)}</ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap two">
+    <div>
+      <h2>适合你吗</h2>
+      <h3>合适</h3>
+      <ul class="yes">{story.fit.map((text) => <li>{text}</li>)}</ul>
+      <h3>不合适</h3>
+      <ul class="no">{story.unfit.map((text) => <li>{text}</li>)}</ul>
+    </div>
+    <div>
+      <h2>你要准备什么</h2>
+      <ol>{story.prepare.map((text) => <li>{text}</li>)}</ol>
+    </div>
+  </div>
+</section>
+
+<section class="section tint">
+  <div class="wrap more">
+    <h2>想看细一点，点开</h2>
+    {intro.trim() && <div class="intro" set:html={intro} />}
+    {details.map(({ title, html }, i) => (
+      <details>
+        <summary><h3 set:html={title} /></summary>
+        <div class="prose">
+          <Fragment set:html={html} />
+          {i === 0 && entry.id in mocks && <figure><Mock id={entry.id} /><figcaption>界面为示意</figcaption></figure>}
+        </div>
+      </details>
+    ))}
+    {groups.length > 0 && (
+      <div class="related">
+        {groups.map(({ heading, links }) => <div><h3>{heading}</h3><ul>{links.map((link) => <li><a href={href(link.path)}>{link.name}</a></li>)}</ul></div>)}
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .section > .wrap > h2 { margin-bottom: 32px; text-align: center; }
+  ul, ol { padding: 0; list-style: none; }
+
+  .compare { display: grid; gap: 16px; max-width: 1040px; margin-inline: auto; }
+  .compare > div { padding: 26px 24px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+  .compare .after { border-color: #b5dcd8; background: #dff3f0; }
+  .compare h3 { margin-bottom: 10px; font-size: 22px; }
+  .compare li { padding-block: 12px; border-top: 1px solid rgb(10 37 64 / 10%); font-size: 17px; }
+
+  .two { display: grid; gap: 56px; max-width: 1168px; }
+  .two h2 { margin-bottom: 22px; font-size: clamp(26px, 2.6vw, 34px); }
+  .two h3 { margin-bottom: 4px; font-size: 18px; }
+  .two ul + h3 { margin-top: 22px; }
+  .two li { position: relative; padding: 8px 0 8px 38px; font-size: 17px; }
+  .two li::before { position: absolute; left: 0; top: 11px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--teal-text); color: #fff; font-size: 14px; font-weight: 600; line-height: 1; }
+  .yes li::before { content: '✓' / ''; }
+  .no li::before { content: '✕' / ''; background: #dde4e8; color: var(--muted); }
+  .two ol { counter-reset: n; }
+  .two ol li { counter-increment: n; }
+  .two ol li::before { content: counter(n); }
+
+  .more { max-width: 960px; }
+  .intro { margin: -16px 0 28px; color: var(--muted); text-align: center; }
+  details { border-top: 1px solid #cddcdf; }
+  details:last-of-type { border-bottom: 1px solid #cddcdf; }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 4px; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary h3 { font-size: 19px; }
+  summary::after { content: '' / ''; flex: none; width: 11px; height: 11px; margin-right: 6px; border: solid var(--teal-text); border-width: 0 2px 2px 0; transform: translateY(-3px) rotate(45deg); transition: transform .25s; }
+  [open] > summary::after { transform: translateY(3px) rotate(225deg); }
+  details .prose { max-width: none; padding: 0 4px 26px; }
+  figure { max-width: 560px; margin: 24px 0 0; }
+  figcaption { margin-top: 10px; color: var(--muted); font-size: 13px; }
+  .related { display: flex; flex-wrap: wrap; gap: 24px 64px; margin-top: 44px; }
+  .related h3 { font-size: 18px; }
+  .related a { display: inline-block; padding-block: 6px; }
+
+  @media (min-width: 760px) {
+    .compare { grid-template-columns: 1fr 1fr; gap: 20px; }
+    .compare > div { padding: 34px 40px; }
+    .two { grid-template-columns: 1.15fr 1fr; gap: 72px; }
+  }
+</style>

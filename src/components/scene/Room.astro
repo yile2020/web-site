@@ -1,0 +1,34 @@
+---
+/** 房间：墙、窗、地面，墙上挂着公司的招牌。比画面宽，镜头左右移也不会露边 */
+import { ink } from './parts';
+import Logo from './Logo.astro';
+interface Props {
+  id: string;
+  /** 盆栽放在哪里，部件名是 plant */
+  plant?: number;
+}
+const { id, plant } = Astro.props;
+---
+<g>
+  <linearGradient id={`${id}-wall`} x2="0" y2="1"><stop stop-color="#f1f9f8" /><stop offset="1" stop-color="#cfe6e4" /></linearGradient>
+  <rect x="-400" y="-300" width="1800" height="740" fill={`url(#${id}-wall)`} />
+  <g class="far">
+    {[-250, 610, 960].map((x) => (
+      <g transform={`translate(${x} 74)`}>
+        <rect width="236" height="170" rx="16" fill="#fff" /><rect x="8" y="8" width="220" height="154" rx="10" fill="#bfe3e4" />
+        <path d="M8 118h26v-34h30v20h22V62h34v44h20V78h30v32h24v-18h34V152q0 10-10 10H18Q8 162 8 152Z" fill="#8fc6c9" /><path d="M118 8V162M8 60H228" stroke="#fff" stroke-width="6" />
+        <path d="M30 8L8 40V60L46 8Z" fill="#fff" opacity=".5" />
+      </g>
+    ))}
+    <Logo kind="full" x={392} y={84} width={196} color="#0a5e63" opacity={0.2} />
+  </g>
+  <rect x="-400" y="430" width="1800" height="400" fill="#a9d1cf" /><rect x="-400" y="424" width="1800" height="8" fill="#fff" opacity=".75" />
+  {plant !== undefined && (
+    <g data-p="plant" transform={`translate(${plant} 440)`}>
+      <ellipse cy="1" rx="40" ry="6" fill={ink} opacity=".12" />
+      <path d="M0-44C-6-80-34-96-44-92C-46-72-28-52 0-44ZM0-44C6-88 34-108 46-104C48-80 30-56 0-44ZM0-44C-14-92-4-128 4-134C16-122 18-86 0-44Z" fill="#2f9c8f" /><path d="M0-44C6-88 34-108 46-104C48-80 30-56 0-44Z" fill="#00796d" />
+      <path d="M-26-46H26L20-5Q19 0 14 0H-14Q-19 0-20-5Z" fill="#fff" /><path d="M8-46H26L20-5Q19 0 14 0H2Q9-20 8-46Z" fill={ink} opacity=".1" />
+    </g>
+  )}
+  <path d="M-400 470H1400" stroke={ink} stroke-opacity=".06" stroke-width="3" />
+</g>

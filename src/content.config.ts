@@ -31,6 +31,18 @@ const scenarios = defineCollection({
     approach: z.string(),
     deliverables: z.string(),
     acceptance: z.string(),
+    /** 详情页上半部分。正文写细节，一个二级标题收成一条，点开才看 */
+    story: z.object({
+      /** 静态画面的说明，给读屏和搜索引擎 */
+      picture: z.string(),
+      /** 动画每一幕的一句话，和 src/scripts/scenes/ 里的幕数一致 */
+      steps: z.array(z.object({ title: z.string(), text: z.string() })).min(5).max(6),
+      before: z.array(z.string()).length(3),
+      after: z.array(z.string()).length(3),
+      fit: z.array(z.string()).min(1),
+      unfit: z.array(z.string()).min(1),
+      prepare: z.array(z.string()).min(1),
+    }).optional(),
   }),
 });
 

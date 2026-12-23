@@ -1,0 +1,36 @@
+---
+/** 资料柜，三个抽屉都能拉开。原点在底部中间，158 × 236。
+    纸放进 d1、d2、d3 三个插槽：往下移，过了抽屉口的部分就看不见，像是收进去了 */
+import { ink } from './parts';
+import Logo from './Logo.astro';
+interface Props { id: string; x: number; y: number }
+const { id, x, y } = Astro.props;
+const drawers = [[1, -176], [2, -120], [3, -64]] as const;
+const tabs = ['#f0a93b', '#7fd1ca', '#fff'];
+---
+<g data-p={id} transform={`translate(${x} ${y})`}>
+  <g class="cab">
+    <ellipse cy="2" rx="96" ry="9" fill={ink} opacity=".13" />
+    <rect x="-79" y="-236" width="158" height="232" rx="13" fill="#006b62" /><path d="M56-236H66Q79-236 79-223V-17Q79-4 66-4H56Z" fill={ink} opacity=".16" />
+    <rect x="-62" y="-6" width="20" height="9" rx="3" fill={ink} /><rect x="42" y="-6" width="20" height="9" rx="3" fill={ink} />
+    <rect x="-68" y="-227" width="136" height="43" rx="7" fill="#fff" /><Logo x={-61} y={-217} width={23} /><text x="13" y="-196" text-anchor="middle" font-size="28" font-weight="600" fill="#00594f">资料柜</text>
+  </g>
+  {[...drawers].reverse().map(([n, top]) => (
+    <g class="cab">
+      <rect x="-68" y={top} width="136" height="50" fill="#00433d" />
+      <g class={`in${n}`} transform="translate(0 20)" visibility="hidden">
+        {tabs.map((color, i) => <path d={`M${-52 + i * 36} ${top + 20}V${top - 3}q0-5 5-5h20q5 0 5 5V${top + 20}Z`} fill={color} />)}
+      </g>
+      <g class={`dr${n}`}>
+        <rect x="-68" y={top} width="136" height="50" rx="6" fill="#19a99c" /><path d={`M-68 ${top + 6}q0-6 6-6H62q6 0 6 6v3H-68Z`} fill="#fff" opacity=".28" />
+        <rect x="-22" y={top + 20} width="44" height="10" rx="5" fill="#fff" /><rect x="-22" y={top + 26} width="44" height="4" rx="2" fill={ink} opacity=".18" />
+      </g>
+    </g>
+  ))}
+  {drawers.map(([n, top]) => (
+    <Fragment>
+      <clipPath id={`${id}-d${n}`}><path d={`M-90-500H90V${top + 21}H-90Z`} /></clipPath>
+      <g clip-path={`url(#${id}-d${n})`}>{n === 1 ? <slot name="d1" /> : n === 2 ? <slot name="d2" /> : <slot name="d3" />}</g>
+    </Fragment>
+  ))}
+</g>

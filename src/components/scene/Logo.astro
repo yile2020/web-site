@@ -1,0 +1,13 @@
+---
+/** 动画里的公司 logo，直接取 logo/ 里的原图，换 logo 时跟着变。
+    full 是图形加文字，mark 只有双帆；color 不写就用原色 */
+import full from '../../../logo/horizontal/svg/horizontal-color.svg?raw';
+import mark from '../../../logo/mark/svg/mark-color.svg?raw';
+interface Props { kind?: 'full' | 'mark'; x: number; y: number; width: number; color?: string; opacity?: number }
+const { kind = 'mark', x, y, width, color, opacity } = Astro.props;
+const source = kind === 'full' ? full : mark;
+const [left, top, w] = source.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
+const inner = source.replace(/^[\s\S]*?<\/title>|<\/svg>\s*$/g, '');
+const scale = width / w;
+---
+<g transform={`translate(${x - left * scale} ${y - top * scale}) scale(${scale.toFixed(4)})`} opacity={opacity} set:html={color ? inner.replace(/fill="[^"]+"/g, `fill="${color}"`) : inner} />

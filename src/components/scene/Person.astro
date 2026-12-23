@@ -1,0 +1,112 @@
+---
+/** 讲解动画里的人物。原点在两脚中间，站直高约 228。
+    关节都以自己的原点为轴：手臂 0 度垂下，正数往外抬，负数往里收，左右两边写法一样。
+    动画用到的类名在 scripts/scenes/kit.ts 里 */
+import { ink, skin as skins, type Hair, type Mood, type Outfit } from './parts';
+interface Props {
+  id: string;
+  x?: number;
+  y?: number;
+  scale?: number;
+  hair?: Hair;
+  hairColor?: string;
+  skin?: keyof typeof skins;
+  outfit?: Outfit;
+  cloth: string;
+  mood?: Mood;
+  glasses?: boolean;
+  headset?: boolean;
+  /** 上臂和前臂的角度：[左上, 左前, 右上, 右前] */
+  arms?: [number, number, number, number];
+  /** 坐在桌子后面、或只露出上半身时不画腿 */
+  legs?: boolean;
+  hidden?: boolean;
+}
+const { id, x = 0, y = 0, scale = 1, hair = 'short', hairColor = '#22303f', skin = 'light', outfit = 'polo', cloth, mood = 'smile', glasses, headset, arms = [6, -8, 6, -8], legs = false, hidden } = Astro.props;
+const tone = skins[skin];
+const long = outfit !== 'polo';
+const back: Partial<Record<Hair, string>> = {
+  bob: 'M-42-6C-47-58 47-58 42-6L45 24C45 35 33 37 26 31H-26C-33 37-45 35-45 24Z',
+  pony: 'M-39-4C-43-52 43-52 39-4L36 12H-36ZM28-34C54-44 66-14 56 12C52 26 44 32 40 24C46 4 42-10 28-18Z',
+  bun: 'M-39-4C-43-54 43-54 39-4L36 12H-36ZM-17-50a17 15 0 1 0 34 0a17 15 0 1 0-34 0Z',
+};
+const front: Record<Hair, string> = {
+  short: 'M-37 0C-43-36-22-52 6-51C30-50 43-32 37 0C36-8 33-15 29-21C16-18 4-22-6-31C-12-20-22-16-31-13C-34-9-36-5-37 0Z',
+  bob: 'M-38 6C-43-34-24-49 1-49C27-49 42-32 38 6C36-8 32-18 24-25C8-14-16-12-30-17C-35-10-37-2-38 6Z',
+  pony: 'M-37 2C-42-34-22-49 2-49C27-49 41-32 37 2C35-9 31-18 24-25C10-16-14-18-24-27C-32-18-36-8-37 2Z',
+  bun: 'M-37 2C-42-34-22-49 2-49C27-49 41-32 37 2C35-9 32-17 26-23C14-32-6-32-20-24C-31-18-36-8-37 2Z',
+  gray: 'M-38 3C-43-18-39-33-27-39C-14-49 16-49 28-39C40-33 43-18 38 3C36-7 34-13 30-19C20-29-20-29-30-19C-34-13-36-7-38 3Z',
+  cap: 'M-38-10C-41-40-22-53 0-53S41-40 38-10C22-18-22-18-38-10Z',
+};
+const [al, fl, ar, fr] = arms;
+const on = (name: Mood) => (name === mood ? undefined : 'hidden');
+const sleeve = (rotate: number, fore: number, side: string) => ({ rotate, fore, side });
+---
+<g data-p={id} transform={`translate(${x} ${y})${scale === 1 ? '' : ` scale(${scale})`}`} visibility={hidden ? 'hidden' : undefined}>
+  {legs && [['ll', -15], ['lr', 15]].map(([name, at]) => (
+    <g transform={`translate(${at} -66)`}><g class={name as string}>
+      <path d="M0 0V54" stroke="#1c3550" stroke-width="23" stroke-linecap="round" />
+      <path d="M-12 66V58Q0 50 12 58V66Z" fill="#0a2540" /><path d="M-13 63H13V68H-13Z" fill="#fff" />
+    </g></g>
+  ))}
+  <g class="bd">
+    <path d="M-39-122C-39-142-27-150-13-152H13C27-150 39-142 39-122L36-58Q0-50-36-58Z" fill={cloth} />
+    <path d="M16-152C28-149 39-141 39-122L36-58Q25-55 13-54C24-84 26-122 16-152Z" fill={ink} opacity=".12" />
+    <path d="M-12-166H12V-150Q0-138-12-150Z" fill={tone.shade} />
+    {outfit === 'polo' && <path d="M-15-153L0-138L-9-129L-21-148ZM15-153L0-138L9-129L21-148Z" fill="#fff" opacity=".9" />}
+    {outfit === 'knit' && <path d="M-16-153Q0-134 16-153" fill="none" stroke={ink} stroke-opacity=".28" stroke-width="6" stroke-linecap="round" />}
+    {(outfit === 'suit' || outfit === 'vest') && (
+      <Fragment>
+        <path d="M-14-153L0-104L14-153L0-142Z" fill="#fff" />
+        {outfit === 'suit'
+          ? <path d="M-5-141H5L3-134L6-114L0-106L-6-114L-3-134Z" fill="#007a70" />
+          : <path d="M0-104V-56" stroke={ink} stroke-opacity=".3" stroke-width="2.500" />}
+        <path d="M-14-153L-1-104L-22-128ZM14-153L1-104L22-128Z" fill={ink} opacity=".16" />
+      </Fragment>
+    )}
+    <g transform="translate(0 -156)"><g class="hd"><g transform="translate(0 -34)">
+      {back[hair] && <path d={back[hair]} fill={hairColor} />}
+      <path d="M-36-5a7 9 0 1 0-2 17ZM36-5a7 9 0 1 1 2 17Z" fill={tone.shade} />
+      <path d="M-36-6C-36-32-20-43 0-43S36-32 36-6C36 20 19 37 0 37S-36 20-36-6Z" fill={tone.base} />
+      <g class="fc">
+        <ellipse cx="-22" cy="14" rx="7" ry="4" fill="#ec8b6c" opacity=".32" /><ellipse cx="22" cy="14" rx="7" ry="4" fill="#ec8b6c" opacity=".32" />
+        <g class="ey" fill={ink}>
+          {[-14, 14].map((cx) => <g transform={`translate(${cx} 0)`}><g class="eb"><ellipse rx="4.600" ry="5.800" /><circle cx="1.500" cy="-2.200" r="1.600" fill="#fff" /></g></g>)}
+        </g>
+        <path class="eh" visibility="hidden" d="M-20 2Q-14-6-8 2M8 2Q14-6 20 2" fill="none" stroke={ink} stroke-width="3.400" stroke-linecap="round" />
+        <g fill="none" stroke={hair === 'gray' ? '#7f8d98' : hairColor} stroke-width="3.400" stroke-linecap="round">
+          <g transform="translate(-14 -13)"><path class="bl" d="M-7 1Q0-3 7 0" /></g><g transform="translate(14 -13)"><path class="br" d="M-7 0Q0-3 7 1" /></g>
+        </g>
+        <path d="M0 5Q5 10-1 12" fill="none" stroke={tone.shade} stroke-width="2.600" stroke-linecap="round" />
+        <g fill="none" stroke={ink} stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round">
+          <path class="m-smile" visibility={on('smile')} d="M-9 19Q0 28 9 19" />
+          <path class="m-grin" visibility={on('grin')} d="M-11 18H11Q9 31 0 31T-11 18Z" fill="#8c2f2b" stroke="none" />
+          <ellipse class="m-ask" visibility={on('ask')} cy="23" rx="5" ry="6" fill="#8c2f2b" stroke="none" />
+          <path class="m-flat" visibility={on('flat')} d="M-7 22H7" />
+          <path class="m-sad" visibility={on('sad')} d="M-9 26Q0 17 9 26" />
+          <path class="m-tired" visibility={on('tired')} d="M-10 24q5-6 10-1t10-1" />
+          <path class="m-cross" visibility={on('cross')} d="M-8 25Q1 19 9 22" />
+        </g>
+        {glasses && <g fill="none" stroke={ink} stroke-width="2.600"><circle cx="-14" cy="0" r="11.500" fill="#fff" fill-opacity=".25" /><circle cx="14" cy="0" r="11.500" fill="#fff" fill-opacity=".25" /><path d="M-2.500 0Q0-2 2.500 0" /></g>}
+      </g>
+      <path d={front[hair]} fill={hairColor} />
+      {hair === 'cap' && <path d="M-40-12Q0-32 40-12Q46-4 34-6Q0-18-34-6Q-46-4-40-12Z" fill={ink} opacity=".45" />}
+      {headset && (
+        <g><path d="M-39-2C-42-62 42-62 39-2" fill="none" stroke={ink} stroke-width="6" />
+        <rect x="-47" y="-9" width="14" height="27" rx="7" fill={ink} /><rect x="33" y="-9" width="14" height="27" rx="7" fill={ink} />
+        <path d="M-40 16Q-38 32-20 32" fill="none" stroke={ink} stroke-width="3" /><rect x="-23" y="28" width="11" height="8" rx="4" fill="#22ddcb" /></g>
+      )}
+    </g></g></g>
+    {[sleeve(al, fl, 'l'), sleeve(ar, fr, 'r')].map(({ rotate, fore, side }) => (
+      <g transform={`translate(${side === 'l' ? -33 : 33} -136)${side === 'l' ? '' : ' scale(-1 1)'}`}><g class={`a${side}`} transform={`rotate(${rotate})`}>
+        <g transform="translate(0 33)"><g class={`f${side}`} transform={`rotate(${fore})`}>
+          <path d="M0 0V24" stroke={long ? cloth : tone.base} stroke-width="15" stroke-linecap="round" />
+          {long && <path d="M-7.500 24H7.500" stroke="#fff" stroke-width="5" />}
+          <circle cy="35" r="10" fill={tone.base} /><path d="M7 28q7 1 6 8" fill="none" stroke={tone.base} stroke-width="6" stroke-linecap="round" />
+        </g></g>
+        <path d={long ? 'M0 0V32' : 'M0 0V24'} stroke={cloth} stroke-width="20" stroke-linecap="round" />
+        <path d={long ? 'M0 0V32' : 'M0 0V24'} stroke={ink} stroke-opacity=".1" stroke-width="20" stroke-linecap="round" />
+      </g></g>
+    ))}
+  </g>
+</g>

@@ -1,63 +1,285 @@
 ---
+import { getEntry } from 'astro:content';
 import { questions } from '../data/questions';
 import { href } from '../lib/url';
-const total = String(questions.length).padStart(2, '0');
+import QuestionWidget from './QuestionWidget.astro';
+import SectionHead from './SectionHead.astro';
+
+const last = questions.length - 1;
+const twoDigits = (n: number) => String(n).padStart(2, '0');
+
+/** 卡片下方写文章标题；指向合作方式页的，那里是「常见问答」 */
+async function source(path: string) {
+  const [, collection, id] = path.split('/');
+  if (collection === 'guides' || collection === 'scenarios') return (await getEntry(collection, id!))!.data.title;
+  return '常见问答';
+}
+const cards = await Promise.all(questions.map(async (question) => ({ ...question, source: await source(question.path) })));
+
+/** 进度航迹上的点，t 从 0 到 1 */
+const point = (t: number) => [t * 440, 50 - 44 * t ** 1.9].map((value) => value.toFixed(1)).join(' ');
+const rail = `M${Array.from({ length: 41 }, (_, i) => point(i / 40)).join('L')}`;
+const dots = questions.map((_, i) => point(i / last).split(' '));
 ---
-<div class="questions">
-  <ul class="track">
-    {questions.map(({ topic, text, path }, i) => (
-      <li>
-        <p class="meta"><span>{topic}</span><span>{String(i + 1).padStart(2, '0')}</span></p>
-        <h3><a class="cover" href={href(path)}>{text[0]}<br />{text[1]}</a></h3>
-        <span class="arrow" aria-hidden="true">看回答</span>
-      </li>
-    ))}
-  </ul>
-  <div class="controls">
-    <button type="button" class="prev" aria-label="上一个问题">←</button>
-    <p aria-hidden="true"><b class="current">01</b> / {total}</p>
-    <button type="button" class="next" aria-label="下一个问题">→</button>
+<section class="section deep questions">
+  <div class="stage">
+    <svg class="trails" viewBox="0 0 1000 600" preserveAspectRatio="none" fill="none" stroke="#22DDCB" aria-hidden="true">
+      <path d="M0 520C380 520 700 400 1000 130" stroke-opacity=".28" vector-effect="non-scaling-stroke" />
+      <path d="M0 548C400 548 720 440 1000 190" stroke-opacity=".13" vector-effect="non-scaling-stroke" />
+    </svg>
+    <div class="wrap"><SectionHead title="你可能也在想这些" text="挑一个点开，每张都有对应的回答。" /></div>
+    <ul class="track">
+      {cards.map(({ id, topic, text, answer, path, source }, i) => (
+        <li>
+          <p class="meta"><span>{topic}</span><span>{twoDigits(i + 1)}</span></p>
+          <h3><a class="cover" href={href(path)}>{text[0]}<br />{text[1]}</a></h3>
+          <p class="answer">{answer}</p>
+          <QuestionWidget {id} />
+          <p class="foot"><small>{source}</small><span class="arrow" aria-hidden="true">看回答</span></p>
+        </li>
+      ))}
+    </ul>
+    {/* 没有脚本时按钮没用，由脚本打开 */}
+    <div class="controls" hidden>
+      <button type="button" class="prev" aria-label="上一个问题">←</button>
+      <div class="rail" aria-hidden="true">
+        <svg viewBox="-6 0 452 58" fill="none">
+          <path d={rail} stroke="#33506a" stroke-width="2" />
+          {dots.map(([x, y]) => <circle cx={x} cy={y} r="3" fill="#06182b" stroke="#5d7488" stroke-width="1.5" />)}
+        </svg>
+        <div class="sailed">
+          <svg viewBox="-6 0 452 58" fill="#22DDCB">
+            <path class="line" d={rail} fill="none" stroke="#22DDCB" stroke-width="2.5" />
+            {dots.map(([x, y]) => <circle cx={x} cy={y} r="3.5" />)}
+          </svg>
+        </div>
+        <svg viewBox="-6 0 452 58">
+          <g class="boat"><g transform="translate(-17 -36) scale(.56)"><path d="M34 4C50 14 56 27 55 40Q46 46 34 47Z" fill="#fff" /><path d="M27 17C17 26 10 36 7 46Q17 49 27 47Z" fill="#22DDCB" /></g></g>
+        </svg>
+      </div>
+      <p aria-hidden="true"><b class="current">01</b> / {twoDigits(questions.length)}</p>
+      <button type="button" class="next" aria-label="下一个问题">→</button>
+      <p class="status sr-only" role="status"></p>
+    </div>
   </div>
-</div>
+</section>
 
 <script>
-  // 滑动靠 CSS 滚动吸附；这里只做前后按钮和页码
-  const root = document.querySelector<HTMLElement>('.questions')!;
-  const track = root.querySelector<HTMLElement>('.track')!;
+  // 两种形态。默认是左右滑动，靠 CSS 滚动吸附，这里只管按钮和页码。
+  // 屏幕够大时加上 pin：整块停住，页面往下滚，卡片沿一条上扬的弧线转过来。滚动始终是浏览器自己的，这里只按滚到哪里摆卡片
+  const section = document.querySelector<HTMLElement>('.questions')!;
+  const find = <T extends Element = HTMLElement>(selector: string) => section.querySelector<T>(selector)!;
+  const stage = find('.stage');
+  const track = find('.track');
   const cards = [...track.children] as HTMLElement[];
-  const prev = root.querySelector<HTMLButtonElement>('.prev')!;
-  const next = root.querySelector<HTMLButtonElement>('.next')!;
-  const current = root.querySelector('.current')!;
+  const last = cards.length - 1;
+  const prev = find('.prev');
+  const next = find('.next');
+  const current = find('.current');
+  const status = find('.status');
+  const sailed = find('.sailed');
+  const line = find<SVGPathElement>('.line');
+  const boat = find<SVGGElement>('.boat');
+
+  const roomy = matchMedia('(min-width: 900px) and (min-height: 620px) and (prefers-reduced-motion: no-preference)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value));
+
+  let pinned = false;
+  /** 当前这张 */
   let index = 0;
+  /** 停住时转到哪里，两张之间是小数 */
+  let position = 0;
+  let frame = 0;
+  let before = 0;
+  /** 按钮要去的那张，连着点时从它往下数；转到了就清掉 */
+  let heading: number | undefined;
+  /** 这一块是不是占着屏幕中间。改窗口大小时排版先变，所以要记着变之前的 */
+  let covering = false;
+  let settling = 0;
+  let saying = 0;
+  let width = innerWidth;
 
-  const offset = (card: HTMLElement) => card.offsetLeft - cards[0]!.offsetLeft;
-
-  function update() {
-    index = cards.reduce((best, card, i) =>
-      Math.abs(offset(card) - track.scrollLeft) < Math.abs(offset(cards[best]) - track.scrollLeft) ? i : best, 0);
+  function setCurrent(value: number) {
+    index = value;
     current.textContent = String(index + 1).padStart(2, '0');
     cards.forEach((card, i) => card.classList.toggle('active', i === index));
     prev.setAttribute('aria-disabled', String(index === 0));
-    next.setAttribute('aria-disabled', String(index === cards.length - 1));
+    next.setAttribute('aria-disabled', String(index === last));
   }
 
-  function go(step: number) {
-    const card = cards[index + step];
-    if (!card) return;
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    track.scrollTo({ left: offset(card), behavior: reduced ? 'instant' : 'smooth' });
+  function go(to: number, behavior: ScrollBehavior = reduced.matches ? 'instant' : 'smooth') {
+    if (pinned) {
+      const top = section.getBoundingClientRect().top + scrollY;
+      scrollTo({ top: top + ((section.offsetHeight - stage.offsetHeight) * to) / last, behavior });
+    } else {
+      track.scrollTo({ left: offset(cards[to]!), behavior });
+    }
   }
 
-  prev.addEventListener('click', () => go(-1));
-  next.addEventListener('click', () => go(1));
-  track.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
-  addEventListener('resize', update);
-  update();
+  function step(by: number) {
+    const to = (heading ?? index) + by;
+    if (!cards[to]) return;
+    if (pinned) heading = to;
+    go(to);
+    status.textContent = `第 ${to + 1} 个，共 ${cards.length} 个：${cards[to].querySelector('h3')!.textContent}`;
+    // 读屏念完就清掉，免得之后滚到别的卡，这里还是旧的
+    clearTimeout(saying);
+    saying = window.setTimeout(() => (status.textContent = ''), 3000);
+  }
+
+  // —— 左右滑动 ——
+  const offset = (card: HTMLElement) => card.offsetLeft - cards[0]!.offsetLeft;
+
+  function readTrack() {
+    if (pinned) return;
+    const distance = (card: HTMLElement) => Math.abs(offset(card) - track.scrollLeft);
+    setCurrent(cards.reduce((best, card, i) => (distance(card) < distance(cards[best]!) ? i : best), 0));
+  }
+
+  // —— 停住转动 ——
+  /** 按页面滚到哪里算出该转到哪张，每张在中间停一会儿 */
+  function target() {
+    const scrolled = clamp(-section.getBoundingClientRect().top / (section.offsetHeight - stage.offsetHeight)) * last;
+    const from = Math.floor(scrolled);
+    const turn = clamp((scrolled - from - 0.22) / 0.56);
+    return from + turn * turn * (3 - 2 * turn);
+  }
+
+  function paint() {
+    const radius = Math.max(1050, innerWidth * 0.78);
+    cards.forEach((card, i) => {
+      const away = i - position;
+      const distance = Math.abs(away);
+      // 转出画面的只是透明，仍能用 Tab 走到，走到就转过来
+      const d = clamp(away, -2.6, 2.6);
+      const angle = d * 0.5;
+      const x = radius * Math.sin(angle);
+      const y = -46 * d - 10 * d * Math.abs(d);
+      const z = radius * (1 - Math.cos(angle)) * 0.9;
+      card.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${((-angle * 180) / Math.PI).toFixed(2)}deg) rotateZ(${(-2.2 * d).toFixed(2)}deg)`;
+      card.style.zIndex = String(20 - Math.round(distance * 4));
+      card.style.setProperty('--dim', (clamp(distance) * 0.24 + clamp(distance - 1) * 0.45).toFixed(3));
+      card.classList.toggle('away', distance >= 2.6);
+    });
+
+    const length = line.getTotalLength();
+    const here = line.getPointAtLength((length * position) / last);
+    const ahead = line.getPointAtLength((length * position) / last + 4);
+    const tilt = Math.atan2(ahead.y - here.y, Math.max(ahead.x - here.x, 0.1)) * 30;
+    boat.style.transform = `translate(${here.x.toFixed(1)}px, ${here.y.toFixed(1)}px) rotate(${tilt.toFixed(1)}deg)`;
+    // 走过的一段：外层往左移、里层往右移，露出来的正好到船的位置
+    const hidden = 100 - ((here.x + 10) / 452) * 100;
+    sailed.style.transform = `translateX(${(-hidden).toFixed(2)}%)`;
+    (sailed.firstElementChild as SVGElement).style.transform = `translateX(${hidden.toFixed(2)}%)`;
+
+    const nearest = Math.round(position);
+    if (nearest !== index) setCurrent(nearest);
+    if (Math.abs(position - nearest) < 0.3 && section.getBoundingClientRect().top < innerHeight / 2) cards[nearest]!.classList.add('play');
+  }
+
+  /** 跟着滚动转，稍微滞后一点，停下来就不再算 */
+  function follow(now: number) {
+    const goal = target();
+    position += (goal - position) * (1 - 0.84 ** (clamp(now - before, 0, 100) / 16.7));
+    before = now;
+    if (Math.abs(goal - position) < 0.001) position = goal;
+    paint();
+    if (position === goal) heading = undefined;
+    frame = position === goal ? 0 : requestAnimationFrame(follow);
+  }
+
+  function wake() {
+    if (!pinned || frame) return;
+    before = performance.now();
+    frame = requestAnimationFrame(follow);
+  }
+
+  // —— 两种形态互相切换，停在同一张 ——
+  function setPinned(value: boolean) {
+    if (value === pinned) return;
+    const at = index;
+    pinned = value;
+    section.classList.toggle('pin', pinned);
+    if (pinned) {
+      if (covering) go(at, 'instant');
+      position = target();
+      paint();
+    } else {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      heading = undefined;
+      for (const card of cards) {
+        card.setAttribute('style', 'transition: none');
+        card.classList.remove('away', 'play');
+        void card.offsetWidth; // 直接换到新位置，不从转动的位置飞过去
+        card.removeAttribute('style');
+      }
+      if (covering) section.scrollIntoView({ block: 'start', behavior: 'instant' });
+      go(at, 'instant');
+    }
+  }
+
+  function look() {
+    if (settling) return;
+    const { top, bottom } = section.getBoundingClientRect();
+    covering = top < innerHeight / 2 && bottom > innerHeight / 2;
+  }
+
+  function resize() {
+    clearTimeout(settling);
+    settling = window.setTimeout(() => {
+      settling = 0;
+      look();
+    }, 200);
+    // 只看宽度：平板滚动时地址栏收起会改变高度，这时不能动页面。跨过切换尺寸的，由下面 roomy 的 change 处理
+    if (pinned && roomy.matches && covering && innerWidth !== width) go(index, 'instant');
+    width = innerWidth;
+    if (pinned) wake();
+    else readTrack();
+  }
+
+  prev.addEventListener('click', () => step(-1));
+  next.addEventListener('click', () => step(1));
+  track.addEventListener('scroll', () => requestAnimationFrame(readTrack), { passive: true });
+  addEventListener('scroll', () => {
+    look();
+    wake();
+  }, { passive: true });
+  addEventListener('resize', resize);
+  roomy.addEventListener('change', () => setPinned(roomy.matches));
+  addEventListener('beforeprint', () => setPinned(false));
+  addEventListener('afterprint', () => setPinned(roomy.matches));
+  cards.forEach((card, i) => {
+    // 点旁边的卡先转过来，点面前这张才打开；按住 Ctrl 等新开标签的照常
+    card.addEventListener('click', (event) => {
+      if (!pinned || i === index || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      go(i);
+    });
+    card.addEventListener('focusin', (event) => {
+      if (pinned && (event.target as Element).matches(':focus-visible')) go(i);
+    });
+  });
+
+  section.classList.add('ready');
+  find('.controls').hidden = false;
+  setCurrent(0);
+  // 刷新或后退时，浏览器可能已经按停住时的高度滚到了原处。这一块变高后浏览器会跟着挪，让它别挪
+  const root = document.documentElement;
+  if (performance.getEntriesByType('navigation').some((entry) => (entry as PerformanceNavigationTiming).type !== 'navigate')) {
+    root.style.overflowAnchor = 'none';
+    setTimeout(() => root.style.removeProperty('overflow-anchor'), 300);
+  }
+  setPinned(roomy.matches);
+  readTrack();
+  look();
 </script>
 
 <style>
   /* 手机上卡片居中；宽屏从内容区左边开始，右边露出后面几张 */
   .questions { --card: min(540px, 100vw - 64px); --start: calc(50% - var(--card) / 2); }
+  .trails { display: none; }
   .track {
     position: relative;
     display: flex;
@@ -69,37 +291,101 @@ const total = String(questions.length).padStart(2, '0');
     scroll-padding-left: var(--start);
     scrollbar-color: #3b5268 transparent;
   }
-  :global(.js) .track { scrollbar-width: none; }
+  .ready .track { scrollbar-width: none; }
   li {
     position: relative;
     flex: none;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
     width: var(--card);
-    min-height: 380px;
-    padding: 28px;
+    min-height: 500px;
+    padding: 22px 18px;
     border-radius: 20px;
     background: var(--paper);
     color: var(--ink);
     scroll-snap-align: start;
-    transition: transform .3s;
   }
-  /* 有脚本时，两侧的卡片压暗一档，突出当前这张 */
-  :global(.js) li:not(:global(.active), :focus-within) { background: #c3d0d6; transform: translateY(10px); }
-  .meta { display: flex; justify-content: space-between; font-size: 14px; }
-  h3 { font-size: clamp(27px, 3vw, 38px); }
-  .arrow { font-weight: 500; }
-  li a.cover::before { border-radius: 20px; }
-  .controls { display: none; align-items: center; justify-content: center; gap: 24px; margin-top: 20px; }
-  :global(.js) .controls { display: flex; }
+  li :global(a.cover)::before { border-radius: inherit; }
+  li :global(a.cover:focus-visible)::before { outline-color: var(--teal-bright); }
+  .meta { display: flex; justify-content: space-between; color: var(--teal-text); font-size: 14px; font-weight: 600; }
+  .meta span + span { color: #5f7181; font-variant-numeric: tabular-nums; }
+  h3 { margin-top: 10px; font-size: clamp(24px, 1.9vw, 34px); }
+  .answer { margin: 10px 0 18px; color: var(--muted); font-size: 15.5px; line-height: 1.65; }
+  .foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; }
+  .foot small { color: var(--muted); font-size: 13px; line-height: 1.5; text-wrap: balance; }
+  .foot .arrow { flex: none; color: var(--teal-text); font-weight: 600; }
+
+  .controls:not([hidden]) { display: flex; align-items: center; justify-content: center; gap: 24px; margin-top: 20px; }
   .controls b { color: #fff; font-size: 24px; font-weight: 500; }
-  .controls p { min-width: 4.6em; color: var(--on-deep); font-size: 14px; text-align: center; font-variant-numeric: tabular-nums; }
-  button { width: 48px; height: 48px; border: 1px solid #5d7488; border-radius: 50%; background: none; color: #fff; font: inherit; font-size: 18px; cursor: pointer; }
+  .controls p[aria-hidden] { min-width: 4.6em; color: var(--on-deep); font-size: 14px; text-align: center; font-variant-numeric: tabular-nums; }
+  .rail { display: none; }
+  button { width: 48px; height: 48px; border: 1px solid #5d7488; border-radius: 50%; background: var(--deep); color: #fff; font: inherit; font-size: 18px; cursor: pointer; }
   button:hover { border-color: var(--teal-bright); color: var(--teal-bright); }
   button[aria-disabled='true'] { opacity: .4; cursor: default; }
+
+  /* 左右滑动时，两侧的卡片压暗一档，突出当前这张 */
+  .ready:not(.pin) li { transition: transform .3s; }
+  .ready:not(.pin) li:not(.active, :focus-within) { background: #c3d0d6; transform: translateY(10px); }
+
   @media (min-width: 760px) {
     .questions { --start: max(var(--gutter), 50% - 652px + var(--gutter)); }
-    li { min-height: 440px; padding: 36px; }
+    li { padding: 28px 32px 22px; }
   }
+
+  /* 停住转动 */
+  .pin { height: calc(100svh + 7 * 52vh); padding: 0; }
+  .pin .stage {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100svh;
+    padding-top: 68px;
+    overflow: clip; /* 用 hidden 的话，Tab 到旁边的卡片时浏览器会把里面横向滚走 */
+    background: radial-gradient(60% 55% at 50% 48%, #0b3a48, transparent 75%), var(--deep);
+  }
+  .pin .trails { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .pin .stage :global(.head) { margin: clamp(20px, 4.5vh, 48px) auto 0; }
+  .pin .track { flex: 1; display: block; min-height: 0; padding: 0; overflow: visible; perspective: 1500px; perspective-origin: 50% 46%; }
+  .pin li {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: clamp(560px, 48vw, 660px);
+    height: min(100% - 36px, 520px);
+    min-height: 0;
+    border-radius: 18px;
+    box-shadow: 0 30px 60px -30px rgb(0 0 0 / 60%);
+    backface-visibility: hidden;
+    will-change: transform;
+  }
+  .pin li::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--deep); opacity: var(--dim, 0); pointer-events: none; }
+  .pin li.away { opacity: 0; pointer-events: none; }
+  .pin .controls { position: relative; z-index: 20; gap: 22px; margin: 0 0 clamp(20px, 4vh, 44px); }
+  .pin .rail { position: relative; display: block; width: min(452px, 40vw); aspect-ratio: 452 / 58; }
+  .rail svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .sailed { position: absolute; inset: 0; overflow: hidden; }
+
+  /* 屏幕不高时，卡片改成左右两栏，矮一些 */
+  @media (max-height: 859.98px) {
+    .pin .stage :global(.head) { margin-top: 14px; }
+    .pin .stage :global(.head h2) { font-size: 28px; }
+    .pin .stage :global(.head p) { display: none; }
+    .pin .controls { margin-bottom: 12px; }
+    .pin li { display: grid; grid-template: auto auto 1fr auto / 5fr 8fr; column-gap: 28px; width: min(860px, 64vw); height: min(100% - 24px, 390px); padding: 22px 26px; }
+    .pin .meta { grid-column: 1 / -1; }
+    .pin h3 { font-size: 25px; }
+    .pin li :global(.widget) { grid-area: 2 / 2 / 5 / 3; margin-top: 12px; }
+    .pin .foot { grid-area: 4 / 1; }
+    .pin .foot small { display: none; }
+  }
+
+  /* 进场：深色舞台从两侧收着的圆角窗口展开到整屏。用一圈白色阴影当窗框，放大到画面外就看不见了 */
+  .pin .stage::after { content: ''; position: absolute; inset: 0; z-index: 30; border-radius: 48px; box-shadow: 0 0 0 20vw #fff; transform: scale(1.06); pointer-events: none; animation: open linear both; }
+  /* animation-timeline 要单独放在 @supports 里：和 animation 合在一起时，压缩后的写法浏览器不认 */
+  @supports (animation-timeline: view()) {
+    .pin { view-timeline-name: --questions; }
+    .pin .stage::after { animation-timeline: --questions; animation-range: entry 10% entry 95%; }
+  }
+  @keyframes open { from { transform: scaleX(.88); } }
 </style>

@@ -2,6 +2,8 @@
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { site } from '../site.config.ts';
+import { projectFeatures } from '../src/data/project-features.ts';
+import { questions } from '../src/data/questions.ts';
 import { absoluteUrl } from '../src/lib/url.ts';
 
 const live = process.argv.includes('--live');
@@ -105,6 +107,12 @@ async function checkPage(url: string, isNotFound = false) {
 }
 
 await Promise.all(pages.map((url) => checkPage(url)));
+
+// 首页问题卡的结论和开源项目的功能说明要直接写在 HTML 里，不靠脚本插入，搜索引擎和 AI 才读得到
+const home = text((await load(root)).body);
+for (const line of [...questions.map(({ answer }) => answer), ...projectFeatures.flatMap(({ title, text, caption }) => [title, text, caption])]) {
+  if (!home.includes(line.replace(/\s+/g, ''))) errors.push(`首页的 HTML 里缺少「${line}」`);
+}
 
 if (live) {
   const missing = absoluteUrl(`/missing-${Date.now()}/`);

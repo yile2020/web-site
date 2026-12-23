@@ -13,7 +13,7 @@ npm ci
 npm run dev        # 本地开发
 npm run typecheck  # 类型检查
 npm run build      # 构建到 dist/，每次清掉内容缓存，换 base 时正文链接才会更新
-npm run check      # 检查 dist：链接、标题、canonical、noindex、禁用词
+npm run check      # 检查 dist：链接、标题、canonical、noindex、禁用词、首页要写进 HTML 的文字
 npm run check -- --live   # 用同样的规则检查线上地址
 ```
 
@@ -27,8 +27,8 @@ npm run check -- --live   # 用同样的规则检查线上地址
 | 常见问答 | `src/content/faq/`，按 `group` 分组，`pending: true` 会显示「规则待确认」 |
 | 开源项目截图 | `src/assets/fastapi-react-admin/`，来自该仓库的 `docs/screenshots`，MIT 许可 |
 | 首页首屏文字、栏目页导语 | `src/pages/` |
-| 首页「你可能也在想这些」 | `src/data/questions.ts`，只链接到已有页面 |
-| 首页「开源项目」 | `src/components/OpenSource.astro`，截图在 `src/assets/fastapi-react-admin/`；换截图时要一起改镜头对准的点和框出的位置 |
+| 首页「你可能也在想这些」 | 标题和结论在 `src/data/questions.ts`，卡片里的小组件在 `src/components/QuestionWidget.astro`；只链接到已有页面，内容和文章保持一致 |
+| 首页「开源项目」 | 四项功能在 `src/data/project-features.ts`，版式在 `src/components/OpenSource.astro`，截图在 `src/assets/fastapi-react-admin/`；换截图时要一起改镜头对准的点和框出的位置 |
 | 场景卡片的示意图 | `src/components/Mock.astro`，按场景文件名对应，首页五张较细的在 `src/components/mocks/`；没有对应图的场景只显示文字 |
 | logo、图标、分享图 | `logo/`，网站构建时直接引用，不另存副本 |
 
@@ -70,9 +70,10 @@ npm run check -- --live   # 用同样的规则检查线上地址
 - 首页的服务和场景从 `src/content/` 按 `order` 读取，场景取前 5 个。加服务时在 `ServiceCards.astro` 按文件名补一张线条图，不补也能正常显示。
 - 脚本有六处：手机菜单、从链接打开对应问答，和首页的首屏航迹、项目页签、问题轮播、其他区块动画。关掉 JS 后内容和导航都还能用。
 - 首屏流动的航迹由 `src/scripts/hero-trails.ts` 画在画布上，离开画面就停；画不出来时显示 `Backdrop.astro` 里静态的线。
+- 问题区在宽 900、高 620 以上的屏幕上停住，卡片随页面滚动转过来；其他情况是左右滑动。滚动始终是浏览器自己的，脚本只按滚到哪里摆卡片。
 - 其他动画用 GSAP，只有首页加载，在 `src/scripts/sections.ts`：滚到时淡入一次、「开发」卡进度线走一次、服务卡柔光跟着鼠标。示意图和项目截图的动画是 CSS 写的，脚本只加类名来播放。起始状态都由脚本设，页面本身就是动画结束后的样子。
-- 开源项目窗口随滚动立起来和问答的展开过渡是纯 CSS，浏览器不支持就没有这个效果。不用 GSAP 的 ScrollTrigger：它加载时会打断锚点跳转和刷新后的滚动恢复。
-- 系统设为「减少动态效果」时全部停掉，也不下载 GSAP，首屏显示静态的航迹，轮换词停在第一个。
+- 开源项目窗口随滚动立起来、问题区进场和问答的展开过渡是纯 CSS，浏览器不支持就没有这个效果。不用 GSAP 的 ScrollTrigger：它加载时会打断锚点跳转和刷新后的滚动恢复。
+- 系统设为「减少动态效果」时全部停掉，也不下载 GSAP，首屏显示静态的航迹，轮换词停在第一个，问题区改成左右滑动。
 - 场景卡片里的界面是用 HTML 画的示意，不放客户名和业务数据。「开源项目」用的是项目仓库里的真实截图。
 
 ## 做这一版时的取舍

@@ -4,86 +4,22 @@ import dataPermission from '../assets/fastapi-react-admin/data-permission.webp';
 import deptImport from '../assets/fastapi-react-admin/dept-import.webp';
 import file from '../assets/fastapi-react-admin/file.webp';
 import workflowDesigner from '../assets/fastapi-react-admin/workflow-designer.webp';
-import type { IconName } from '../lib/icons';
+import { projectFeatures, type ProjectFeature } from '../data/project-features';
 import { href } from '../lib/url';
 import Button from './Button.astro';
 import Icon from './Icon.astro';
 
-interface Feature {
-  id: string;
-  icon: IconName;
-  title: string;
-  text: string;
-  image: ImageMetadata;
-  alt: string;
-  /** 镜头对准的点和放大倍数，坐标按截图宽 1100、高 660 算 */
-  aim: [x: number, y: number, scale: number];
-  /** 手机上窗口是方的，左右各切掉一截，需要另外对准时才写 */
-  narrowAim?: [x: number, y: number, scale: number];
-  /** 框出的位置：左、上、宽、高，坐标同上 */
-  frame: [number, number, number, number];
-  caption: string;
-}
-
-const features: Feature[] = [
-  {
-    id: 'workflow',
-    icon: 'flow',
-    title: '审批流程在页面上画',
-    text: '条件分支、会签、转交都有。',
-    image: workflowDesigner,
-    alt: 'fastapi-react-admin 的审批流程设计页：左边是带条件分支的请假流程图，右边设置审批人、多人审批方式和超时处理',
-    aim: [510, 322, 1.72],
-    frame: [326, 298, 173, 49],
-    caption: '请假超过 3 天，多一级审批',
-  },
-  {
-    id: 'permission',
-    icon: 'shield',
-    title: '数据权限管到每一行',
-    text: '谁能看哪些数据，按部门和角色定。',
-    image: dataPermission,
-    alt: '数据权限页：「部门及以下数据权限」里有两条规则，列出条件和连接方式',
-    aim: [742, 196, 1.55],
-    narrowAim: [608, 196, 1.55],
-    frame: [403, 214, 684, 58],
-    caption: '规则在界面上配，查询时由后端过滤',
-  },
-  {
-    id: 'import',
-    icon: 'table',
-    title: '导入表格前先检查一遍',
-    text: '哪一行有什么问题，确认了才写入。',
-    image: deptImport,
-    alt: '导入部门的预检结果：有问题的两行标红，写明原因',
-    aim: [836, 250, 1.95],
-    narrowAim: [768, 250, 1.7],
-    frame: [586, 294, 501, 44],
-    caption: '这两行有问题，写入前就标出来',
-  },
-  {
-    id: 'file',
-    icon: 'up',
-    title: '大文件断了能接着传',
-    text: '重新选同一个文件，只补没传完的。',
-    image: file,
-    alt: '文件管理页：右上角是上传按钮',
-    aim: [742, 200, 1.5],
-    narrowAim: [1055, 200, 1.5],
-    frame: [1019, 96, 72, 25],
-    caption: '从这里上传',
-  },
-];
+const images: Record<string, ImageMetadata> = { 'workflow-designer': workflowDesigner, 'data-permission': dataPermission, 'dept-import': deptImport, file };
 
 /** 让对准的点落在窗口中间，又不露出截图外面。edge 是窗口左右各切掉截图宽度的百分之几 */
-function camera([x, y, scale]: Feature['aim'], edge = 0) {
+function camera([x, y, scale]: ProjectFeature['aim'], edge = 0) {
   const shift = (center: number, size: number, cut: number) =>
     Math.min(cut, Math.max(100 - cut - 100 * scale, 50 - (center / size) * 100 * scale)).toFixed(2);
   return `translate(${shift(x, 1100, edge)}%, ${shift(y, 660, 0)}%) scale(${scale})`;
 }
 
 const share = (part: number, size: number) => `${((part / size) * 100).toFixed(2)}%`;
-const place = ([left, top, width, height]: Feature['frame']) =>
+const place = ([left, top, width, height]: ProjectFeature['frame']) =>
   `left:${share(left, 1100)};top:${share(top, 660)};width:${share(width, 1100)};height:${share(height, 660)}`;
 ---
 <article>
@@ -114,17 +50,17 @@ const place = ([left, top, width, height]: Feature['frame']) =>
     </svg>
     {/* 没有脚本时是一份普通列表，有脚本才变成页签 */}
     <ul class="features">
-      {features.map(({ id, icon, title, text }, i) => (
+      {projectFeatures.map(({ id, icon, title, text }, i) => (
         <li id={`tab-${id}`} class:list={{ on: i === 0 }}><Icon name={icon} /><p><b>{title}</b><span>{text}</span></p></li>
       ))}
     </ul>
     <figure>
       <div class="window"><i></i><i></i><i></i><span>真实界面</span></div>
       <div class="view">
-        {features.map(({ id, image, alt, aim, narrowAim = aim, frame, caption }, i) => (
+        {projectFeatures.map(({ id, alt, aim, narrowAim = aim, frame, caption }, i) => (
           <div id={`shot-${id}`} class:list={['shot', { on: i === 0 }]}>
             <div class="camera" style={`--aim:${camera(aim)};--narrow-aim:${camera(narrowAim, 20)}`}>
-              <Image src={image} widths={[800, 1200, image.width]} sizes="(min-width: 1000px) 1500px, 900px" {alt} />
+              <Image src={images[id]!} widths={[800, 1200, 1600]} sizes="(min-width: 1000px) 1500px, 900px" {alt} />
               <span class="frame" style={place(frame)}></span>
             </div>
             <p class="caption">{caption}</p>

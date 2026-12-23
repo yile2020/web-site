@@ -1,10 +1,16 @@
 ---
-/** 场景方案的界面示意，用 HTML 和 CSS 画。不放客户名和数字，免得被当成真实项目 */
-/** 场景文件名对应的示意图说明；没列在这里的场景不显示示意图 */
+/** 场景方案的界面示意，用 HTML 和 CSS 画。不放客户名和数字，免得被当成真实项目。
+    下面是场景文件名对应的说明；没列在这里的场景不显示示意图 */
 export const mocks: Record<string, string> = {
   'customer-service': '界面示意：客服收到提问，AI 起草回答并标出处，由人修改或确认后发出',
   'document-entry': '界面示意：左边是单据原件，右边是读出的字段，存疑的一项标为待核对',
   'legacy-system': '界面示意：老系统和新系统通过对接层交换数据，有编号对照、差异核对和断开提醒',
+  'contract-review': '界面示意：审核要点逐条对照合同，标出写明、缺少和被改过的条款',
+  'approval-flow': '界面示意：审批单按条件经过主管和财务，能看到现在停在哪一步',
+  inventory: '界面示意：手机扫码后登记入库，每次增减都关联单据',
+  'report-automation': '界面示意：每天自动汇总的报表，点合计能查到原始单据',
+  'device-data': '界面示意：设备数据曲线，断网的一段先存在现场，恢复后补传',
+  'multi-system': '界面示意：商城、仓库、财务三个系统的数据每天自动对账',
 };
 
 interface Props { id: string }
@@ -41,6 +47,61 @@ const { id } = Astro.props;
       <ul><li>编号对照</li><li>差异核对</li><li>断开提醒</li></ul>
     </div>
   )}
+  {id === 'contract-review' && (
+    <div class="rows">
+      <p>付款期限<span>已写明</span></p>
+      <p>违约责任<span class="bad">缺少</span></p>
+      <p>验收标准<span class="bad">和模板不同</span></p>
+      <p>争议解决<span>已写明</span></p>
+    </div>
+  )}
+  {id === 'approval-flow' && (
+    <div class="steps">
+      <ol><li class="done">提交</li><li class="done">主管</li><li class="now">财务</li><li>归档</li></ol>
+      <p>停在财务，超时会提醒</p>
+      <p class="actions"><span>退回</span><span class="on">同意</span></p>
+    </div>
+  )}
+  {id === 'inventory' && (
+    <div class="scan">
+      <svg viewBox="0 0 96 96" fill="none" aria-hidden="true">
+        <path d="M4 24V10a6 6 0 0 1 6-6h14M72 4h14a6 6 0 0 1 6 6v14M92 72v14a6 6 0 0 1-6 6H72M24 92H10a6 6 0 0 1-6-6V72" stroke="#00AFA0" stroke-width="4" stroke-linecap="round" />
+        <path d="M22 26v44M32 26v44M39 26v44M50 26v44M60 26v44M66 26v44M75 26v44" stroke="#0A2540" stroke-width="4" />
+        <path d="M12 48h72" stroke="#22DDCB" stroke-width="3" />
+      </svg>
+      <div class="rows"><p>动作<span>入库</span></p><p>货位<span>已扫码</span></p><p>单据<span>已关联</span></p></div>
+    </div>
+  )}
+  {id === 'report-automation' && (
+    <div class="chart">
+      <p>本月汇总<span>今天已更新</span></p>
+      <svg viewBox="0 0 280 96" fill="#9FDCD6" aria-hidden="true">
+        <path d="M0 95h280" stroke="#DBE6E8" stroke-width="2" />
+        <path d="M12 52h26v42H12zM58 38h26v56H58zM104 60h26v34h-26zM150 28h26v66h-26zM242 34h26v60h-26z" />
+        <path d="M196 12h26v82h-26z" fill="#007A70" />
+      </svg>
+      <p>点合计，查到原始单据<span>查看</span></p>
+    </div>
+  )}
+  {id === 'device-data' && (
+    <div class="chart">
+      <p>设备温度<span>只读</span></p>
+      <svg viewBox="0 0 280 96" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M108 4h68v88h-68z" fill="#FDF0D2" />
+        <path d="M2 66l26-14 26 8 26-22 28 10" stroke="#007A70" />
+        <path d="M108 48l22-14 24 12 22-16" stroke="#B9801A" stroke-dasharray="4 7" />
+        <path d="M176 30l26 14 26-18 26 10 24-16" stroke="#007A70" />
+      </svg>
+      <p>断网时先存现场<span>已补传</span></p>
+    </div>
+  )}
+  {id === 'multi-system' && (
+    <div class="systems">
+      <p class="node">商城</p><p class="node">仓库</p><p class="node">财务</p>
+      <p class="sum">每天自动对账</p>
+      <div class="rows"><p>订单和出库<span>一致</span></p><p>出库和收款<span class="bad">有差异，待查</span></p></div>
+    </div>
+  )}
 </div>
 
 <style>
@@ -75,5 +136,29 @@ const { id } = Astro.props;
   .link::before { content: ''; position: absolute; inset: 50% 0 auto; border-top: 2px dashed var(--teal); }
   .link span { position: relative; display: block; padding: 3px 10px; border-radius: 999px; background: var(--teal-text); color: #fff; font-size: 12px; }
   .flow ul { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 0; list-style: none; }
+  .rows p, .chart p { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .rows p { padding-block: 7px; border-bottom: 1px solid var(--line); }
+  .rows p:last-child { border: 0; }
+  .rows span, .chart span { flex: none; padding: 0 10px; border-radius: 6px; background: #ddf0ee; color: #006a61; font-size: 12px; }
+  .rows .bad { background: #fdf0d2; color: #7a4b00; }
+
+  .steps { display: grid; gap: 14px; }
+  .steps ol { display: grid; grid-template-columns: repeat(4, 1fr); padding: 0; list-style: none; font-size: 13px; text-align: center; }
+  .steps li { position: relative; padding-top: 26px; color: var(--muted); }
+  .steps li::before { content: ''; position: absolute; z-index: 1; left: calc(50% - 8px); top: 0; width: 16px; height: 16px; border: 2px solid #b9cbce; border-radius: 50%; background: #fff; }
+  .steps li + li::after { content: ''; position: absolute; right: calc(50% + 8px); top: 7px; width: calc(100% - 16px); height: 2px; background: #b9cbce; }
+  .steps .done::before { border-color: var(--teal-text); background: var(--teal-text); }
+  .steps .done + li::after { background: var(--teal-text); }
+  .steps .now { color: var(--ink); font-weight: 600; }
+  .steps .now::before { border: 4px solid var(--teal-text); }
+  .steps > p:not(.actions) { padding: 8px 12px; border-radius: 10px; background: var(--paper); text-align: center; font-size: 13px; }
+
+  .scan { display: grid; grid-template-columns: 2fr 3fr; gap: 18px; align-items: center; }
+  .scan svg, .chart svg { width: 100%; }
+  .chart { display: grid; gap: 12px; font-size: 13px; }
+
+  .systems { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .systems .sum { grid-column: 1 / -1; padding: 3px; border-radius: 999px; background: var(--teal-text); color: #fff; font-size: 12px; text-align: center; }
+  .systems .rows { grid-column: 1 / -1; }
   .flow li { padding: 1px 10px; border-radius: 6px; background: #ddf0ee; color: #006a61; font-size: 12px; }
 </style>

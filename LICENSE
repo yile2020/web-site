@@ -1,21 +1,61 @@
-MIT License
+宇宙启航官网 · 源码可见许可（仅供参考）
+版本 1.0，2026-12-23
 
-Copyright (c) 2026 深圳市宇宙启航科技有限公司
+版权所有 © 2026 深圳市宇宙启航科技有限公司。保留所有权利。
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+本仓库公开可见，但不是开源项目。公开只为方便查看和参考，不代表放弃任何权利。
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+一、适用范围
+本许可适用于本仓库的全部内容，包括代码、页面设计、文案、图片、logo 和公司名称。
+第三方内容除外，见第五条。
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+二、你可以
+1. 在线查看，以及为个人学习、研究查看源码。
+2. 参考其中的思路和做法，自己另行编写。
+3. 分享本仓库或网站的链接。
+4. 在介绍、评论时少量引用网站文字，并注明来源和链接。搜索引擎和 AI 助手可以
+   正常抓取、索引、摘要和引用网站上公开发布的页面，引用时请附上来源链接。
+
+三、未经书面许可，你不可以
+1. 复制、下载后再分发、转售、出租，或以任何方式向他人提供本仓库的全部或部分内容。
+2. 把本仓库的代码、设计或文案用于其他网站、产品或项目，不论是否收费，也不论是否修改。
+3. 部署、镜像，或发布与本网站相同或明显相似的网站。
+4. 使用本公司的名称、logo 或品牌形象，或让人误以为与本公司有关联。
+5. 删除或修改版权声明和本许可。
+
+四、平台规则与法定权利
+1. GitHub 服务条款允许用户在 GitHub 平台内查看和复刻（fork）公开仓库。本许可不限制
+   这项平台功能，但复刻不会带来第三条所列的任何权利。
+2. 本许可不限制法律规定的合理使用等权利。
+
+五、第三方内容
+1. 开源依赖按各自的许可使用，本许可不改变它们。
+2. src/assets/fastapi-react-admin/ 中的截图来自开源项目 fastapi-react-admin，按 MIT 许可
+   使用，许可全文在该目录内。该项目本身仍是 MIT 开源项目，不受本许可影响。
+3. logo 中的英文字形来自 Chakra Petch 字体，该字体按 SIL Open Font License 1.1 授权。
+
+六、免责
+本仓库内容按现状提供，不作任何保证。因使用本仓库内容产生的后果，由使用者自行承担。
+
+七、违反与授权
+违反本许可的，授权立即终止，本公司保留追究法律责任的权利。
+需要第三条所列用途的授权，请通过官网「联系我们」页面取得书面许可。
+
+本许可适用中华人民共和国法律。中英文不一致时，以中文为准。
+
+------------------------------------------------------------------------
+
+Source-Available License (Reference Only) - English summary
+
+Copyright (c) 2026 深圳市宇宙启航科技有限公司 (Shenzhen, China). All rights reserved.
+
+This repository is publicly visible but is NOT open source. You may view it for
+personal study and reference, link to it, and quote published web pages briefly
+with attribution; search engines and AI assistants may index and cite the
+published pages. Without prior written permission you may not copy,
+redistribute, sell, deploy, mirror, or reuse any part of the code, design, text
+or images in another website, product or project, modified or not, and you may
+not use the company name or logo. Viewing and forking within GitHub, as allowed
+by the GitHub Terms of Service, is not restricted, but grants no further rights.
+Third-party components remain under their own licenses. Provided "as is",
+without warranty of any kind. The Chinese text prevails.

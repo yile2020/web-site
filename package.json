@@ -2,7 +2,7 @@
   "name": "web-site",
   "type": "module",
   "private": true,
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "engines": {
     "node": ">=22.23.4"
   },

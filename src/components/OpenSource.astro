@@ -31,7 +31,7 @@ const points = [
   article {
     display: grid;
     gap: 40px;
-    overflow: hidden;
+    overflow: clip; /* 用 hidden 的话，截图的滚动动画会按这张卡片算，不跟着页面走 */
     border-radius: 32px;
     padding: 36px 24px 24px;
     background: radial-gradient(70% 90% at 85% 10%, #0b4a52, transparent), var(--deep);
@@ -55,4 +55,12 @@ const points = [
     figure { position: relative; min-height: 460px; }
     img { position: absolute; left: 0; top: 0; width: 900px; }
   }
+  /* 截图随滚动从 96% 放大到 100%。用浏览器自带的滚动动画，不支持的浏览器直接显示 100%。
+     手机不做，横着拿的手机宽度够但高度不够。不用 ScrollTrigger：它加载时会打断锚点跳转和刷新后的滚动恢复 */
+  @media (min-width: 768px) and (min-height: 500px) {
+    figure { animation: grow linear both; }
+    /* 单独写一条：和上面合在一起时，压缩后的写法浏览器不认 */
+    @supports (animation-timeline: view()) { figure { animation-timeline: view(); animation-range: entry 0% cover 45%; } }
+  }
+  @keyframes grow { from { transform: scale(.96); } }
 </style>

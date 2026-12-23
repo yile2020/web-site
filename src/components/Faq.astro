@@ -41,5 +41,13 @@ const items = await Promise.all(entries.map(async (entry) => ({ id: entry.id, ..
   summary::after { content: '+'; position: absolute; right: 22px; color: var(--teal-text); font-size: 24px; line-height: 1; }
   details[open] summary::after { content: '−'; }
   h3 { font-size: 17px; }
+  /* 展开收起平滑过渡；浏览器不支持就照旧直接切换 */
+  @supports (interpolate-size: allow-keywords) {
+    @media (prefers-reduced-motion: no-preference) {
+      details { interpolate-size: allow-keywords; }
+      details::details-content { block-size: 0; overflow: clip; transition: block-size .3s ease, content-visibility .3s allow-discrete; }
+      details[open]::details-content { block-size: auto; }
+    }
+  }
   .prose { max-width: none; padding: 0 22px 22px; color: var(--muted); }
 </style>

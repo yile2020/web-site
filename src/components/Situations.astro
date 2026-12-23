@@ -3,7 +3,7 @@ import { situations } from '../data/situations';
 interface Props { detailed?: boolean }
 const { detailed = false } = Astro.props;
 ---
-<ul class="grid-3">
+<ul class="grid-3 situations">
   {situations.map(({ name, summary, details }) => (
     <li class="card">
       <h3>{name}</h3>

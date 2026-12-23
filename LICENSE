@@ -33,6 +33,7 @@
 2. src/assets/fastapi-react-admin/ 中的截图来自开源项目 fastapi-react-admin，按 MIT 许可
    使用，许可全文在该目录内。该项目本身仍是 MIT 开源项目，不受本许可影响。
 3. logo 中的英文字形来自 Chakra Petch 字体，该字体按 SIL Open Font License 1.1 授权。
+4. 首页动画用到的 GSAP 和改自 Magic UI 的写法按各自许可，见 THIRD-PARTY.md。
 
 六、免责
 本仓库内容按现状提供，不作任何保证。因使用本仓库内容产生的后果，由使用者自行承担。

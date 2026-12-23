@@ -4,7 +4,12 @@
 
 ## Magic UI
 
-`src/components/Backdrop.astro` 和 `src/pages/index.astro` 里，光沿航迹移动的做法改自 [animated-beam](https://github.com/magicuidesign/magicui/blob/28abf27952b76cf21a384055ad0eb501222a5656/apps/www/registry/magicui/animated-beam.tsx)。
+首页这几处动画的做法改自 Magic UI，用 GSAP 和 CSS 重写：
+
+- 首屏的光沿航迹移动，改自 [animated-beam](https://github.com/magicuidesign/magicui/blob/28abf27952b76cf21a384055ad0eb501222a5656/apps/www/registry/magicui/animated-beam.tsx)，在 `src/components/Backdrop.astro` 和 `src/pages/index.astro`。
+- 区块淡入，改自 [blur-fade](https://github.com/magicuidesign/magicui/blob/28abf27952b76cf21a384055ad0eb501222a5656/apps/www/registry/magicui/blur-fade.tsx)，去掉了模糊，在 `src/scripts/sections.ts`。
+- 客服示意里的对话依次出现，改自 [animated-list](https://github.com/magicuidesign/magicui/blob/28abf27952b76cf21a384055ad0eb501222a5656/apps/www/registry/magicui/animated-list.tsx)，在 `src/scripts/sections.ts`。
+- 服务卡上跟着鼠标的柔光，改自 [magic-card](https://github.com/magicuidesign/magicui/blob/28abf27952b76cf21a384055ad0eb501222a5656/apps/www/registry/magicui/magic-card.tsx) 的 gradient 模式，在 `src/scripts/sections.ts` 和 `src/pages/index.astro`。
 
 ```text
 MIT License

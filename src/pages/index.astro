@@ -126,7 +126,19 @@ const words = ['AI 应用', '软件定制', '系统集成', '数据处理'];
     }
   }
 
-  if (!reduced.matches) sail();
+  // 其他区块的动画。改成减少动态效果或打印时，直接回到最终画面
+  async function sections() {
+    const { animateSections } = await import('../scripts/sections');
+    if (reduced.matches) return;
+    const finish = animateSections();
+    reduced.addEventListener('change', finish, { once: true });
+    addEventListener('beforeprint', finish, { once: true });
+  }
+
+  if (!reduced.matches) {
+    sail();
+    sections();
+  }
 </script>
 
 <style>
@@ -161,6 +173,17 @@ const words = ['AI 应用', '软件定制', '系统集成', '数据处理'];
   .actions { display: grid; justify-content: center; gap: 16px; }
   @media (min-width: 600px) { .actions { grid-auto-flow: column; } }
 
+  /* 服务卡上跟着鼠标的柔光，位置由脚本更新；没有脚本或没有鼠标时不出现 */
+  #services :global(.glow > li::before) {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(260px circle at calc(var(--x) * 1px) calc(var(--y) * 1px), rgb(34 221 203 / 18%), transparent);
+    opacity: 0;
+    transition: opacity .3s;
+  }
+  #services :global(.glow > li:hover::before) { opacity: 1; }
   .after { margin-top: 36px; text-align: center; }
   .source, .scenarios, .faq { padding-top: 0; }
   .scenario-grid { display: grid; gap: 20px; }

@@ -2,7 +2,11 @@
 import { site } from '../../site.config';
 import { href } from '../lib/url';
 const { phone, wecom, email } = site.contact;
-const rows = [['电话', phone], ['企业微信', wecom], ['邮箱', email]];
+const rows = [
+  { name: '邮箱', value: email, url: email && `mailto:${email}` },
+  { name: '电话', value: phone, url: phone && `tel:${phone}` },
+  { name: '企业微信', value: wecom },
+];
 ---
 <section class="deep">
   <div class="wrap">
@@ -11,7 +15,7 @@ const rows = [['电话', phone], ['企业微信', wecom], ['邮箱', email]];
     <a class="button" href={href('/contact/')}>看怎么联系</a>
     <dl>
       <div><dt>公司</dt><dd>{site.legalName}</dd></div>
-      {rows.map(([name, value]) => <div><dt>{name}</dt><dd>{value ?? '待补充'}</dd></div>)}
+      {rows.map(({ name, value, url }) => <div><dt>{name}</dt><dd>{value && url ? <a href={url}>{value}</a> : value ?? '待补充'}</dd></div>)}
     </dl>
   </div>
 </section>
@@ -23,9 +27,10 @@ const rows = [['电话', phone], ['企业微信', wecom], ['邮箱', email]];
   .button:hover { border-color: #fff; background: #fff; }
   dl { display: grid; gap: 14px; margin-top: 56px; padding-top: 28px; border-top: 1px solid #23394e; }
   dl div { display: flex; justify-content: center; gap: 12px; }
-  dt { color: var(--on-deep); }
+  dt { flex: none; color: var(--on-deep); }
+  dd a { color: #fff; }
   @media (min-width: 860px) {
     section { padding-top: 112px; }
-    dl { grid-template-columns: 2fr 1fr 1fr 1fr; }
+    dl { grid-template-columns: 2fr 1.6fr 1fr 1fr; }
   }
 </style>

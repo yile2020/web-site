@@ -19,7 +19,8 @@ export const site = {
   contact: {
     phone: null as string | null,
     wecom: null as string | null,
-    email: null as string | null,
+    /** 暂用 owner 在 GitHub 主页公开的邮箱，换公司邮箱只改这里 */
+    email: 'ita201125@gmail.com' as string | null,
     address: null as string | null,
   },
   /** ICP 备案号，备案后填写 */

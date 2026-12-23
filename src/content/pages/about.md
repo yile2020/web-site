@@ -1,6 +1,6 @@
 ---
 title: 关于宇宙启航
-description: 深圳市宇宙启航科技有限公司（简称宇宙启航）做 AI 应用、软件定制、系统集成和数据处理，不从事航天业务。这里写明做事方式、能力依据和还没定的事。
+description: 深圳市宇宙启航科技有限公司（简称宇宙启航）做 AI 应用、软件定制、系统集成和数据处理，不从事航天业务。这里写明服务范围、团队技术能力和做事方式。
 lead: 深圳市宇宙启航科技有限公司，简称宇宙启航。做 AI 应用、软件定制、系统集成和数据处理，不从事航天业务。
 updated: 2026-12-23
 ---
@@ -32,15 +32,19 @@ updated: 2026-12-23
 | [数据处理与报表](/services/data/) | 清洗、汇总、报表和看板 |
 | [老系统改造与运维](/services/legacy/) | 摸底、备份、分步替换、日常维护 |
 
-想先看实际的东西，可以打开我们团队成员维护的[开源项目](/projects/fastapi-react-admin/)，有源码和在线演示。里面能看到：
+每类业务具体怎么做、怎么验收，看[场景方案](/scenarios/)。
 
-- 岗位权限，以及按人限定能看到哪些数据
-- 审批表单和流程设计
-- AI 工具以本人身份调用，改数据要本人确认
-- 大文件续传、表格导入检查、带签名的开放接口
-- 网页端和桌面端；手机端有代码，还没有正式发布
+## 团队能做什么
 
-它是开源项目，不是公司的产品。每类业务具体怎么做、怎么验收，看[场景方案](/scenarios/)。
+下面是团队核心成员的技术能力。带链接的，在我们团队成员维护的[开源项目](/projects/fastapi-react-admin/)里能打开核对。
+
+- **AI 应用与检索。** 让 AI 以本人身份调用系统功能，[改数据先预演、本人确认才执行](https://yile2020.github.io/fastapi-react-admin/features/ai-assistant/)。把文档按结构切分、入库，按意思和按关键词两路一起查，给回答找依据。压缩过长的对话，控制模型用量。
+- **后端、权限与审批。** 用 Python 或 Java 写后端。[按人限定能看到哪些数据](https://yile2020.github.io/fastapi-react-admin/features/data-permissions/)，[在浏览器里搭审批流程](https://yile2020.github.io/fastapi-react-admin/features/approval-workflow/)，统一登录，给其他系统开[带签名的接口](https://yile2020.github.io/fastapi-react-admin/features/open-api/)。跨系统传待办和消息时，失败能补发。
+- **网页与多端。** 用 React 或 Vue 做网页，也做小程序、手机网页、[桌面端和手机 App](https://yile2020.github.io/fastapi-react-admin/features/clients/)。开源项目里的手机端还没有正式发布。
+- **数据与可视化。** 支持 [PostgreSQL、SQL Server 和 MySQL](https://yile2020.github.io/fastapi-react-admin/features/databases/)，也能接人大金仓。数据量大时优化查询和缓存。做图表、三维大屏、节点很多的关系图，以及大表格。
+- **部署与测试。** 用容器部署，改代码后自动检查和构建。用真实浏览器跑测试，[测试报告公开](https://yile2020.github.io/fastapi-react-admin/e2e/)。
+
+开源项目不是公司的产品，它用来让你在合作之前先看到代码和做法。
 
 ## 我们不做什么
 
@@ -55,7 +59,7 @@ updated: 2026-12-23
 - 简称：宇宙启航
 - 所在城市：深圳
 - 业务范围：AI 应用开发、软件定制、系统集成与运维、数据处理
-- 团队介绍：**待补充**
+- 联系邮箱：[{{email}}](mailto:site)
 - 对外联系人：**待补充**
 
 网站上的场景方案是示例，用来说明做法。真实项目取得客户同意后，会放到[项目](/projects/)里。

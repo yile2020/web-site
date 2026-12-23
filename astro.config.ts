@@ -34,9 +34,14 @@ export default defineConfig({
       mdastPlugins: [
         {
           // Markdown 里的站内链接写 /contact/ 这种形式，构建时补上子路径
+          // {{email}} 换成 site.config.ts 里的邮箱
           name: 'site-base',
+          text(node, ctx) {
+            if (node.value.includes('{{email}}')) ctx.setField(node, 'value', node.value.replaceAll('{{email}}', site.contact.email ?? '待补充'));
+          },
           link(node, ctx) {
             if (node.url.startsWith('/')) ctx.setField(node, 'url', href(node.url));
+            if (node.url === 'mailto:site') ctx.setField(node, 'url', site.contact.email ? `mailto:${site.contact.email}` : href('/contact/'));
           },
         },
       ],

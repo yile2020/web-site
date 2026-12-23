@@ -25,7 +25,7 @@ const rows = [
     <div class="text">
       <h3><a class="cover" href={href(`/scenarios/${id}/`)}><Phrase text={data.title} /></a></h3>
       <p class="problem">{data.approach}</p>
-      <p><span class="tag">方案示例，非客户案例</span></p>
+      <p><span class="tag">{data.dept}</span></p>
     </div>
     {hasMock && <Mock {id} />}
   </div>

@@ -25,7 +25,7 @@ proof:
       path: /projects/
     - kind: 做法
       title: "{{scenarios}}个场景方案"
-      text: 都是示例，用来说明做法：怎么分工、怎么验收、什么情况不适合做。
+      text: 客户常碰到的困境，和我们的解决办法：怎么分工、怎么验收、什么情况不适合做。
       path: /scenarios/
     - kind: 规则
       title: 费用、源码、维护怎么算

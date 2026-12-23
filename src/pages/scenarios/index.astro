@@ -7,14 +7,15 @@ const scenarios = await getScenarios();
 ---
 <Inner
   title="场景方案"
-  pageTitle="场景方案：客服、单据、审批、库存等常见问题的做法示例"
+  pageTitle="场景方案：客服、单据、审批、库存等常见困境怎么解决"
   heading="几个常见问题，会怎么解决"
-  description="九个方案示例：知识库问答、单据识别、合同审核、审批、库存、报表、设备数据、系统打通、老系统替换。写清做法、分工和验收，不是客户案例。"
-  lead="这些是用来说明做法的方案示例，不是客户案例。实际范围和标准按你的情况定。"
+  description="客户常碰到的九个困境和解决办法：客服问答、单据识别、合同审核、审批、库存、报表、设备数据、系统打通、老系统替换。写清做法、分工和验收。"
+  lead="这些是客户常碰到的困境，和我们的解决办法。客户系统不便公开，画面为演示。"
   path="/scenarios/"
+  snug
 >
   <div class="wrap section list">
-    <h2 class="sr-only">方案示例</h2>
+    <h2 class="sr-only">客户常碰到的困境</h2>
     {scenarios.map((scenario) => <ScenarioCard {scenario} detailed />)}
   </div>
 </Inner>

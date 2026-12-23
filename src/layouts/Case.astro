@@ -22,7 +22,7 @@ const crumbs = [{ name: '首页', path: '/' }, { name: '项目案例', path: '/p
 const project = data.project && await getEntry(data.project);
 const related = [
   { heading: '相关的服务', links: await serviceLinks(data.services) },
-  { heading: '相关方案示例', links: await scenarioLinks(data.scenarios) },
+  { heading: '相关场景', links: await scenarioLinks(data.scenarios) },
   ...(project ? [{ heading: '开源项目', links: [{ name: project.data.title, path: `/projects/${project.id}/` }] }] : []),
 ];
 ---

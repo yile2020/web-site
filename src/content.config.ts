@@ -21,10 +21,17 @@ const services = defineCollection({
   }),
 });
 
+const step = z.object({ title: z.string(), text: z.string() });
+/** 客户常碰到的困境和解决办法。困境是真会遇到的，只有画面是演示。
+    不写「为某客户做过」、客户名、客户数量和效果数字 */
 const scenarios = defineCollection({
   loader: md('scenarios'),
   schema: base.extend({
     order: z.number(),
+    /** 卡片上的小标签：哪个岗位或哪件事 */
+    dept: z.string().max(6),
+    /** 详情页导语下的「常见于：……」：哪类公司、哪个岗位、什么时候会碰到。不写行业数据 */
+    who: z.string().max(26),
     /** 对应的服务，可以有几项 */
     services: z.array(reference('services')).min(1),
     problem: z.string(),
@@ -35,8 +42,9 @@ const scenarios = defineCollection({
     story: z.object({
       /** 静态画面的说明，给读屏和搜索引擎 */
       picture: z.string(),
-      /** 动画每一幕的一句话，和 src/scripts/scenes/ 里的幕数一致 */
-      steps: z.array(z.object({ title: z.string(), text: z.string() })).min(5).max(6),
+      /** 动画每一幕的一句话，分成「客户的困境」和「我们怎么解决」两组，合起来 5 到 6 句，和 src/scripts/scenes/ 里的幕数一致 */
+      trouble: z.array(step).min(1),
+      solve: z.array(step).min(1),
       before: z.array(z.string()).length(3),
       after: z.array(z.string()).length(3),
       fit: z.array(z.string()).min(1),

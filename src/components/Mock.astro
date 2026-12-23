@@ -5,18 +5,18 @@ import CustomerService from './mocks/CustomerService.astro';
 import DocumentEntry from './mocks/DocumentEntry.astro';
 import Inventory from './mocks/Inventory.astro';
 
-/** 场景方案的界面示意，用 HTML 和 CSS 画。不放客户名和数字，免得被当成真实项目。
+/** 场景方案的界面演示，用 HTML 和 CSS 画。不放客户名和业务数据；用到的页面要写明「客户系统不便公开，画面为演示。」
     下面是场景文件名对应的说明；没列在这里的场景不显示示意图 */
 export const mocks: Record<string, string> = {
-  'customer-service': '界面示意：客服收到提问，AI 起草回答并标出处，由人修改或确认后发出',
-  'document-entry': '界面示意：左边是单据原件，右边是读出的字段，存疑的一项标为待核对',
-  'legacy-system': '界面示意：老系统和新系统通过对接层交换数据，有编号对照、差异核对和断开提醒',
-  'contract-review': '界面示意：审核要点逐条对照合同，标出写明、缺少和被改过的条款',
-  'approval-flow': '界面示意：审批单按条件经过主管和财务，能看到现在停在哪一步',
-  inventory: '界面示意：手机扫码后登记入库，每次增减都关联单据',
-  'report-automation': '界面示意：每天自动汇总的报表，点合计能查到原始单据',
-  'device-data': '界面示意：设备数据曲线，断网的一段先存在现场，恢复后补传',
-  'multi-system': '界面示意：商城、仓库、财务三个系统的数据每天自动对账',
+  'customer-service': '界面演示：客服收到提问，AI 起草回答并标出处，由人修改或确认后发出',
+  'document-entry': '界面演示：左边是单据原件，右边是读出的字段，存疑的一项标为待核对',
+  'legacy-system': '界面演示：老系统和新系统通过对接层交换数据，有编号对照、差异核对和断开提醒',
+  'contract-review': '界面演示：审核要点逐条对照合同，标出写明、缺少和被改过的条款',
+  'approval-flow': '界面演示：审批单按条件经过主管和财务，能看到现在停在哪一步',
+  inventory: '界面演示：手机扫码后登记入库，每次增减都关联单据',
+  'report-automation': '界面演示：每天自动汇总的报表，点合计能查到原始单据',
+  'device-data': '界面演示：设备数据曲线，断网的一段先存在现场，恢复后补传',
+  'multi-system': '界面演示：商城、仓库、财务三个系统的数据每天自动对账',
 };
 
 interface Props { id: string }

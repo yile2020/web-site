@@ -23,16 +23,18 @@ const related = [{ heading: '对应的服务', links: await serviceLinks(data.se
   lead={data.problem}
   path={`/scenarios/${entry.id}/`}
   parents={[{ name: '场景方案', path: '/scenarios/' }]}
+  snug
 >
-  <p class="tag" slot="tag">方案示例，非客户案例</p>
+  <p class="tag" slot="tag">客户困境</p>
+  <p class="who" slot="under">常见于：{data.who}</p>
   {data.story ? (
     <Fragment>
-      <Scene id={entry.id} label={`动画：${data.story.picture}`} steps={data.story.steps} />
+      <Scene id={entry.id} label={`动画：${data.story.picture}`} trouble={data.story.trouble} solve={data.story.solve} />
       <Story {entry} {related} />
     </Fragment>
   ) : (
     <Split {related}>
-      {entry.id in mocks && <figure><Mock id={entry.id} /><figcaption>界面为示意</figcaption></figure>}
+      {entry.id in mocks && <figure><Mock id={entry.id} /><figcaption>客户系统不便公开，画面为演示。</figcaption></figure>}
       <div class="prose"><Content /></div>
     </Split>
   )}
@@ -40,6 +42,7 @@ const related = [{ heading: '对应的服务', links: await serviceLinks(data.se
 
 <style>
   .tag { margin-bottom: 14px; }
+  .who { margin-top: 10px; font-size: 16px; text-wrap: balance; }
   figure { max-width: 42em; margin: 0 0 48px; padding: clamp(16px, 4vw, 36px) clamp(16px, 4vw, 36px) 16px; border-radius: var(--radius); background: linear-gradient(135deg, var(--paper), #d9efec); }
   figcaption { margin-top: 16px; color: var(--muted); font-size: 13px; text-align: center; }
 </style>

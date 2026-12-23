@@ -73,7 +73,8 @@ async function checkPage(url: string, isNotFound = false) {
   const main = text(all(body, /<main[^>]*>([\s\S]*?)<\/main>/g).join(''));
   if (main.length < (isNotFound ? 20 : 150)) fail(`原始 HTML 正文过短：${main.length} 字`);
   // 「最终决策权」是国家网信办文件里的原话；「请核对」是草稿标记，「正在整理」是旧说法
-  const banned = text(body).match(/最(?!终决策权)|请核对|正在整理|第一|领先|国家级|多年经验|(?<!宇宙)启航科技/);
+  // 场景页讲的是客户真会碰到的困境，不能说成示例
+  const banned = text(body).match(/最(?!终决策权)|请核对|方案示例|不是客户案例|举例说明|正在整理|第一|领先|国家级|多年经验|(?<!宇宙)启航科技/);
   if (banned) fail(`出现禁用词「${banned[0]}」`);
 
   for (const json of all(body, /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {

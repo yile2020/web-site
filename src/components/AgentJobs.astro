@@ -12,7 +12,7 @@ const jobs: { title: string; text: string; tags: string[]; path?: string }[] = [
 ---
 <section class="section deep">
   <div class="wrap">
-    <SectionHead title="智能体能帮哪些岗位" text="都是方案示例，不是客户案例。" />
+    <SectionHead title="智能体能帮哪些岗位" text="先挑一个岗位、一件事做起。哪一步要人点头，事先说好。" />
     <ul class="jobs">
       {jobs.map(({ title, text, tags, path }) => (
         <li>
@@ -20,7 +20,7 @@ const jobs: { title: string; text: string; tags: string[]; path?: string }[] = [
           <p>{text}</p>
           <div>
             <ul>{tags.map((tag) => <li>{tag}</li>)}</ul>
-            {path && <span class="arrow" aria-hidden="true">看方案示例</span>}
+            {path && <span class="arrow" aria-hidden="true">看这个场景</span>}
           </div>
         </li>
       ))}

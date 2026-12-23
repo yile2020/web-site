@@ -14,7 +14,7 @@ function setup(section: HTMLElement) {
   const play = find<HTMLButtonElement>('.play');
   const steps = [...section.querySelectorAll<HTMLButtonElement>('ol button')];
   const bars = [...section.querySelectorAll<HTMLElement>('.progress b')];
-  const caption = [find('.now b'), find('.now span')];
+  const caption = [find('.now b'), find('.now em'), find('.now span')];
 
   let scene: Scene | undefined;
   let loading: Promise<Scene> | undefined;
@@ -42,7 +42,8 @@ function setup(section: HTMLElement) {
     current = step;
     steps.forEach((button, i) => (i === step ? button.setAttribute('aria-current', 'step') : button.removeAttribute('aria-current')));
     caption[0].textContent = `${step + 1}. ${steps[step].querySelector('b')!.textContent}`;
-    caption[1].textContent = steps[step].querySelector('small')!.textContent;
+    caption[1].textContent = steps[step].closest('div')!.querySelector('h3')!.textContent;
+    caption[2].textContent = steps[step].querySelector('small')!.textContent;
   }
 
   function label() {

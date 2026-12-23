@@ -29,7 +29,7 @@ const links = (await getScenarios())
   schema={[service(data.title, data.description, path)]}
 >
   {id === 'ai' && <AgentJobs />}
-  <Split related={[{ heading: '相关方案示例', links }, { heading: '相关项目案例', links: await caseLinks('services', id) }]}>
+  <Split related={[{ heading: '相关场景', links }, { heading: '相关项目案例', links: await caseLinks('services', id) }]}>
     <div class="prose"><Content /></div>
   </Split>
   {id === 'ai' && <AgentNews />}

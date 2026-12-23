@@ -22,21 +22,24 @@ interface Props {
   parents?: Crumb[];
   type?: 'website' | 'article';
   schema?: Record<string, unknown>[];
+  /** 页头收紧，航迹线压低，不碰上下的标题。场景栏目用 */
+  snug?: boolean;
   /** 联系页和隐私政策不需要再放联系区 */
   contact?: boolean;
 }
 
-const { title, pageTitle = title, heading = title, description, lead, path, parents = [], type, schema = [], contact = true } = Astro.props;
+const { title, pageTitle = title, heading = title, description, lead, path, parents = [], type, schema = [], snug = false, contact = true } = Astro.props;
 const crumbs = [{ name: '首页', path: '/' }, ...parents, { name: title, path }];
 ---
 <Base title={`${pageTitle} - ${site.name}`} {description} {path} {type} schema={[...schema, breadcrumbs(crumbs)]}>
-  <div class="head">
+  <div class:list={['head', { snug }]}>
     <Backdrop />
     <div class="wrap">
       <Crumbs {crumbs} />
       <slot name="tag" />
       <h1><Phrase text={heading} /></h1>
       {lead && <p class="lead">{lead}</p>}
+      <slot name="under" />
     </div>
   </div>
   <slot />
@@ -45,5 +48,6 @@ const crumbs = [{ name: '首页', path: '/' }, ...parents, { name: title, path }
 
 <style>
   .head { position: relative; isolation: isolate; padding-block: 28px clamp(72px, 9vw, 120px); text-align: center; }
+  .snug { --trail-height: clamp(64px, 8vw, 104px); padding-bottom: clamp(56px, 6vw, 76px); }
   .lead { text-wrap: balance; max-width: 40em; margin: 18px auto 0; color: var(--muted); font-size: 18px; }
 </style>

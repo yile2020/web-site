@@ -40,7 +40,7 @@ const { flowing = false } = Astro.props;
     background-position: center top;
     mask-image: radial-gradient(70% 75% at 50% 0%, #000, transparent);
   }
-  svg { position: absolute; left: 0; bottom: 0; width: 100%; height: min(58%, 340px); transition: opacity .5s; }
+  svg { position: absolute; left: 0; bottom: 0; width: 100%; height: var(--trail-height, min(58%, 340px)); transition: opacity .5s; }
   canvas {
     position: absolute;
     inset: 0;

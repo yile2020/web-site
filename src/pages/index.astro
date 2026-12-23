@@ -25,7 +25,7 @@ const words = ['AI 应用', '软件定制', '系统集成', '数据处理'];
   schema={[organization()]}
 >
   <div class="hero">
-    <Backdrop />
+    <Backdrop light />
     <div class="wrap">
       <h1>
         <span class="first">把业务问题，<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M34 4C50 14 56 27 55 40Q46 46 34 47Z" fill="#007A70"></path><path d="M27 17C17 26 10 36 7 46Q17 49 27 47Z" fill="#22DDCB"></path></svg></span><span class="second"><span>做成真正</span><span>用起来的系统</span></span>
@@ -90,6 +90,44 @@ const words = ['AI 应用', '软件定制', '系统集成', '数据处理'];
   <ContactBand />
 </Base>
 
+<script>
+  // 首屏动画：一段光沿主航迹跑一次，跑到右侧时双帆受风摆一下。没有这段脚本时，首屏就是动画结束后的样子
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  async function sail() {
+    const { gsap } = await import('gsap');
+    if (reduced.matches) return;
+
+    const motion = gsap.timeline({ paused: true, onComplete: stop })
+      .to('#trail-light', { attr: { x1: 1000, x2: 1260 }, duration: 2.2, ease: 'sine.inOut' }, 0.3)
+      .to('.first svg', {
+        transformOrigin: '50% 80%',
+        keyframes: [
+          { rotation: 5, duration: 0.45, ease: 'sine.out' },
+          { rotation: -1.5, duration: 0.55, ease: 'sine.inOut' },
+          { rotation: 0, duration: 0.5, ease: 'sine.inOut' },
+        ],
+      }, 1.75);
+
+    // 首屏露出四成才开始，完全离开视口就暂停；切到别的标签页时浏览器会自己停
+    const watcher = new IntersectionObserver(([entry]) => {
+      if (!entry!.isIntersecting) motion.pause();
+      else if (entry!.intersectionRatio >= 0.4) motion.play();
+    }, { threshold: [0, 0.4] });
+    watcher.observe(document.querySelector('.hero')!);
+    reduced.addEventListener('change', stop);
+
+    function stop() {
+      watcher.disconnect();
+      reduced.removeEventListener('change', stop);
+      motion.revert();
+      gsap.set('.first svg', { clearProps: 'all' });
+    }
+  }
+
+  if (!reduced.matches) sail();
+</script>
+
 <style>
   .hero { position: relative; isolation: isolate; padding-block: clamp(64px, 9vw, 120px) clamp(96px, 13vw, 190px); text-align: center; }
   h1 { font-size: clamp(38px, 7.6vw, 80px); font-weight: 500; line-height: 1.35; }
@@ -99,9 +137,9 @@ const words = ['AI 应用', '软件定制', '系统集成', '数据处理'];
   .second { color: var(--teal-text); }
   .second span { display: inline-block; }
 
-  /* 四个词叠在同一格里轮流显示，转三轮后停在第一个；读屏按列表读一次 */
+  /* 四个词叠在同一格里轮流显示，转三轮后停在第一个；读屏按列表读一次。晚 1.5 秒开始，等航迹上的光跑完再换词 */
   .words { display: grid; margin-top: 20px; padding: 0; list-style: none; font-size: clamp(20px, 2.2vw, 28px); color: var(--ink); }
-  .words li { grid-area: 1 / 1; opacity: 0; animation: word 10s calc(var(--i) * 2.5s) 3; }
+  .words li { grid-area: 1 / 1; opacity: 0; animation: word 10s calc(var(--i) * 2.5s + 1.5s) 3; }
   .words li:first-child { opacity: 1; animation-name: first-word; }
   @keyframes word {
     0% { opacity: 0; transform: translateY(10px); }
@@ -116,8 +154,12 @@ const words = ['AI 应用', '软件定制', '系统集成', '数据处理'];
   }
 
   .lead { text-wrap: balance; max-width: 44em; margin: 20px auto 40px; color: var(--muted); font-size: 17px; }
+  /* 说明只在标点处换行，词不拆开；再窄的屏幕放不下整句，照常换行 */
+  @media (min-width: 360px) { .lead { word-break: keep-all; } }
   .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
   .actions .button { width: min(280px, 100%); }
+  /* 手机上航迹线从这个按钮后面经过，用不透明的底盖住 */
+  .actions .ghost { background: #fff; }
   .after { margin-top: 36px; text-align: center; }
   .source, .scenarios, .faq { padding-top: 0; }
   .scenario-grid { display: grid; gap: 20px; }

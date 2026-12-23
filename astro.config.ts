@@ -29,6 +29,8 @@ export default defineConfig({
       serialize: (item) => ({ ...item, lastmod: dates.get(item.url) }),
     }),
   ],
+  // 打包后保留第三方代码里的版权注释（GSAP 的许可要求）
+  vite: { build: { rolldownOptions: { output: { comments: { legal: true } } } } },
   markdown: {
     processor: satteri({
       mdastPlugins: [

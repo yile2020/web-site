@@ -23,6 +23,8 @@ import { href } from '../lib/url';
 // 第一个占整行，后面每行两个
 const scenarios = (await getScenarios()).slice(0, 5);
 const { h1 } = home;
+// 双帆和最后一个词放在一起，不会单独折到下一行。中文没有空格，整行算一个词
+const cut = h1.first.lastIndexOf(' ') + 1;
 ---
 <Base
   title={home.title}
@@ -34,7 +36,12 @@ const { h1 } = home;
     <Backdrop flowing />
     <div class="wrap">
       <h1>
-        <span class="first">{h1.first}<svg viewBox="6 3 50 46" aria-hidden="true"><path d="M34 4C50 14 56 27 55 40Q46 46 34 47Z" fill="#007A70"></path><path d="M27 17C17 26 10 36 7 46Q17 49 27 47Z" fill="#22DDCB"></path></svg></span>{' '}
+        <span class="first">{h1.first.slice(0, cut)}<span class="last">{h1.first.slice(cut)}<svg viewBox="6 3 50 46" aria-hidden="true">
+          <linearGradient id="sail-main" x1="-.4" y1="0" x2="1" y2=".8"><stop stop-color="#00AFA0"></stop><stop offset=".75" stop-color="#007A70"></stop></linearGradient>
+          <linearGradient id="sail-jib" x1="1" y1=".2" x2="-.6" y2="1.4"><stop stop-color="#22DDCB"></stop><stop offset="1" stop-color="#00AFA0"></stop></linearGradient>
+          <path d="M34 4C50 14 56 27 55 40Q46 46 34 47Z" fill="url(#sail-main)"></path>
+          <path d="M27 17C17 26 10 36 7 46Q17 49 27 47Z" fill="url(#sail-jib)"></path>
+        </svg></span></span>{' '}
         <span class="words">{h1.words.map((word, i) => <span style={`--i:${i}`}>{word}{h1.joins[i] && <span class="sr-only">{h1.joins[i]}</span>}</span>)}</span>
       </h1>
       <p class="lead">{home.lead}</p>
@@ -124,18 +131,16 @@ const { h1 } = home;
 <style>
   .hero { position: relative; isolation: isolate; padding-block: clamp(64px, 9vw, 120px) clamp(96px, 13vw, 190px); text-align: center; }
   .hero .wrap { container-type: inline-size; }
-  /* 两行同一个字号，按头一行定：中文十个字，9cqi 时占九成宽，留出双帆的位置。英文另算，见 en.css */
+  /* 两行同一个字号，按头一行定：中文十个字加双帆约 10.7 个字宽，9cqi 时占 96%。英文另算，见 en.css */
   h1 { font-size: clamp(26px, 9cqi, 80px); font-weight: 500; line-height: 1.35; }
   .first { display: block; }
-  /* 双帆跟在最后一个字后面，尺寸和位置都按字号算，中文对着字的中部。右边用负边距抵掉自己的宽度，不影响折行和居中 */
+  /* 双帆跟在最后一个字后面，尺寸和位置都按字号算，中文对着字的中部；和字一起居中 */
+  .last { white-space: nowrap; }
   .first svg {
-    --width: .6em;
-    --gap: .02em;
     display: inline-block;
-    width: var(--width);
-    max-width: none;
-    margin: 0 calc(-1 * (var(--width) + var(--gap))) 0 var(--gap);
-    vertical-align: .07em;
+    width: .7em;
+    margin-left: .02em;
+    vertical-align: .03em;
     transform-origin: 50% 90%;
   }
 

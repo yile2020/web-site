@@ -46,7 +46,7 @@ button, input, textarea { letter-spacing: normal; }
   }
 
   /* 复制后浮出来的「Copied」比中文宽，窄屏上往里收一点，不撑宽页面 */
-  @media (max-width: 519.98px) { & .reach .said-ok { left: calc(100% + 4px); } }
+  @media (max-width: 519.98px) { & .reach .mouse .said-ok { left: calc(100% + 2px); font-size: 12px; } }
 
   /* 演示里的步骤标记：Check 比「查」宽 */
   & .agent-demo .demo-talk-log i { width: 56px; }

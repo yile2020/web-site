@@ -41,7 +41,8 @@ export const related = {
   scenarios: '相关场景',
   cases: '相关项目案例',
   source: '开源项目',
-  guides: '其他指南',
+  guides: '相关指南',
+  otherGuides: '其他指南',
 };
 
 export const projects = {

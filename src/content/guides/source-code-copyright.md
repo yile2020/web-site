@@ -3,6 +3,8 @@ title: 委托开发的软件，源码和著作权怎么约定
 description: 拿到源码不等于拥有著作权。没写清楚时，著作权归开发方。这里讲三种常见约定、合同里要写的八件事，以及开源组件怎么处理，附法规原文链接。
 conclusion: 交付源码和著作权归属是两件事，都要写进合同。没写明确的，按规定著作权归开发的一方。同时写清楚哪些是新写的、哪些是对方原有的、哪些是开源的。
 order: 6
+services: [software, legacy]
+scenarios: [legacy-system]
 published: 2026-12-23
 updated: 2026-12-24
 ---

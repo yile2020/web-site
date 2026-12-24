@@ -40,7 +40,8 @@ export const related: typeof zh.related = {
   scenarios: 'Related use cases',
   cases: 'Related projects',
   source: 'Open source',
-  guides: 'More guides',
+  guides: 'Related guides',
+  otherGuides: 'More guides',
 };
 
 export const projects: typeof zh.projects = {

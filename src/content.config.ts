@@ -69,6 +69,9 @@ const guides = defineCollection({
     published: z.coerce.date(),
     /** 放在正文前面的结论 */
     conclusion: z.string(),
+    /** 看完可以接着看的服务和场景。那边的「相关指南」从这里反查，不用两头写 */
+    services: z.array(reference('services')).min(1),
+    scenarios: z.array(reference('scenarios')).default([]),
   }),
 });
 

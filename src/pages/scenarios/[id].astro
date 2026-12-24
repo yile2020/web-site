@@ -7,7 +7,7 @@ import Scene from '../../components/scene/Scene.astro';
 import Story from '../../components/scene/Story.astro';
 import Split from '../../components/Split.astro';
 import Inner from '../../layouts/Inner.astro';
-import { caseLinks, getScenarios, serviceLinks } from '../../lib/content';
+import { caseLinks, getScenarios, guideLinks, serviceLinks } from '../../lib/content';
 
 export async function getStaticPaths() {
   return (await getScenarios()).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
@@ -17,7 +17,11 @@ interface Props { entry: CollectionEntry<'scenarios'> }
 const { entry } = Astro.props;
 const { data } = entry;
 const { Content } = await render(entry);
-const groups = [{ heading: related.scenarioServices, links: await serviceLinks(data.services) }, { heading: related.cases, links: await caseLinks('scenarios', entry.id) }];
+const groups = [
+  { heading: related.scenarioServices, links: await serviceLinks(data.services) },
+  { heading: related.cases, links: await caseLinks('scenarios', entry.id) },
+  { heading: related.guides, links: await guideLinks('scenarios', entry.id) },
+];
 ---
 <Inner
   title={data.title}

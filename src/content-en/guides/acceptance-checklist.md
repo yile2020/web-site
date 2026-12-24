@@ -3,6 +3,7 @@ title: How to test software before you sign off
 description: A checklist for testing custom software before you accept it, covering features, speed, security, backups and handover. Includes AI features and what to do with problems you find.
 conclusion: Write the tests before development starts, not after the software is finished. When you test, run real work through it, step by step. Then check that the documents, accounts, backups and source code would let someone else take over.
 order: 3
+services: [software]
 published: 2026-12-23
 updated: 2026-12-24
 ---

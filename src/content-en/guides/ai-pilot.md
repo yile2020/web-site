@@ -3,6 +3,8 @@ title: How to run an AI pilot
 description: How to test an AI idea on a small scale and get a result you can trust. Set the pass mark first, compare with people, use enough real examples and sort the errors.
 conclusion: Before you start, write down what counts as a pass and what would make you stop. Test on real examples the AI has not been tuned on, compare with how well people do the job today, and sort the errors. With only a few dozen examples, the accuracy you measure can be off by ten points or more.
 order: 7
+services: [ai]
+scenarios: [customer-service, document-entry, contract-review]
 published: 2026-12-23
 updated: 2026-12-24
 ---

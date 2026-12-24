@@ -19,3 +19,6 @@ export const scenarioLinks = async (refs: Parameters<typeof getEntries<'scenario
 /** 和某个服务、方案或开源项目有关的案例 */
 export const caseLinks = async (field: 'services' | 'scenarios' | 'project', id: string): Promise<Link[]> =>
   (await getCases()).filter(({ data }) => [data[field]].flat().some((ref) => ref?.id === id)).map((entry) => ({ name: entry.data.title, path: `/projects/${entry.id}/` }));
+/** 和某个服务或方案有关的指南 */
+export const guideLinks = async (field: 'services' | 'scenarios', id: string): Promise<Link[]> =>
+  (await getGuides()).filter(({ data }) => data[field].some((ref) => ref.id === id)).map((entry) => ({ name: entry.data.title, path: `/guides/${entry.id}/` }));

@@ -3,6 +3,7 @@ title: How to write software requirements
 description: Ten things to write down before you ask a developer for a quote, in plain language. Includes examples of how to describe “done”, plus source code and personal data terms for the contract.
 conclusion: You don’t need a technical plan. Write down who will use it, how the work is done today, what version one must have and how you will know it is done. Settle source code and personal data in the contract before you sign.
 order: 2
+services: [software]
 published: 2026-12-23
 updated: 2026-12-24
 ---

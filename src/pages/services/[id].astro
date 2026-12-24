@@ -5,7 +5,7 @@ import AgentJobs from '../../components/AgentJobs.astro';
 import AgentNews from '../../components/AgentNews.astro';
 import Split from '../../components/Split.astro';
 import Inner from '../../layouts/Inner.astro';
-import { caseLinks, getScenarios, getServices } from '../../lib/content';
+import { caseLinks, getScenarios, getServices, guideLinks } from '../../lib/content';
 import { service } from '../../lib/schema';
 
 export async function getStaticPaths() {
@@ -31,7 +31,7 @@ const links = (await getScenarios())
   schema={[service(data.title, data.description, path)]}
 >
   {id === 'ai' && <AgentJobs />}
-  <Split related={[{ heading: related.scenarios, links }, { heading: related.cases, links: await caseLinks('services', id) }]}>
+  <Split related={[{ heading: related.scenarios, links }, { heading: related.cases, links: await caseLinks('services', id) }, { heading: related.guides, links: await guideLinks('services', id) }]}>
     <div class="prose"><Content /></div>
   </Split>
   {id === 'ai' && <AgentNews />}

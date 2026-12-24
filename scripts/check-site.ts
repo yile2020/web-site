@@ -183,6 +183,11 @@ async function checkSite(lang: Lang) {
       if (node['@type'] && (node.name !== site.name || node.legalName !== site.legalName)) fail(`JSON-LD 里的公司名不对：${node.name}，${node.legalName}`);
     }
 
+    // 分享图恰好一张，文章的结构化数据用同一张；能不能打开在下面和链接一起查
+    const images = all(body, /<meta property="og:image" content="(.*?)"/g);
+    const article = graph.find((item) => item['@type'] === 'Article');
+    if (images.length !== 1 || (article && article.image !== images[0])) fail(`分享图和文章的 image 不一致：${images}，${article?.image}`);
+
     // 网站名只写在域名根目录的首页，搜索引擎只认那一份
     const website = body.includes('"@type":"WebSite"');
     if (website !== (url === root && site.base === '/')) fail(website ? '不该有 WebSite 结构化数据' : '缺少 WebSite 结构化数据');
@@ -191,7 +196,7 @@ async function checkSite(lang: Lang) {
     // 站内链接、图片、脚本、锚点，以及分享图
     const targets = [
       ...all(body, /\s(?:href|src)="(.*?)"/g),
-      ...all(body, /<meta property="og:image" content="(.*?)"/g),
+      ...images,
     ];
     for (const target of new Set(targets)) {
       // 不在两个站地址下的完整网址，算站外链接

@@ -8,6 +8,7 @@
 | wordmark / wordmark-cn | 中英文字 / 只有中文 | 已经有图形，或只需要文字 |
 | icons | 网站小图标、应用图标 | 网站和 App，尺寸已配好 |
 | social | 头像、分享图、带底色的 JPG | 公众号、企业微信、Word、PPT |
+| social/pages | 每篇案例和指南的分享图，由 `npm run share` 生成，不要手改 | 官网页面 |
 
 颜色：`color` 浅色背景用；`on-dark` 深色背景用；`black`、`white` 单色用。
 格式：`svg` 网页和设计软件；`pdf` 给印刷厂（矢量）；`png` 透明背景，文件名末尾是像素宽度。

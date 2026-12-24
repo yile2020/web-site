@@ -1,5 +1,6 @@
 import { lang, site, sites } from '../../site.config.ts';
 import { phone } from './phone.ts';
+import { shareImage } from './share.ts';
 import { absoluteUrl } from './url.ts';
 
 type Node = Record<string, unknown>;
@@ -77,7 +78,7 @@ export function article(data: {
     '@type': 'Article',
     headline: data.title,
     description: data.description,
-    image: absoluteUrl('/share-1200x630.png'),
+    image: shareImage(data.path).url,
     inLanguage: site.tag,
     datePublished: isoDate(data.published),
     dateModified: isoDate(data.updated),

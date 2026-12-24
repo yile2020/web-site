@@ -16,6 +16,7 @@ npm run typecheck  # 类型检查
 npm run build      # 中文、英文依次构建，合在 dist/ 里，再写上旧地址的跳转页；每次清掉内容缓存，换 base 时正文链接才会更新
 npm run check      # 检查 dist，两种语言都查：链接、标题、canonical、noindex、hreflang、robots.txt、sitemap、语言切换、旧地址的跳转、禁用词、首页要写进 HTML 的文字，英文页面有没有漏掉的中文
 npm run check -- --live   # 用同样的规则检查线上地址
+npm run share      # 重新生成案例和指南的分享图，图片要一起提交；第一次运行会下载字体
 ```
 
 ## 改内容
@@ -41,6 +42,7 @@ npm run check -- --live   # 用同样的规则检查线上地址
 | 场景页的动画 | 文字在 `src/content/scenarios/` 的 `story` 里；画面在 `src/components/scene/scenes/`，动作在 `src/scripts/scenes/`，都按场景文件名对应，缺了画面构建会报错 |
 | 实验页的关系图 | 文字在 `src/content/labs/` 的 `story` 里，画面和动作同上，按实验文件名对应；节点位置在 `src/components/scene/ontology-map.ts`，电脑和手机各一套 |
 | logo、图标、分享图 | `logo/`，网站构建时直接引用，不另存副本 |
+| 中文案例和指南的分享图 | 图片在 `logo/social/pages/`，上面的字是文章的 `title`。新增文章或改了 `title` 后运行 `npm run share`，看一眼断行再提交；没生成的自动用全站那张 |
 
 - Markdown 里的站内链接写 `/contact/` 这种形式，构建时自动加子路径。
 - 改了正文就更新文件里的 `updated`，它会写进 sitemap。
@@ -146,7 +148,7 @@ PUBLIC_FEISHU_HOOK=<机器人地址> npm run build
 - 项目栏目放五篇项目案例和一个开源项目。案例写「由我们团队核心成员主导开发」，不称「客户案例」，不写客户名、产品原名、网址和用户数，界面都是示意；场景方案写客户常碰到的困境和解决办法，只有画面是演示，页面上写「客户系统不便公开，画面为演示。」，不写「为某客户做过」、客户数量和效果数字。开源项目标明「开源项目，非客户案例」。星标数是写死的，带日期；更新时连同页面里核对的版本一起改。
 - 联系表单直接发到飞书群机器人：GitHub Pages 没有后端，也不想为一张表单加云函数，而飞书的这个接口允许网页直接调用。代价是地址公开，见「联系表单发到哪里」。发群里的消息只用 `plain_text`，客户就没法 @ 所有人或伪装链接。备用的飞书表单用 `prefill_题目名=内容` 把填的带过去，1500 字以内实测能完整带到。
 - 不做 llms.txt，不加 FAQPage 标记。
-- 中文用访客系统自带的字体。英文用 Instrument Sans，只放拉丁字母的一份，由本站自己提供，不连外部字体服务。logo 里的中文字形只用于 logo。
+- 中文用访客系统自带的字体。英文用 Instrument Sans，只放拉丁字母的一份，由本站自己提供，不连外部字体服务。logo 里的中文字形只用于 logo。案例和指南的分享图用 Noto Sans SC Bold，字已经画进图片，仓库和网页里都没有这个字体文件。
 - TypeScript 用 6.x，因为 `@astrojs/check` 还不支持 7。
 - 客户大部分在国内，所以中文放在根路径，英文在 `/en/`。旧地址用网页自己跳转，GitHub Pages 做不了 301。
 - `npm audit` 会报 Astro 依赖的 svgo 相关漏洞，目前没有上游修复。它只在构建时处理本仓库自己的 SVG，不进入线上页面。
@@ -160,4 +162,4 @@ PUBLIC_FEISHU_HOOK=<机器人地址> npm run build
 
 **本仓库公开可见，但不是开源项目。** 只供查看和参考，保留所有权利；未经书面许可，不得复制分发、用于其他网站或项目、部署镜像，也不得使用公司名称和 logo。全文见 [LICENSE](LICENSE)。
 
-第三方内容按各自的许可：开源依赖；`src/assets/fastapi-react-admin/` 的截图（MIT）；logo 英文字形所用的 Chakra Petch 字体、英文站的 Instrument Sans 字体（都是 SIL OFL 1.1）；首页动画用到的 GSAP 和改自 Magic UI 的写法，见 [THIRD-PARTY.md](THIRD-PARTY.md)。
+第三方内容按各自的许可：开源依赖；`src/assets/fastapi-react-admin/` 的截图（MIT）；logo 英文字形所用的 Chakra Petch 字体、英文站的 Instrument Sans 字体、分享图用的 Noto Sans SC 字体（都是 SIL OFL 1.1）；首页动画用到的 GSAP 和改自 Magic UI 的写法，见 [THIRD-PARTY.md](THIRD-PARTY.md)。

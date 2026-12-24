@@ -41,6 +41,10 @@ SOFTWARE.
 
 英文站的字体，来自 [Instrument Sans](https://github.com/Instrument/instrument-sans)，Copyright 2022 The Instrument Sans Project Authors，按 SIL Open Font License 1.1 使用，可以商用。许可全文在 `src/assets/fonts/instrument-sans-OFL.txt`。
 
+## Noto Sans SC
+
+案例和指南的分享图里的文字，用 [Noto Sans SC](https://github.com/notofonts/noto-cjk) Bold 画成，Copyright 2014-2021 Adobe，按 SIL Open Font License 1.1 使用，可以商用。字体由 `scripts/share-images.ts` 在本地生成图片时下载，仓库里不放字体文件。
+
 ## Chakra Petch
 
 中英文 logo 里的拉丁字形来自 [Chakra Petch](https://github.com/cadsondemak/Chakra-Petch)，Copyright 2018 The Chakra Petch Project Authors，SIL Open Font License 1.1。logo 里已经转成路径，仓库里不放字体文件。

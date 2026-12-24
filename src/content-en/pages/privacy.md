@@ -16,6 +16,7 @@ This site is run by 深圳市宇宙启航科技有限公司 (Shenzhen Yuzhou Qih
 - {{by email}}The contact form does not send anything by itself. It prepares an email, and we receive what you typed only if you send that email.
 - The site sets no cookies.
 - If you use the language switch, your choice is saved in your own browser. It is not sent to us.
+- When you open the Chinese home page, a script in your own browser reads your language and time zone settings to decide whether to take you to the English site. If you have used the language switch, it follows your choice instead. To avoid sending people to the wrong page, it also checks your browser’s user agent and whether you came from another page on this site. It does not save this information or send it to us.
 - There are no analytics or advertising tools.
 
 ## If you use the contact form

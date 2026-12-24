@@ -40,6 +40,8 @@ if (pages.length === 0) errors.push('sitemap 里没有页面');
 if (!live) {
   for (const file of globSync('dist/**/*.html')) {
     const url = root + file.replaceAll('\\', '/').replace(/^dist\//, '').replace(/index\.html$/, '');
+    // Google 站长后台的所有权验证文件，不是页面，删掉会失去验证
+    if (url === absoluteUrl('/google354ce5fed9937af4.html')) continue;
     if (!url.endsWith('/404.html') && !pages.includes(url)) errors.push(`sitemap 缺少 ${url}`);
   }
 }

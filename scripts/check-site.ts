@@ -14,15 +14,16 @@ const live = process.argv.includes('--live');
 const errors: string[] = [];
 const cache = new Map<string, Promise<{ status: number; body: string }>>();
 let pageCount = 0;
+/** 结构化数据里公司的标识，两种语言要共用一个 */
+const organizationIds = new Set<unknown>();
 
 /** 每种语言不一样的规则 */
-const rules: Record<Lang, { banned: RegExp; direct: string; names: string[]; planned: string; claim: RegExp; home: { questions: { answer: string }[]; features: { title: string; text: string; caption: string }[] } }> = {
+const rules: Record<Lang, { banned: RegExp; direct: string; planned: string; claim: RegExp; home: { questions: { answer: string }[]; features: { title: string; text: string; caption: string }[] } }> = {
   zh: {
     // 「最终决策权」是国家网信办文件里的原话；「请核对」是草稿标记，「正在整理」是旧说法
     // 场景页讲的是客户真会碰到的困境，不能说成示例
     banned: /最(?!终决策权)|请核对|方案示例|不是客户案例|举例说明|正在整理|第一|领先|国家级|多年经验|(?<!宇宙)启航科技/,
     direct: '发到我们的飞书群',
-    names: [sites.zh.name, sites.zh.englishName],
     // 还在筹备的实验，不能写得像已经做完
     planned: '筹备中',
     claim: /已经?(?:做好|做完|上线|开源|完成|验证)|敬请期待|准确率|客户在用|提升了?\d|\d+%/,
@@ -32,7 +33,6 @@ const rules: Record<Lang, { banned: RegExp; direct: string; names: string[]; pla
     // 空话、没定的承诺，和不能说的合规声明。文件名里的 best 是一个开源项目的名字
     banned: /\bbest\b(?!-)|world-class|cutting-edge|state-of-the-art|seamless|empower|\bleverag|streamlin|\brobust\b|revolutioni|end-to-end|holistic|years of experience|GDPR[- ]complian|native (?:English )?speakers?|free of charge|[¥￥]|\bRMB\b|\bCNY\b/i,
     direct: 'straight to Feishu',
-    names: [sites.en.name],
     planned: 'Planned',
     claim: /we have (?:built|finished|launched|proved)|coming soon|accuracy|customers use|\d+%/i,
     home: { questions: questionsEn, features: projectFeaturesEn },
@@ -167,12 +167,20 @@ async function checkSite(lang: Lang) {
     const banned = (lang === 'zh' ? text(body) : words(body)).match(rule.banned);
     if (banned) fail(`出现禁用词「${banned[0]}」`);
 
+    const graph: Record<string, any>[] = [];
     for (const json of all(body, /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
       try {
-        JSON.parse(json);
+        graph.push(...JSON.parse(json)['@graph']);
       } catch {
         fail('JSON-LD 不是合法 JSON');
       }
+    }
+
+    // 公司可能单独一条，也可能写在服务的 provider、文章的 author 里；publisher 只引用标识
+    for (const node of graph.flatMap((item) => [item, item.provider, item.author, item.publisher])) {
+      if (!node || (node['@type'] !== 'Organization' && Object.keys(node).join() !== '@id')) continue;
+      organizationIds.add(node['@id']);
+      if (node['@type'] && (node.name !== site.name || node.legalName !== site.legalName)) fail(`JSON-LD 里的公司名不对：${node.name}，${node.legalName}`);
     }
 
     // 网站名只写在域名根目录的首页，搜索引擎只认那一份
@@ -220,7 +228,7 @@ async function checkSite(lang: Lang) {
 
   // 关于页写了名字，搜索引擎读的公司信息里也要有
   const about = (await load(at('/about/'))).body;
-  const listed = lang === 'zh' ? `"alternateName":${JSON.stringify(rule.names)}` : `"name":${JSON.stringify(site.name)},"legalName":${JSON.stringify(site.legalName)}`;
+  const listed = `"name":${JSON.stringify(site.name)},"legalName":${JSON.stringify(site.legalName)},"alternateName":${JSON.stringify([lang === 'zh' ? site.englishName : site.legalNote])}`;
   if (!text(about).includes(site.englishName.replace(/\s+/g, '')) || !about.includes(listed)) errors.push(`${at('/about/')} 或 JSON-LD 里缺少名字`);
 
   for (const url of pages.filter((page) => page.startsWith(at('/labs/')))) {
@@ -265,6 +273,8 @@ async function checkSite(lang: Lang) {
 }
 
 for (const lang of Object.keys(sites) as Lang[]) await checkSite(lang);
+
+if ([...organizationIds].join() !== absoluteUrl('/#organization', sites.zh)) errors.push(`JSON-LD 里公司的 @id 不是同一个：${[...organizationIds].join('、')}`);
 
 // 旧地址：每个都跳到新地址，新地址是真的页面
 for (const { from, to } of redirects) {

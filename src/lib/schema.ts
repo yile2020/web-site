@@ -1,23 +1,26 @@
-import { lang, site } from '../../site.config.ts';
+import { lang, site, sites } from '../../site.config.ts';
 import { phone } from './phone.ts';
 import { absoluteUrl } from './url.ts';
 
 type Node = Record<string, unknown>;
 export type Crumb = { name: string; path: string };
 
-const organizationId = absoluteUrl('/#organization');
+/** 两种语言说的是同一家公司，标识和网址都用中文首页的 */
+const organizationId = absoluteUrl('/#organization', sites.zh);
 
 export function organization(): Node {
   const { email } = site.contact;
   return {
     '@type': 'Organization',
     '@id': organizationId,
-    name: lang === 'zh' ? site.legalName : site.name,
-    ...(lang !== 'zh' && { legalName: site.legalName }),
-    alternateName: lang === 'zh' ? [site.name, site.englishName] : [site.legalNote],
-    url: absoluteUrl('/'),
+    // 和网站名写法相同，注册全称放 legalName
+    name: site.name,
+    legalName: site.legalName,
+    alternateName: [lang === 'zh' ? site.englishName : site.legalNote],
+    url: absoluteUrl('/', sites.zh),
     logo: absoluteUrl('/app-icon-512.png'),
     description: site.description,
+    address: { '@type': 'PostalAddress', addressLocality: lang === 'zh' ? '深圳' : 'Shenzhen', addressCountry: 'CN' },
     ...(phone && { telephone: phone.international }),
     ...(email && { email }),
   };

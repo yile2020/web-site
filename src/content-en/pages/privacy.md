@@ -15,6 +15,7 @@ This site is run by 深圳市宇宙启航科技有限公司 (Shenzhen Yuzhou Qih
 - {{direct}}If you press Send on the contact form, we receive what you typed. The next section explains where it goes.
 - {{by email}}The contact form does not send anything by itself. It prepares an email, and we receive what you typed only if you send that email.
 - The site sets no cookies.
+- If you use the language switch, your choice is saved in your own browser. It is not sent to us.
 - There are no analytics or advertising tools.
 
 ## If you use the contact form

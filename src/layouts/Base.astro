@@ -8,7 +8,8 @@ import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { counterpart, switchUrl } from '../lib/counterpart';
 import { isDraft } from '../lib/draft';
-import { absoluteUrl, href } from '../lib/url';
+import { choiceKey } from '../lib/language';
+import { absoluteUrl, holdsOther, href } from '../lib/url';
 
 interface Props {
   /** 完整标题，每页不同 */
@@ -25,12 +26,30 @@ const canonical = path && absoluteUrl(path);
 const noindex = site.preview || !path || isDraft(path);
 // 不收录的页面不参与 hreflang，两种语言都放开以后才互相指。语言切换不受影响
 const translated = noindex || other.preview || isDraft(path, other) ? null : counterpart(path);
+// 英文首页按访客的语言转到中文版，别的页面都不转。中文换到自己的域名后不输出
+const autoLang = holdsOther && path === '/' && { key: choiceKey, base: other.base, prefix: other.tag.split('-')[0]! };
 const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': schema }).replaceAll('<', '\\u003c');
 ---
 <!doctype html>
 <html lang={site.tag}>
   <head>
     <meta charset="utf-8" />
+    {/*
+      放在最前面，画面出来之前就转走；转的路上把页面藏起来，不会先闪一下英文。
+      从本站别的页面过来的不转：旧地址 /en/ 会停在英文，浏览器不让存选择时点 English 也不会被弹回去。
+      其次看手动选过的语言，没选过才看浏览器的首选语言。
+    */}
+    {autoLang && <script is:inline define:vars={autoLang}>
+      if (!document.referrer.startsWith(`${location.origin}/`)) {
+        let choice;
+        try { choice = localStorage.getItem(key); } catch {}
+        const wanted = choice || navigator.languages?.[0] || navigator.language || '';
+        if (wanted.toLowerCase().startsWith(prefix)) {
+          document.documentElement.style.display = 'none';
+          location.replace(base + location.search + location.hash);
+        }
+      }
+    </script>}
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />

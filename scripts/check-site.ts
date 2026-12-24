@@ -6,6 +6,7 @@ import { projectFeatures as projectFeaturesEn } from '../src/data-en/project-fea
 import { questions as questionsEn } from '../src/data-en/questions.ts';
 import { projectFeatures } from '../src/data/project-features.ts';
 import { questions } from '../src/data/questions.ts';
+import { choiceKey } from '../src/lib/language.ts';
 import { absoluteUrl } from '../src/lib/url.ts';
 import { jump, redirects } from './redirects.ts';
 
@@ -151,6 +152,14 @@ async function checkSite(lang: Lang) {
       if (alternates.get(site.tag) !== url) fail(`hreflang 里自己的地址不对：${alternates.get(site.tag)}`);
       if (!pair.body.includes(`<link rel="alternate" hreflang="${site.tag}" href="${url}"`)) fail(`hreflang 指过去的页面没有指回来：${same}`);
     } else if (alternates.size > 0) fail('没有对应页，或有一边不收录，却写了 hreflang');
+
+    // 按语言转走的脚本：只在英文首页，紧跟在 charset 后面；中文换到自己的域名后也没有。地址和语言跟 site.config.ts 一致
+    const auto = all(body, /<script>([^<]*navigator\.languages[\s\S]*?)<\/script>/g);
+    if (url === root && holder === site && other.origin === site.origin) {
+      const values = { key: choiceKey, base: other.base, prefix: other.tag.split('-')[0] };
+      if (auto.length !== 1 || !/<meta charset="utf-8">\s*<script>[^<]*navigator\.languages/.test(body)) fail('head 最前面没有按语言转走的脚本，或不止一段');
+      else for (const [name, value] of Object.entries(values)) if (!auto[0]!.includes(`const ${name} = ${JSON.stringify(value)};`)) fail(`按语言转走的脚本里 ${name} 不是 ${value}`);
+    } else if (auto.length > 0 || body.includes('navigator.language')) fail('不该有按语言转走的脚本');
 
     const main = mainText(body);
     if (main.length < (isNotFound ? 20 : 150)) fail(`原始 HTML 正文过短：${main.length} 字`);

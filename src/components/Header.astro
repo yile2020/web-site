@@ -48,6 +48,7 @@ const logoSize = { width: Math.round((40 * logo.width) / logo.height), height: 4
 
 <script>
   import { menu } from '#data/ui';
+  import { choiceKey } from '../lib/language';
 
   const header = document.querySelector<HTMLElement>('body > header')!;
   const button = header.querySelector<HTMLButtonElement>('.toggle')!;
@@ -64,6 +65,18 @@ const logoSize = { width: Math.round((40 * logo.width) / logo.height), height: 4
     if (event.key === 'Escape' && header.classList.contains('open')) {
       setOpen(false);
       button.focus();
+    }
+  });
+
+  // —— 语言切换 ——
+  // 记住访客自己选的语言，英文首页按它决定转不转。两种语言不在同一个域名时读不到，就不记
+  const language = header.querySelector<HTMLAnchorElement>('.language')!;
+  language.addEventListener('click', () => {
+    if (language.origin !== location.origin) return;
+    try {
+      localStorage.setItem(choiceKey, language.hreflang);
+    } catch {
+      // 浏览器不让存，就不记
     }
   });
 

@@ -1,5 +1,6 @@
 ---
 title: Business software
+pageTitle: Custom software for orders, inventory and approvals
 description: Custom software for orders, stock, work orders and approvals. When to buy a product instead, how we settle roles and exceptions, what you receive and how you test it.
 summary: Orders, stock, work orders and approvals in one system, with control over who sees and changes what.
 order: 2

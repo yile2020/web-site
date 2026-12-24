@@ -1,5 +1,6 @@
 ---
 title: Support answers the same questions all day
+pageTitle: AI knowledge base for customer support teams
 description: Product facts are spread over many files, so your support team keeps answering the same questions from memory. AI finds the answer, drafts a reply with its source, and a person sends it.
 dept: Customer support
 who: Support teams with a long product list and a steady stream of questions every day

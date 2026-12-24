@@ -19,6 +19,8 @@ const base = z.object({
 const services = defineCollection({
   loader: md('services'),
   schema: base.extend({
+    /** 浏览器标题，写客户会搜的词；title 已经够清楚时不写 */
+    pageTitle: z.string().optional(),
     order: z.number(),
     /** 首页和列表页用的一句话 */
     summary: z.string(),
@@ -31,6 +33,8 @@ const step = z.object({ title: z.string(), text: z.string() });
 const scenarios = defineCollection({
   loader: md('scenarios'),
   schema: base.extend({
+    /** 浏览器标题，写客户会搜的词。title 是客户的话，里面没有产品名 */
+    pageTitle: z.string().optional(),
     order: z.number(),
     /** 卡片上的小标签：哪个岗位或哪件事 */
     dept: upTo(6, 20),

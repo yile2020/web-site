@@ -1,5 +1,6 @@
 ---
 title: The machine has the data, but someone still writes it down
+pageTitle: Machine data collection and downtime alerts
 description: Readings copied onto paper won’t tell you a machine stopped overnight. We collect them from machines, meters and sensors, show them on a screen and alert someone when a number looks wrong.
 dept: Shop floor
 who: Workshops that read meters by hand and keep machines running at night

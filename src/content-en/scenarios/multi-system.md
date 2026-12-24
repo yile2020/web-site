@@ -1,5 +1,6 @@
 ---
 title: One order, typed into three systems
+pageTitle: Online store, warehouse and accounting integration
 description: Store, warehouse and finance each keep their own records, so orders get typed three times and you sell things you don’t have. We connect them, catch duplicates and compare the records daily.
 dept: Orders
 who: Companies that take orders, ship goods and keep the books in three separate systems

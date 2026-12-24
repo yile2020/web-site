@@ -1,5 +1,6 @@
 ---
 title: Nobody knows whose desk the form is on
+pageTitle: Approval workflow software for purchases and leave
 description: Paper forms wait for signatures, and one business trip stops everything. Move leave, purchase and payment requests online, so each goes to the right person and late ones trigger a reminder.
 dept: Approvals
 who: Companies where one form needs several signatures and the people who sign travel a lot

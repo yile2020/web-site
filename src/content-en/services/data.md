@@ -1,5 +1,6 @@
 ---
 title: Data and reporting
+pageTitle: Data cleanup, automated reports and dashboards
 description: Messy spreadsheets cleaned up, and reports that run by themselves. How to agree on what each number means, trace it to its source and test it on months you have closed.
 summary: Scattered spreadsheets and system data turned into automatic reports. Every number traces to its source.
 order: 5

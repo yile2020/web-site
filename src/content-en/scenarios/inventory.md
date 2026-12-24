@@ -1,5 +1,6 @@
 ---
 title: In stock on paper, missing from the shelf
+pageTitle: Inventory management software with barcode scanning
 description: Stock records and shelves don’t match, so sales can’t promise a delivery date. Record every movement, scan it on the spot and look into gaps the same day.
 dept: Warehouse
 who: Busy warehouses where movements are often written up at the end of the day

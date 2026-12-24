@@ -1,11 +1,12 @@
 // 检查站点：npm run check 检查构建结果；npm run check -- --live 用同样的规则检查线上地址。中英文各查一遍。
 import { existsSync, globSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { sites, type Lang } from '../site.config.ts';
 import { projectFeatures as projectFeaturesEn } from '../src/data-en/project-features.ts';
 import { questions as questionsEn } from '../src/data-en/questions.ts';
 import { projectFeatures } from '../src/data/project-features.ts';
 import { questions } from '../src/data/questions.ts';
+import { isDraft } from '../src/lib/draft.ts';
 import { choiceKey } from '../src/lib/language.ts';
 import { absoluteUrl } from '../src/lib/url.ts';
 import { jump, redirects } from './redirects.ts';
@@ -90,7 +91,8 @@ async function checkSite(lang: Lang) {
   const maps = await Promise.all(all(index.body, /<loc>(.*?)<\/loc>/g).map(load));
   const listedPages = maps.flatMap((map) => all(map.body, /<loc>(.*?)<\/loc>/g));
   if (listedPages.length === 0) errors.push(`${root} 的 sitemap 里没有页面`);
-  const pages = [...new Set([...listedPages, at('/privacy/')])];
+  const drafts = globSync(`${site.content}/pages/*.md`).map((file) => `/${basename(file, '.md')}/`).filter((path) => isDraft(path, site));
+  const pages = [...new Set([...listedPages, ...drafts.map(at)])];
   pageCount += pages.length;
   if (!live) {
     for (const file of globSync(`${site.outDir}/**/*.html`)) {

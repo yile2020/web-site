@@ -90,8 +90,8 @@ const byMail = !feishuForm && email;
     </div>
   )}
 </div>
-{feishuForm && <noscript><p class="no-script">{t.noScript[0]}<a href={feishuForm}>{t.noScript[1]}</a>{t.noScript[2]}</p></noscript>}
-{byMail && <noscript><p class="no-script"><Reach kind="email" /></p></noscript>}
+{feishuForm && <noscript><p class="no-script">{t.noScript[0]}<a href={feishuForm}>{t.noScript[1]}</a>{t.noScript[2]}{t.noScriptPrivacy[0]}<a href={href('/privacy/')}>{t.noScriptPrivacy[1]}</a>{t.noScriptPrivacy[2]}</p></noscript>}
+{byMail && <noscript><p class="no-script"><Reach kind="email" /><br />{t.noScriptPrivacy[0]}<a href={href('/privacy/')}>{t.noScriptPrivacy[1]}</a>{t.noScriptPrivacy[2]}</p></noscript>}
 
 <script>
   import { formStatus } from '#data/contact';

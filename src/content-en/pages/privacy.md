@@ -1,9 +1,8 @@
 ---
 title: Privacy
-heading: Privacy policy (draft)
+heading: Privacy policy
 description: What the Qihang Labs website collects, why, where it goes, how long we keep it and how to have it deleted. We are in China, and we read your messages here.
 lead: What we collect, why, where it is stored, how long we keep it, and how to see, correct or delete it.
-draft: true
 updated: 2026-12-24
 ---
 

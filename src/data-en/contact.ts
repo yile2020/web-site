@@ -54,6 +54,7 @@ export const formText: typeof zh.formText = {
     title: { form: '', copy: 'Your message is ready. Send it to us by email' },
   },
   noScript: ['', '', ''],
+  noScriptPrivacy: ['Please read our ', 'privacy policy', ' before you email us.'],
 };
 
 export const formStatus: typeof zh.formStatus = {

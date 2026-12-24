@@ -103,7 +103,7 @@ PUBLIC_FEISHU_HOOK=<机器人地址> npm run build
 - 收录按语言分开管，由 `site.config.ts` 里各自的 `preview` 决定，现在都是 `false`，已经放开。改成 `true` 的那种语言每页带 `noindex`，两边的 `hreflang` 和 robots.txt 里它的网站地图会自动去掉。
 - 两种语言都有的页面用 `hreflang` 互相指，`x-default`（其他语言的访客看哪一版）指英文页。只有中文的页面不写。
 - robots.txt 只有域名根目录一份，不拦任何地址：爬虫要能打开页面才看得到 `noindex`。
-- 还是草稿的页面，在 `src/content*/pages/` 的文件里写 `draft: true`，站点放开后它仍然 `noindex`，也不进 sitemap。两份隐私政策现在都是这样，定稿后把这一行和标题里的「（草稿）」「(draft)」一起删掉。
+- 还是草稿的页面，在 `src/content*/pages/` 的文件里写 `draft: true`，站点放开后它仍然 `noindex`，也不进 sitemap；`heading` 里同时写上「（草稿）」或「(draft)」，`npm run check` 靠它核对。定稿后两处一起删掉。现在没有这样的页面。
 - `public/` 里的三个文件是搜索平台（谷歌、必应、百度）验证所有权用的，不要删改。
 - 百度不收索引型 sitemap，提交时用 `sitemap-0.xml`，不要用 `sitemap-index.xml`。
 
@@ -125,7 +125,6 @@ PUBLIC_FEISHU_HOOK=<机器人地址> npm run build
 - [ ] 维护期限、响应时间、服务时间和收费方式
 - [ ] 验收不通过、拖期怎么处理；保密协议用谁的版本；设备类项目的硬件由谁采购
 - [ ] 客户数据存在哪里、谁能看、项目结束后怎么处理
-- [ ] 隐私政策：内容已写全，只剩审定全文
 - [ ] 全站文案由公司审一遍
 
 ## 页面样式

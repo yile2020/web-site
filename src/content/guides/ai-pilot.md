@@ -3,6 +3,8 @@ title: AI 项目怎么小范围验证
 description: 小范围验证要先写通过标准，再用没见过的真实样本测，和人工现状比较。附样本数量与误差的对照表、错误分类方法和继续、调整、停止的判断办法。
 conclusion: 开始前就写下「多好算通过、多差就停」。用没参与调试的真实样本测，和人工现状比，再把错误分类。样本只有几十条时，测出来的准确率可能上下差十个百分点，别当成定论。
 order: 7
+services: [ai]
+scenarios: [customer-service, document-entry, contract-review]
 published: 2026-12-23
 updated: 2026-12-23
 ---

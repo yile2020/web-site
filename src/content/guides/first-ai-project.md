@@ -3,6 +3,8 @@ title: 企业的 AI 项目，先从哪件事做起
 description: 选一件重复、量大、有正确答案、答错能被人拦住的事先做，用真实样本小范围测试，再决定要不要正式开发。附选题对照表和测试方法。
 conclusion: 先选一件重复、量大、能判断对错，而且答错了有人能拦住的事。用几十到上百条真实样本测一遍，结果够用再正式开发。
 order: 1
+services: [ai]
+scenarios: [customer-service, document-entry, contract-review]
 published: 2026-12-23
 updated: 2026-12-23
 ---

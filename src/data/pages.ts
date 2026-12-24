@@ -41,7 +41,8 @@ export const related = {
   scenarios: '相关场景',
   cases: '相关项目案例',
   source: '开源项目',
-  guides: '其他指南',
+  guides: '相关指南',
+  otherGuides: '其他指南',
 };
 
 export const projects = {
@@ -74,6 +75,9 @@ export const guides = {
   lead: '开头先给结论，引用的事实附出处。不找我们做，也用得上。',
   read: '看全文',
   conclusion: '先说结论',
+  /** 文末的署名，和 JSON-LD 里的作者一样是公司 */
+  author: '宇宙启航团队',
+  published: '发布于',
 };
 
 export const labs = {

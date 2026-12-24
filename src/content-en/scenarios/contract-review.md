@@ -1,5 +1,6 @@
 ---
 title: The clause that wasn’t in the contract
+pageTitle: AI contract review against your own checklist
 description: Contracts keep coming, and a busy reviewer can miss the one that matters. AI checks each one against your own checklist and shows where it found every clause. A person makes the call.
 dept: Contract review
 who: Companies with new contracts every week and a reviewer who has another job to do

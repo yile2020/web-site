@@ -1,5 +1,6 @@
 ---
 title: Orders and packing slips typed in by hand
+pageTitle: AI order entry from PDFs, photos and spreadsheets
 description: Every customer sends a different form, and someone types each one in. AI reads spreadsheets, PDFs and photos, compares them with your records and flags what looks wrong. A person confirms.
 dept: Order entry
 who: Order desks with many customers, each sending paperwork in its own format

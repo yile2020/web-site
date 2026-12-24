@@ -1,5 +1,6 @@
 ---
 title: System integration
+pageTitle: System integration for orders, stock and accounting
 description: Connect orders, stock, accounting and your online store so data moves by itself. Four ways to do it, what to ask first, and what happens when a connection drops.
 summary: Your systems pass data to each other, so nobody retypes it. If one goes down, missed records are sent later, and only once.
 order: 4

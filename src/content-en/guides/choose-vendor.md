@@ -3,6 +3,7 @@ title: How to choose a software developer
 description: How to check a software company before you sign. Confirm who you are signing with, try things they have built, meet the people who will do the work, and start with a small paid job.
 conclusion: Find out exactly who you are signing with. Then try something they have built, and meet the people who will do the work. If you still can’t decide, pay for one small piece. It will tell you more than ten proposals.
 order: 5
+services: [software]
 published: 2026-12-23
 updated: 2026-12-24
 ---

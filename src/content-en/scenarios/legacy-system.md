@@ -1,5 +1,6 @@
 ---
 title: An old system that still runs but can’t be changed
+pageTitle: How to replace a legacy system one part at a time
 description: Everyone is afraid to change the old system, so people copy data to the new one by hand. We study it and back it up, connect the two, then replace it in parts, with a way back at each step.
 dept: Legacy system
 who: Companies with a system that is many years old and a developer nobody can reach

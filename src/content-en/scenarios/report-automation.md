@@ -1,5 +1,6 @@
 ---
 title: The month-end report takes days
+pageTitle: Month-end report automation with traceable numbers
 description: Someone exports numbers from several systems, pastes them together, and two departments still disagree. We agree on the rules first, then build a report you can click back to the original records.
 dept: Reports
 who: Finance and sales teams whose numbers sit in several systems until month end

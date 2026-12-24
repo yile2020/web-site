@@ -3,6 +3,8 @@ title: Choosing your first AI project
 description: How to pick a first AI project that has a fair chance of working. Four questions to screen your ideas, a simple test on real examples, and what to have ready before you start.
 conclusion: Pick a task that is repetitive and frequent, has a clear right answer, and has a person who can catch mistakes. Test it on a few dozen to a hundred or so real examples. Build it only if the results are good enough.
 order: 1
+services: [ai]
+scenarios: [customer-service, document-entry, contract-review]
 published: 2026-12-23
 updated: 2026-12-24
 ---

@@ -1,5 +1,6 @@
 ---
 title: Legacy systems
+pageTitle: Legacy system modernization and maintenance
 description: For an old system nobody maintains. We look and back up first, then you decide to keep it, add to it or replace it in parts. What we need from you and what upkeep covers.
 summary: We study your old system and back it up. Then you keep it, add to it or replace it one part at a time.
 order: 6

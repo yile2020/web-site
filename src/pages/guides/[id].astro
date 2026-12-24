@@ -4,8 +4,9 @@ import { common } from '#data/ui';
 import { render, type CollectionEntry } from 'astro:content';
 import Split from '../../components/Split.astro';
 import Inner from '../../layouts/Inner.astro';
-import { getGuides } from '../../lib/content';
+import { getGuides, scenarioLinks, serviceLinks } from '../../lib/content';
 import { article, isoDate, shownDate } from '../../lib/schema';
+import { href } from '../../lib/url';
 
 export async function getStaticPaths() {
   return (await getGuides()).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
@@ -16,7 +17,7 @@ const { entry } = Astro.props;
 const { id, data } = entry;
 const { Content } = await render(entry);
 const path = `/guides/${id}/`;
-const links = (await getGuides())
+const others = (await getGuides())
   .filter((guide) => guide.id !== id)
   .map((guide) => ({ name: guide.data.title, path: `/guides/${guide.id}/` }));
 ---
@@ -28,13 +29,22 @@ const links = (await getGuides())
   parents={[{ name: text.title, path: '/guides/' }]}
   schema={[article({ ...data, path })]}
 >
-  <Split related={[{ heading: related.guides, links }]}>
+  <Split
+    related={[
+      { heading: related.services, links: await serviceLinks(data.services) },
+      { heading: related.scenarios, links: await scenarioLinks(data.scenarios) },
+      { heading: related.otherGuides, links: others },
+    ]}
+  >
     <div class="conclusion">
       <h2>{text.conclusion}</h2>
       <p>{data.conclusion}</p>
     </div>
     <div class="prose"><Content /></div>
-    <p class="date">{common.updated} <time datetime={isoDate(data.updated)}>{shownDate(data.updated)}</time></p>
+    <p class="date">
+      <a href={href('/about/')}>{text.author}</a>{' · '}{text.published}{' '}<time datetime={isoDate(data.published)}>{shownDate(data.published)}</time>
+      {isoDate(data.updated) !== isoDate(data.published) && <Fragment>{' · '}{common.updated}{' '}<time datetime={isoDate(data.updated)}>{shownDate(data.updated)}</time></Fragment>}
+    </p>
   </Split>
 </Inner>
 

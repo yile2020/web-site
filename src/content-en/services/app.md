@@ -1,5 +1,6 @@
 ---
 title: Mobile and desktop apps
+pageTitle: Custom mobile and desktop app development
 description: Apps for customers, store staff, field crews and fixed workstations. How to choose between a web page, a phone app and a desktop program, and what to test before launch.
 summary: Apps for customers, stores and field crews. We help you pick the right kind before building anything.
 order: 3

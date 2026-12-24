@@ -3,6 +3,7 @@ title: How to estimate a software budget
 description: Split a software budget into five parts, compare quotes fairly, work out what AI usage will cost each month, and know what to cut first when the money is tight.
 conclusion: “What does a system like this cost?” has no useful answer. Split the budget into development, data cleanup, integrations, rollout and training, and every year after. Write down what each part assumes, and have every developer quote on the same list.
 order: 4
+services: [software]
 published: 2026-12-23
 updated: 2026-12-24
 ---

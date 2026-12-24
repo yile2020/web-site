@@ -2,7 +2,7 @@
 
 Astro 静态站，TypeScript，不用前端框架。推到 `main` 后由 GitHub Actions 构建，发布到 GitHub Pages。
 
-预览地址：https://yile2020.github.io/web-site/
+网址：https://qihanglabs.com/ （预览期，还没让搜索引擎收录）
 
 ## 本地运行
 
@@ -66,11 +66,11 @@ PUBLIC_FEISHU_HOOK=<机器人地址> npm run build
 
 **地址不是秘密**：它在网页代码里能看到，谁拿到都能往群里发消息，表单里的防垃圾措施拦不住直接调用的人。发布日志里也会显示。被滥用时，在飞书里删掉这个机器人，加一个新的，换上新地址。
 
-## 换成正式域名
+## 域名和正式上线
 
-改 `site.config.ts` 三项：`origin` 写新域名，`base` 写 `'/'`，`preview` 写 `false`。链接、图片、canonical、sitemap 和 robots.txt 会跟着变。
-
-- 预览期每页带 `noindex`，不提交给搜索平台。子路径下的 robots.txt 搜索引擎不会读，所以靠 `noindex`；robots.txt 和 sitemap 照样生成，留给正式域名用。
+- 地址只在 `site.config.ts` 里写：`origin` 是域名，`base` 是子路径，放在域名根目录时写 `'/'`。链接、图片、canonical、sitemap 和 robots.txt 会跟着变。
+- 自定义域名在 GitHub 仓库的 Settings → Pages 里填。发布走 Actions，仓库里不用放 `CNAME` 文件。换域名时先让新域名能解析，再填设置、合并代码，不然页面的样式和链接会失效。
+- 正式上线时把 `preview` 改成 `false`。预览期每页带 `noindex`，不提交给搜索平台；robots.txt 不拦爬虫，它要能打开页面才看得到 `noindex`。
 - 百度不收索引型 sitemap，提交时用 `sitemap-0.xml`，不要用 `sitemap-index.xml`。
 
 ## 待补清单

@@ -28,12 +28,12 @@ button, input, textarea { letter-spacing: normal; }
  * 同样的版面，英文的词更长，下面几处单独让一让。:root:lang(en) 是为了盖过组件自己的样式。
  */
 :root:lang(en) {
-  /* 首页大标题：两行各占一行，帆放在词的后面，不压住字母。第二行约 14.5 个字高那么宽，6.75cqi 保证它放得下还留一点余量 */
-  & .hero .wrap { container-type: inline-size; }
-  & .hero h1:has(.second) { font-size: clamp(38px, min(6vw, 6.75cqi), 80px); line-height: 1.14; }
-  & .hero .second { margin-top: .08em; }
-  & .hero .first svg { left: calc(100% + .02em); top: -.12em; width: .6em; }
-  @media (max-width: 519.98px) { & .hero .first svg { display: none; } }
+  /* 首页大标题：头一行约 14.1 个字高那么宽，6.6cqi 保证一行放得下。窄屏上头一行折成两行，字号改按 connected systems 定 */
+  & .hero h1:has(.words) { font-size: clamp(38px, min(6vw, 6.6cqi), 80px); line-height: 1.14; }
+  @media (max-width: 639.98px) { & .hero h1:has(.words) { font-size: clamp(30px, 10.4cqi, 46px); } }
+  /* 双帆和 into 的 o 一样高，底边落在同一条线上 */
+  & .hero .first svg { --width: .56em; --gap: .05em; vertical-align: -.015em; }
+  & .hero .words { margin-top: .08em; }
 
   /* 页头：手机上字标长，收小一点给语言切换和菜单让位 */
   @media (max-width: 519.98px) { & .brand img { width: auto; height: 32px; } }

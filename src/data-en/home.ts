@@ -3,9 +3,8 @@ import type * as zh from '../data/home';
 export const home: typeof zh.home = {
   title: 'Qihang Labs: AI applications and custom software',
   description: 'Qihang Labs turns business problems into software people actually use. AI applications, custom systems, integrations and data work, built by a software team in Shenzhen, China.',
-  h1: { first: 'We turn business problems', second: ['into software', 'people actually use'] },
-  words: ['AI applications', 'Custom software', 'System integration', 'Data and reporting'],
-  lead: 'Bring us a clear spec and we will build it. Bring us a problem and we will work out what to build, then prove it on a small piece first.',
+  h1: { first: 'We turn business problems into', words: ['AI applications', 'custom software', 'mobile apps', 'connected systems'], joins: [', ', ', ', ' and '] },
+  lead: 'Bring a clear spec and we will build it. Bring a problem and we will work out what to build first.',
   look: 'See what we do',
   services: { title: 'What we build', text: 'From one business problem to a system your team opens every day.', after: ['Not sure your project fits? ', 'Ask us', '. We will tell you if it does not.'] },
   cases: { text: 'Core members of our team have led more projects like this. ', link: 'See the projects' },

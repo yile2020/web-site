@@ -15,14 +15,14 @@ import SectionHead from '../components/SectionHead.astro';
 import ServiceCards from '../components/ServiceCards.astro';
 import Situations from '../components/Situations.astro';
 import Base from '../layouts/Base.astro';
-import { lang, site } from '../../site.config';
+import { site } from '../../site.config';
 import { getScenarios } from '../lib/content';
 import { organization, website } from '../lib/schema';
 import { href } from '../lib/url';
 
 // 第一个占整行，后面每行两个
 const scenarios = (await getScenarios()).slice(0, 5);
-const { h1, words } = home;
+const { h1 } = home;
 ---
 <Base
   title={home.title}
@@ -34,9 +34,9 @@ const { h1, words } = home;
     <Backdrop flowing />
     <div class="wrap">
       <h1>
-        <span class="first">{h1.first}<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M34 4C50 14 56 27 55 40Q46 46 34 47Z" fill="#007A70"></path><path d="M27 17C17 26 10 36 7 46Q17 49 27 47Z" fill="#22DDCB"></path></svg></span><span class="second"><span>{h1.second[0]}</span>{lang !== 'zh' && ' '}<span>{h1.second[1]}</span></span>
+        <span class="first">{h1.first}<svg viewBox="6 3 50 46" aria-hidden="true"><path d="M34 4C50 14 56 27 55 40Q46 46 34 47Z" fill="#007A70"></path><path d="M27 17C17 26 10 36 7 46Q17 49 27 47Z" fill="#22DDCB"></path></svg></span>{' '}
+        <span class="words">{h1.words.map((word, i) => <span style={`--i:${i}`}>{word}{h1.joins[i] && <span class="sr-only">{h1.joins[i]}</span>}</span>)}</span>
       </h1>
-      <ul class="words">{words.map((word, i) => <li style={`--i:${i}`}>{word}</li>)}</ul>
       <p class="lead">{home.lead}</p>
       <div class="actions">
         <Button href={href('/contact/')}>{common.tell}</Button>
@@ -123,32 +123,50 @@ const { h1, words } = home;
 
 <style>
   .hero { position: relative; isolation: isolate; padding-block: clamp(64px, 9vw, 120px) clamp(96px, 13vw, 190px); text-align: center; }
-  h1 { font-size: clamp(38px, 7.6vw, 80px); font-weight: 500; line-height: 1.35; }
-  h1 > span { display: block; }
-  .first { position: relative; width: fit-content; margin-inline: auto; }
-  /* 航迹长到右侧时，双帆受风摆一下 */
-  .first svg { position: absolute; left: calc(100% - .45em); top: .12em; width: .72em; transform-origin: 50% 80%; animation: sway 1.5s 1.75s ease-in-out; }
-  @keyframes sway { 30% { transform: rotate(5deg); } 67% { transform: rotate(-1.5deg); } }
-  .second { color: var(--teal-text); }
-  .second span { display: inline-block; }
+  .hero .wrap { container-type: inline-size; }
+  /* 两行同一个字号，按头一行定：中文十个字，9cqi 时占九成宽，留出双帆的位置。英文另算，见 en.css */
+  h1 { font-size: clamp(26px, 9cqi, 80px); font-weight: 500; line-height: 1.35; }
+  .first { display: block; }
+  /* 双帆跟在最后一个字后面，尺寸和位置都按字号算，中文对着字的中部。右边用负边距抵掉自己的宽度，不影响折行和居中 */
+  .first svg {
+    --width: .6em;
+    --gap: .02em;
+    display: inline-block;
+    width: var(--width);
+    max-width: none;
+    margin: 0 calc(-1 * (var(--width) + var(--gap))) 0 var(--gap);
+    vertical-align: .07em;
+    transform-origin: 50% 90%;
+  }
 
-  /* 四个词叠在同一格里轮流显示，转三轮后停在第一个；读屏按列表读一次。晚 1.5 秒开始，等航迹长出来再换词 */
-  .words { display: grid; margin-top: 20px; padding: 0; list-style: none; font-size: clamp(20px, 2.2vw, 28px); color: var(--ink); }
-  .words li { grid-area: 1 / 1; opacity: 0; animation: word 10s calc(var(--i) * 2.5s + 1.5s) 3; }
-  .words li:first-child { opacity: 1; animation-name: first-word; }
+  /* 四个词叠在同一格，高度始终不变。平时只显示第一个；减少动态效果、没有脚本、打印时就停在这里 */
+  .words { display: grid; justify-items: center; color: var(--teal-text); }
+  .words > span { grid-area: 1 / 1; white-space: nowrap; }
+  .words > span:not(:first-child) { opacity: 0; }
+  /* 第一个词先停 2.5 秒，之后每 2.5 秒换一次，转三轮回到第一个。换词的 0.6 秒里双帆摆一下，共十二次 */
+  @media screen and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .words > span { animation: word 10s calc(var(--i) * 2.5s) 3; }
+    .words > span:first-child { animation: first-word 10s 2.5s 3; }
+    .first svg { animation: sway 2.5s 2.5s 12; }
+  }
   @keyframes word {
-    0% { opacity: 0; transform: translateY(10px); }
-    4%, 22% { opacity: 1; transform: none; }
-    26%, 100% { opacity: 0; transform: translateY(-10px); }
+    0%, 1% { opacity: 0; transform: translateY(.14em); }
+    6%, 25% { opacity: 1; transform: none; }
+    28%, 100% { opacity: 0; transform: translateY(-.14em); }
   }
   @keyframes first-word {
-    0%, 22% { opacity: 1; transform: none; }
-    26% { opacity: 0; transform: translateY(-10px); }
-    96% { opacity: 0; transform: translateY(10px); }
-    100% { opacity: 1; transform: none; }
+    0% { opacity: 1; transform: none; }
+    3% { opacity: 0; transform: translateY(-.14em); }
+    76% { opacity: 0; transform: translateY(.14em); }
+    81%, 100% { opacity: 1; transform: none; }
+  }
+  @keyframes sway {
+    0%, 24%, 100% { transform: none; }
+    9% { transform: rotate(4.5deg); }
+    17% { transform: rotate(-1.5deg); }
   }
 
-  .lead { text-wrap: balance; max-width: 44em; margin: 20px auto 40px; color: var(--muted); font-size: 17px; }
+  .lead { text-wrap: balance; max-width: 44em; margin: 24px auto 40px; color: var(--muted); font-size: 17px; }
   /* 说明只在标点处换行，词不拆开；再窄的屏幕放不下整句，照常换行 */
   @media (min-width: 360px) { .lead { word-break: keep-all; } }
   /* 手机上排成一列，两个按钮都和较长的那个一样宽 */

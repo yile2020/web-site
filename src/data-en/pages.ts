@@ -73,6 +73,8 @@ export const guides: typeof zh.guides = {
   lead: 'Each guide starts with the answer and links its sources. They are useful even if you hire someone else.',
   read: 'Read the guide',
   conclusion: 'The short answer',
+  author: 'Qihang Labs team',
+  published: 'Published',
 };
 
 export const labs: typeof zh.labs = {

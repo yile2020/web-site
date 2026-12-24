@@ -40,7 +40,7 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': sche
       放在最前面，画面出来之前就转走；转的路上把页面藏起来，不会先闪一下中文。依次看：
       1. 从本站别的页面过来的不转：旧地址 /zh/ 会停在中文，浏览器不让存选择时点「中文」也不会被弹回去。
       2. 手动选过语言的，按选的来。
-      3. 没选过的，浏览器首选语言不是中文、时区也不在中国，才转。国内用英文系统的、海外用中文浏览器的都留在中文。
+      3. 没选过的，浏览器的语言列表里没有中文、时区也不在中国，才转。国内用英文系统的、海外把中文排在英文后面的都留在中文。
       搜索引擎的爬虫不转：谷歌爬虫的语言是英文、时区在国外，转走以后中文首页就收录不了。
       只是不转，它看到的内容和别人完全一样。[^u] 是为了放过 CUBOT 牌手机；inspectiontool 是谷歌站长工具的网址检查。
     */}
@@ -50,9 +50,10 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': sche
         let choice, zone;
         try { choice = localStorage.getItem(key); } catch {}
         try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch {}
-        const first = navigator.languages?.[0] || navigator.language || 'zh';
+        const langs = navigator.languages?.length ? navigator.languages : [navigator.language || 'zh'];
+        const readsChinese = langs.some((item) => /^zh/i.test(item));
         const china = /^Asia\/(Shanghai|Urumqi|Chongqing|Harbin|Hong_Kong|Macau|Taipei)$/.test(zone);
-        if (choice ? choice === tag : !/^zh/i.test(first) && !china) {
+        if (choice ? choice === tag : !readsChinese && !china) {
           document.documentElement.style.display = 'none';
           location.replace(base + location.search + location.hash);
         }

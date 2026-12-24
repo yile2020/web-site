@@ -104,7 +104,7 @@ PUBLIC_FEISHU_HOOK=<机器人地址> npm run build
 - 两种语言都有的页面用 `hreflang` 互相指，`x-default`（其他语言的访客看哪一版）指英文页。只有中文的页面不写。
 - robots.txt 只有域名根目录一份，不拦任何地址：爬虫要能打开页面才看得到 `noindex`。
 - 还是草稿的页面，在 `src/content*/pages/` 的文件里写 `draft: true`，站点放开后它仍然 `noindex`，也不进 sitemap。两份隐私政策现在都是这样，定稿后把这一行和标题里的「（草稿）」「(draft)」一起删掉。
-- `public/` 里的两个文件是搜索平台验证所有权用的，不要删改。
+- `public/` 里的三个文件是搜索平台（谷歌、必应、百度）验证所有权用的，不要删改。
 - 百度不收索引型 sitemap，提交时用 `sitemap-0.xml`，不要用 `sitemap-index.xml`。
 
 ## 待补清单

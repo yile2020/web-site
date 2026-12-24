@@ -50,7 +50,7 @@ const oldAddress = new RegExp(`${sites.zh.origin.replaceAll('.', '\\.')}/zh/|(?<
 /** 旧地址的跳转页，不算页面 */
 const moved = new Set(redirects.map(({ from }) => absoluteUrl(from, sites.zh)));
 /** 域名根目录的文件，搜索平台用来验证所有权，删掉或改了会失去验证 */
-const proofs = ['google354ce5fed9937af4.html', 'BingSiteAuth.xml'];
+const proofs = ['google354ce5fed9937af4.html', 'BingSiteAuth.xml', 'baidu_verify_codeva-9GE7b0K06t.html'];
 
 /** 取一个站内绝对地址：线上模式发请求，本地模式读构建结果 */
 function load(url: string) {

@@ -3,6 +3,7 @@ import { satteri } from '@astrojs/markdown-satteri';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
 import { lang, site } from './site.config.ts';
+import { isDraft } from './src/lib/draft.ts';
 import { hook } from './src/lib/hook.ts';
 import { absoluteUrl, href } from './src/lib/url.ts';
 
@@ -33,6 +34,7 @@ export default defineConfig({
   trailingSlash: 'always',
   integrations: [
     sitemap({
+      filter: (url) => !isDraft(url.slice(absoluteUrl('/').length)),
       serialize: (item) => ({ ...item, lastmod: dates.get(item.url) }),
     }),
   ],

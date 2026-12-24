@@ -2,7 +2,8 @@
 title: Privacy
 heading: Privacy policy (draft)
 description: What the Qihang Labs website collects, why, where it goes and how to have it deleted. We are in China, and we read your messages here.
-lead: This is a draft for the preview version of the site. We will review and update it before the official launch.
+lead: This is a draft. We will review and update it.
+draft: true
 updated: 2026-12-24
 ---
 
@@ -34,7 +35,7 @@ Please don’t send ID numbers, passwords or confidential files in a first messa
 
 ## The company that hosts this site
 
-This preview is hosted on GitHub Pages. GitHub says it logs and stores the IP addresses of visitors to GitHub Pages sites for security purposes ([GitHub documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)). If we move to another host, we will update this section.
+This site is hosted on GitHub Pages. GitHub says it logs and stores the IP addresses of visitors to GitHub Pages sites for security purposes ([GitHub documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)). If we move to another host, we will update this section.
 
 ## See, correct or delete your information
 

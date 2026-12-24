@@ -2,7 +2,7 @@
 
 Astro 静态站，TypeScript，不用前端框架。推到 `main` 后由 GitHub Actions 构建，发布到 GitHub Pages。
 
-网址：中文 https://qihanglabs.com/ ，英文 https://qihanglabs.com/en/ （预览期，还没让搜索引擎收录）
+网址：英文 https://qihanglabs.com/ ，允许搜索引擎收录；中文 https://qihanglabs.com/zh/ ，还在预览，不让收录
 
 ## 本地运行
 
@@ -10,11 +10,11 @@ Astro 静态站，TypeScript，不用前端框架。推到 `main` 后由 GitHub 
 
 ```sh
 npm ci
-npm run dev        # 本地开发，中文
-npm run dev:en     # 本地开发，英文，端口 4322；两个不能同时开，要同时看就构建后用静态服务打开 dist/
+npm run dev        # 本地开发，英文，http://localhost:4321/
+npm run dev:zh     # 本地开发，中文，http://localhost:4322/zh/；两个不能同时开，要同时看就构建后用静态服务打开 dist/
 npm run typecheck  # 类型检查
-npm run build      # 中英文依次构建，合在 dist/ 里，每次清掉内容缓存，换 base 时正文链接才会更新
-npm run check      # 检查 dist，两种语言都查：链接、标题、canonical、noindex、hreflang、语言切换、禁用词、首页要写进 HTML 的文字，英文页面有没有漏掉的中文
+npm run build      # 英文、中文依次构建，合在 dist/ 里，再写上旧地址的跳转页；每次清掉内容缓存，换 base 时正文链接才会更新
+npm run check      # 检查 dist，两种语言都查：链接、标题、canonical、noindex、hreflang、robots.txt、sitemap、语言切换、旧地址的跳转、禁用词、首页要写进 HTML 的文字，英文页面有没有漏掉的中文
 npm run check -- --live   # 用同样的规则检查线上地址
 ```
 
@@ -48,7 +48,7 @@ npm run check -- --live   # 用同样的规则检查线上地址
 
 ## 中文站和英文站
 
-两种语言用同一套页面和组件，各自构建，互不依赖。语言由环境变量 `SITE_LANG`（`zh` 或 `en`，默认 `zh`）传进去，`npm run build` 会两个都建。
+两种语言用同一套页面和组件，各自构建，互不依赖。语言由环境变量 `SITE_LANG`（`en` 或 `zh`，默认 `en`）传进去，`npm run build` 会两个都建。
 
 | | 中文 | 英文 |
 |---|---|---|
@@ -60,11 +60,12 @@ npm run check -- --live   # 用同样的规则检查线上地址
 | 地址、预览开关、联系方式 | `site.config.ts` 的 `zh` | `site.config.ts` 的 `en` |
 
 - **改了一边，想想另一边。** 英文是按英文读者的习惯重写的，不逐句对应，但事实要一致。英文里不写币种、付款方式、响应时间、重叠工时，也不说能开英文会议；没定的都写「written into the contract before work starts」。
-- 英文没有《源码和著作权》《数据外包》两篇，它们讲的是中国法律。只有一种语言有的页面不写 `hreflang`，语言切换回到另一种语言的首页，由 `src/lib/counterpart.ts` 自动判断。
+- 英文没有《源码和著作权》《数据外包》两篇，它们讲的是中国法律。只有一种语言有的页面，语言切换回到另一种语言的首页，由 `src/lib/counterpart.ts` 自动判断。
 - 英文表单也发到同一个飞书群，消息标题是「官网需求（英文站）」。没配置机器人或没发出去时，改为复制内容、用邮箱发，不打开中文的飞书表单。
 - 英文页面里不能有中文，只有语言切换的「中文」、公司全称和上面的消息标题例外。`npm run check` 会扫描页面、脚本和 SVG。
 - 英文站的开源项目截图是用该项目的英文界面加示例数据重新截的，在 `src/assets/fastapi-react-admin/en/`。
-- **以后英文用单独的域名**：改 `site.config.ts` 里 `en` 的 `origin`、`base` 和 `outDir`，再单独发布那个文件夹。`404.astro` 里转到英文 404 的那段会自动消失。
+- **以后中文用单独的域名**：改 `site.config.ts` 里 `zh` 的 `origin`、`base` 和 `outDir`，再单独发布那个文件夹。根目录 404 页里转到中文 404 的那段会自动消失，中文那份会有自己的 robots.txt。
+- **旧地址**：英文 2026-12-24 以前在 `/en/` 下，两篇只有中文的指南以前在根目录，现在各有一个跳转页，清单在 `scripts/redirects.ts`。它们不是页面，不进 sitemap。
 - 不按浏览器语言自动跳转。
 
 ## 联系表单发到哪里
@@ -94,7 +95,10 @@ PUBLIC_FEISHU_HOOK=<机器人地址> npm run build
 
 - 地址只在 `site.config.ts` 里写：`origin` 是域名，`base` 是子路径，放在域名根目录时写 `'/'`。链接、图片、canonical、sitemap 和 robots.txt 会跟着变。
 - 自定义域名在 GitHub 仓库的 Settings → Pages 里填。发布走 Actions，仓库里不用放 `CNAME` 文件。换域名时先让新域名能解析，再填设置、合并代码，不然页面的样式和链接会失效。
-- 正式上线时把 `preview` 改成 `false`。预览期每页带 `noindex`，不提交给搜索平台；robots.txt 不拦爬虫，它要能打开页面才看得到 `noindex`。
+- 收录按语言分开管，由 `site.config.ts` 里各自的 `preview` 决定：英文是 `false`，已经放开；中文是 `true`，每页带 `noindex`。中文要放开时改成 `false`，两边的 `hreflang` 和 robots.txt 里的中文网站地图会自动加上。
+- robots.txt 只有域名根目录一份，不拦任何地址：爬虫要能打开页面才看得到 `noindex`。
+- 还是草稿的页面，在 `src/content*/pages/` 的文件里写 `draft: true`，站点放开后它仍然 `noindex`，也不进 sitemap。英文隐私政策现在是这样，定稿后把这一行和标题里的 (draft) 一起删掉。中文隐私政策也是草稿，中文放开前要定稿，或者加上这一行，不然 `npm run check` 会拦下来。
+- `public/` 里的两个文件是搜索平台验证所有权用的，不要删改。
 - 百度不收索引型 sitemap，提交时用 `sitemap-0.xml`，不要用 `sitemap-index.xml`。
 
 ## 待补清单
@@ -142,7 +146,7 @@ PUBLIC_FEISHU_HOOK=<机器人地址> npm run build
 - 不做 llms.txt，不加 FAQPage 标记。
 - 中文用访客系统自带的字体。英文用 Instrument Sans，只放拉丁字母的一份，由本站自己提供，不连外部字体服务。logo 里的中文字形只用于 logo。
 - TypeScript 用 6.x，因为 `@astrojs/check` 还不支持 7。
-- 中文放在根路径，英文在 `/en/`。
+- 英文放在根路径，中文在 `/zh/`。旧地址用网页自己跳转，GitHub Pages 做不了 301。
 - `npm audit` 会报 Astro 依赖的 svgo 相关漏洞，目前没有上游修复。它只在构建时处理本仓库自己的 SVG，不进入线上页面。
 
 ## 协作

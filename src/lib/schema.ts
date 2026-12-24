@@ -23,6 +23,18 @@ export function organization(): Node {
   };
 }
 
+/** 网站名，搜索引擎只认域名根目录首页上的这一份 */
+export function website(): Node {
+  return {
+    '@type': 'WebSite',
+    '@id': absoluteUrl('/#website'),
+    name: site.name,
+    url: absoluteUrl('/'),
+    inLanguage: site.tag,
+    publisher: { '@id': organizationId },
+  };
+}
+
 export function service(name: string, description: string, path: string): Node {
   return {
     '@type': 'Service',

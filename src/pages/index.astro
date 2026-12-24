@@ -15,9 +15,9 @@ import SectionHead from '../components/SectionHead.astro';
 import ServiceCards from '../components/ServiceCards.astro';
 import Situations from '../components/Situations.astro';
 import Base from '../layouts/Base.astro';
-import { lang } from '../../site.config';
+import { lang, site } from '../../site.config';
 import { getScenarios } from '../lib/content';
-import { organization } from '../lib/schema';
+import { organization, website } from '../lib/schema';
 import { href } from '../lib/url';
 
 // 第一个占整行，后面每行两个
@@ -28,7 +28,7 @@ const { h1, words } = home;
   title={home.title}
   description={home.description}
   path="/"
-  schema={[organization()]}
+  schema={[...(site.base === '/' ? [website()] : []), organization()]}
 >
   <div class="hero">
     <Backdrop flowing />

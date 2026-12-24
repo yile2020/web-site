@@ -10,5 +10,5 @@ export function absoluteUrl(path: string, target: Pick<typeof site, 'origin' | '
   return target.origin + target.base + path.replace(/^\//, '');
 }
 
-/** 另一种语言就放在这个站的子路径下（现在的 /en/）。英文换到自己的域名后是 false */
+/** 另一种语言就放在这个站的子路径下（现在的 /zh/）。中文换到自己的域名后是 false */
 export const holdsOther = other.origin === site.origin && other.base !== site.base && other.base.startsWith(site.base);

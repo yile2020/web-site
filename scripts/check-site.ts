@@ -7,6 +7,7 @@ import { questions as questionsEn } from '../src/data-en/questions.ts';
 import { projectFeatures } from '../src/data/project-features.ts';
 import { questions } from '../src/data/questions.ts';
 import { absoluteUrl } from '../src/lib/url.ts';
+import { jump, redirects } from './redirects.ts';
 
 const live = process.argv.includes('--live');
 const errors: string[] = [];
@@ -39,9 +40,16 @@ const rules: Record<Lang, { banned: RegExp; direct: string; names: string[]; pla
 /** 英文站里可以出现的中文：语言切换、公司法定全称、发到自己群里的消息标题 */
 const chinese = [sites.zh.label, sites.zh.legalName, '官网需求（英文站）'];
 
-/** 地址属于哪个站。英文可能在中文的子路径下，所以先比长的 */
+/** 地址属于哪个站。一种语言可能在另一种的子路径下，所以先比长的 */
 const roots = Object.values(sites).map((site) => ({ site, root: absoluteUrl('/', site) })).sort((a, b) => b.root.length - a.root.length);
 const owner = (url: string) => roots.find(({ root }) => url.startsWith(root));
+
+/** 英文搬到根目录以前的地址：带域名的，或引号、括号、等号后面直接写的 */
+const oldAddress = new RegExp(`${sites.en.origin.replaceAll('.', '\\.')}/en/|(?<=["'\`(=])/en/`);
+/** 旧地址的跳转页，不算页面 */
+const moved = new Set(redirects.map(({ from }) => absoluteUrl(from, sites.en)));
+/** 域名根目录的文件，搜索平台用来验证所有权，删掉或改了会失去验证 */
+const proofs = ['google354ce5fed9937af4.html', 'BingSiteAuth.xml'];
 
 /** 取一个站内绝对地址：线上模式发请求，本地模式读构建结果 */
 function load(url: string) {
@@ -66,6 +74,7 @@ const all = (html: string, pattern: RegExp) => [...html.matchAll(pattern)].map((
 const words = (html: string) => html.replace(/<(script|style|svg)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ');
 const text = (html: string) => html.replace(/<(script|style|svg)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
 const unescape = (html: string) => html.replaceAll('&#39;', "'").replaceAll('&quot;', '"').replaceAll('&amp;', '&');
+const isNoindex = (html: string) => /<meta name="robots" content="noindex"/.test(html);
 const mainText = (html: string) => text(all(html, /<main[^>]*>([\s\S]*?)<\/main>/g).join(''));
 
 async function checkSite(lang: Lang) {
@@ -75,24 +84,28 @@ async function checkSite(lang: Lang) {
   const at = (path: string) => absoluteUrl(path, site);
   const root = at('/');
 
-  // 页面清单以 sitemap 为准；本地再核对构建结果里没有漏掉的页面
+  // 页面清单以 sitemap 为准，加上不进 sitemap 的草稿；本地再核对构建结果里没有漏掉的页面
   const index = await load(at('/sitemap-index.xml'));
   const maps = await Promise.all(all(index.body, /<loc>(.*?)<\/loc>/g).map(load));
-  const pages = maps.flatMap((map) => all(map.body, /<loc>(.*?)<\/loc>/g));
-  if (pages.length === 0) errors.push(`${root} 的 sitemap 里没有页面`);
+  const listedPages = maps.flatMap((map) => all(map.body, /<loc>(.*?)<\/loc>/g));
+  if (listedPages.length === 0) errors.push(`${root} 的 sitemap 里没有页面`);
+  const pages = [...new Set([...listedPages, at('/privacy/')])];
   pageCount += pages.length;
   if (!live) {
     for (const file of globSync(`${site.outDir}/**/*.html`)) {
       const url = root + file.replaceAll('\\', '/').slice(site.outDir.length + 1).replace(/index\.html$/, '');
-      // 另一种语言的页面由那一边查；Google 站长后台的所有权验证文件不是页面，删掉会失去验证
-      if (owner(url)!.site !== site || url.endsWith('/google354ce5fed9937af4.html')) continue;
+      // 另一种语言的页面由那一边查；跳转页和所有权验证文件不是页面，另外查
+      if (owner(url)!.site !== site || moved.has(url) || proofs.some((name) => url.endsWith(`/${name}`))) continue;
       if (!url.endsWith('/404.html') && !pages.includes(url)) errors.push(`sitemap 缺少 ${url}`);
     }
   }
 
-  // 爬虫只读域名根目录的 robots.txt。英文在中文的子路径下时，由中文那份一起列出来
+  // 爬虫只读域名根目录的 robots.txt：只有那里放一份，不拦任何地址，网站地图只列放开收录的
   const holder = roots.find(({ site: item }) => item.origin === site.origin && site.base.startsWith(item.base) && item !== site)?.site ?? site;
-  if (!(await load(absoluteUrl('/robots.txt', holder))).body.includes(`Sitemap: ${at('/sitemap-index.xml')}`)) errors.push(`robots.txt 里缺少 ${at('/sitemap-index.xml')}`);
+  const robots = await load(absoluteUrl('/robots.txt', holder));
+  if (robots.status !== 200 || /^\s*Disallow/im.test(robots.body)) errors.push(`${site.origin} 没有 robots.txt，或里面写了 Disallow`);
+  if (robots.body.includes(`Sitemap: ${at('/sitemap-index.xml')}\n`) === site.preview) errors.push(`robots.txt 里的 ${at('/sitemap-index.xml')} 和收录开关不一致`);
+  if (holder !== site && (await load(at('/robots.txt'))).status === 200) errors.push(`${at('/robots.txt')} 是多余的，爬虫只读根目录那份`);
 
   const seen = { title: new Map<string, string>(), description: new Map<string, string>() };
 
@@ -115,20 +128,29 @@ async function checkSite(lang: Lang) {
 
     const canonical = all(body, /<link rel="canonical" href="(.*?)"/g);
     if (isNotFound ? canonical.length !== 0 : canonical.length !== 1 || canonical[0] !== url) fail(`canonical 不对：${canonical}`);
-    const noindex = /<meta name="robots" content="noindex"/.test(body);
-    if (noindex !== (site.preview || isNotFound)) fail(`noindex 和预览开关不一致：${noindex}`);
+    const shared = all(body, /<meta property="og:url" content="(.*?)"/g);
+    if (shared.join() !== canonical.join()) fail(`og:url 和 canonical 不一致：${shared}`);
+    if (!body.includes(`<meta property="og:site_name" content="${site.name}"`)) fail('og:site_name 不对');
+    // 标题写着草稿的页面，站点放开收录后也不收录
+    const noindex = isNoindex(body);
+    const draft = /[(（](?:draft|草稿)[)）]/i.test(text(all(body, /<h1[^>]*>([\s\S]*?)<\/h1>/g).join('')));
+    if (noindex !== (site.preview || isNotFound || draft)) fail(`noindex 不对：${noindex}`);
+    if (!site.preview && !isNotFound && noindex === listedPages.includes(url)) fail(noindex ? '不收录，却在 sitemap 里' : '不在 sitemap 里');
 
-    // 两种语言互相指：有对应页的，两边的 hreflang 要对得上，语言切换也去那一页；没有的去那边首页
+    // 语言切换：有对应页的去那一页，没有的去那边首页
+    // hreflang：两边都收录才写，而且要互相指；有一边不收录就都不写
     const alternates = new Map([...body.matchAll(/<link rel="alternate" hreflang="(.*?)" href="(.*?)"/g)].map(([, tag, href]) => [tag!, href!]));
     const translated = alternates.get(other.tag);
     const switched = all(body, /<a class="language" href="(.*?)"/g);
-    if (switched.length !== 1 || switched[0] !== (translated ?? absoluteUrl('/', other))) fail(`语言切换去了 ${switched}`);
-    if (translated) {
+    const same = absoluteUrl(url.slice(root.length), other);
+    const pair = isNotFound || moved.has(same) ? undefined : await load(same);
+    const hasPair = pair?.status === 200;
+    if (switched.length !== 1 || switched[0] !== (hasPair ? same : absoluteUrl('/', other))) fail(`语言切换去了 ${switched}`);
+    if (hasPair && !noindex && !isNoindex(pair.body)) {
+      if (translated !== same) fail(`hreflang 应该指向 ${same}`);
       if (alternates.get(site.tag) !== url) fail(`hreflang 里自己的地址不对：${alternates.get(site.tag)}`);
-      const back = await load(translated);
-      if (back.status !== 200 || !back.body.includes(`<link rel="alternate" hreflang="${site.tag}" href="${url}"`)) fail(`hreflang 指过去的页面没有指回来：${translated}`);
-    } else if (alternates.size > 0) fail('没有对应页，却写了 hreflang');
-    else if (!isNotFound && (await load(absoluteUrl(url.slice(root.length), other))).status === 200) fail('那边有同一页，却没有写 hreflang');
+      if (!pair.body.includes(`<link rel="alternate" hreflang="${site.tag}" href="${url}"`)) fail(`hreflang 指过去的页面没有指回来：${same}`);
+    } else if (alternates.size > 0) fail('没有对应页，或有一边不收录，却写了 hreflang');
 
     const main = mainText(body);
     if (main.length < (isNotFound ? 20 : 150)) fail(`原始 HTML 正文过短：${main.length} 字`);
@@ -161,6 +183,7 @@ async function checkSite(lang: Lang) {
       }
       // 去另一种语言的，只能是语言切换和 hreflang；别的说明忘了带自己的子路径
       if (owner(link.href)!.site !== site && target !== switched[0] && target !== translated) fail(`链接去了另一种语言：${target}`);
+      if (moved.has(link.href)) fail(`链接用了旧地址：${target}`);
       const result = await load(link.href);
       // 404 页的页内锚点指向它自己，状态本来就是 404，只查锚点
       if (result.status !== 200 && link.href !== url) fail(`链接失效：${target}（${result.status}）`);
@@ -182,7 +205,7 @@ async function checkSite(lang: Lang) {
 
   // 关于页写了名字，搜索引擎读的公司信息里也要有
   const about = (await load(at('/about/'))).body;
-  const listed = lang === 'zh' ? `"alternateName":${JSON.stringify(rule.names)}` : `"name":${JSON.stringify(site.name)}`;
+  const listed = lang === 'zh' ? `"alternateName":${JSON.stringify(rule.names)}` : `"name":${JSON.stringify(site.name)},"legalName":${JSON.stringify(site.legalName)}`;
   if (!text(about).includes(site.englishName.replace(/\s+/g, '')) || !about.includes(listed)) errors.push(`${at('/about/')} 或 JSON-LD 里缺少名字`);
 
   for (const url of pages.filter((page) => page.startsWith(at('/labs/')))) {
@@ -201,11 +224,23 @@ async function checkSite(lang: Lang) {
     await checkPage(at('/404.html'), true);
   }
 
-  // 英文站的网页、动画脚本、读屏文字里都不能漏中文。线上模式只查读到的文件
+  // 子路径下打错的地址，托管方给的是根目录那份 404，里面要有转过去的脚本
+  if (holder !== site && !(await load(absoluteUrl('/404.html', holder))).body.includes(`const base = ${JSON.stringify(site.base)}`)) errors.push(`根目录的 404 页没有转到 ${at('/404.html')}`);
+
+  // 这个站的全部文字文件。线上模式只查读到的
+  const mine = (url: string) => owner(url)?.site === site && !moved.has(url);
+  const files = live
+    ? await Promise.all([...cache.keys()].filter((url) => mine(url) && !/\.(?:webp|png|jpe?g|ico|woff2)$/.test(url)).map(async (url) => [url, (await load(url)).body] as const))
+    : globSync(`${site.outDir}/**/*.{html,js,css,xml,json,txt,webmanifest,svg}`)
+        .filter((file) => mine(root + file.replaceAll('\\', '/').slice(site.outDir.length + 1).replace(/index\.html$/, '')))
+        .map((file) => [file, readFileSync(file, 'utf8')] as const);
+  for (const [file, body] of files) {
+    const old = body.match(oldAddress);
+    if (old) errors.push(`${file} 里还有旧地址 ${old[0]}`);
+  }
+
+  // 英文站的网页、动画脚本、读屏文字里都不能漏中文
   if (lang === 'en') {
-    const files = live
-      ? await Promise.all([...cache.keys()].filter((url) => owner(url)!.site === site).map(async (url) => [url, (await load(url)).body] as const))
-      : globSync(`${site.outDir}/**/*.{html,js,css,xml,json,txt,webmanifest,svg}`).map((file) => [file, readFileSync(file, 'utf8')] as const);
     for (const [file, body] of files) {
       const rest = chinese.reduce((left, allowed) => left.replaceAll(allowed, ''), body.replace(/\\u([0-9a-f]{4})/gi, (_, code) => String.fromCharCode(parseInt(code, 16))));
       const found = new Set(rest.match(/[\u3000-\u303f\u3400-\u9fff\uff00-\uffef]+/g));
@@ -216,9 +251,23 @@ async function checkSite(lang: Lang) {
 
 for (const lang of Object.keys(sites) as Lang[]) await checkSite(lang);
 
+// 旧地址：每个都跳到新地址，新地址是真的页面
+for (const { from, to } of redirects) {
+  const url = absoluteUrl(from, sites.en);
+  const { status, body } = await load(url);
+  if (status !== 200) errors.push(`旧地址 ${url} 返回 ${status}`);
+  else if (!body.includes(`<meta http-equiv="refresh" content="0; url=${jump(to)}"`) || !body.includes(`<link rel="canonical" href="${to}"`) || !body.includes(`<a href="${jump(to)}"`)) errors.push(`旧地址 ${url} 没有跳到 ${to}`);
+  const target = await load(to);
+  if (target.status !== 200 || moved.has(to) || !target.body.includes(`<link rel="canonical" href="${to}"`)) errors.push(`旧地址 ${url} 跳去的 ${to} 不是正常页面`);
+}
+
+for (const name of proofs) {
+  if ((await load(absoluteUrl(`/${name}`, sites.en))).body !== readFileSync(`public/${name}`, 'utf8')) errors.push(`域名根目录的 ${name} 不见了或改了`);
+}
+
 if (errors.length > 0) {
   console.error(errors.join('\n'));
   console.error(`\n${errors.length} 个问题`);
   process.exit(1);
 }
-console.log(`${live ? '线上' : '构建结果'}检查通过：中英文共 ${pageCount} 个页面和各自的 404 页，${cache.size} 个站内地址`);
+console.log(`${live ? '线上' : '构建结果'}检查通过：中英文共 ${pageCount} 个页面和各自的 404 页，${redirects.length} 个旧地址，${cache.size} 个站内地址`);

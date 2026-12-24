@@ -7,6 +7,7 @@ import ContactDock from '../components/ContactDock.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { counterpart, switchUrl } from '../lib/counterpart';
+import { isDraft } from '../lib/draft';
 import { absoluteUrl, href } from '../lib/url';
 
 interface Props {
@@ -21,8 +22,9 @@ interface Props {
 
 const { title, description, path, type = 'website', schema = [] } = Astro.props;
 const canonical = path && absoluteUrl(path);
-const translated = counterpart(path);
-const noindex = site.preview || !path;
+const noindex = site.preview || !path || isDraft(path);
+// 不收录的页面不参与 hreflang，两种语言都放开以后才互相指。语言切换不受影响
+const translated = noindex || other.preview || isDraft(path, other) ? null : counterpart(path);
 const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': schema }).replaceAll('<', '\\u003c');
 ---
 <!doctype html>

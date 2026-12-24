@@ -196,6 +196,8 @@ const pages = defineCollection({
     /** h1，和 title 不同时才写 */
     heading: z.string().optional(),
     lead: z.string(),
+    /** 草稿：站点已经放开收录时，这一页仍然 noindex，也不进 sitemap。定稿后删掉 */
+    draft: z.boolean().optional(),
   }),
 });
 

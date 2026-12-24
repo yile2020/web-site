@@ -5,8 +5,15 @@
   font-weight: 400 700;
   font-display: swap;
 }
-/* 字体没下载完时先用 Arial，把它调到差不多宽，换字体时版面不跳 */
-@font-face { font-family: "Instrument Fallback"; src: local("Arial"); size-adjust: 99%; ascent-override: 98%; descent-override: 25%; }
+/*
+ * 字体没下载完时先用 Arial，把它调到和 Instrument Sans 一样宽，换字体时换行不变，下面的内容不跳。
+ * size-adjust 是全站英文分别用两种字体量出来的宽度比。两种字体变粗时加宽的幅度不同，所以每个字重各一份；
+ * ascent、descent 是 Instrument Sans 的 97% 和 25% 除以 size-adjust。换字体或加字重时要重新量。
+ */
+@font-face { font-family: "Instrument Fallback"; src: local("Arial"); font-weight: 400; size-adjust: 101.8%; ascent-override: 95.3%; descent-override: 24.6%; line-gap-override: 0%; }
+@font-face { font-family: "Instrument Fallback"; src: local("Arial"); font-weight: 500; size-adjust: 104%; ascent-override: 93.3%; descent-override: 24%; line-gap-override: 0%; }
+@font-face { font-family: "Instrument Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"); font-weight: 600; size-adjust: 97.5%; ascent-override: 99.5%; descent-override: 25.6%; line-gap-override: 0%; }
+@font-face { font-family: "Instrument Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"); font-weight: 700; size-adjust: 98.6%; ascent-override: 98.4%; descent-override: 25.4%; line-gap-override: 0%; }
 
 body { font: 400 17px/1.6 "Instrument Sans", "Instrument Fallback", system-ui, sans-serif; }
 h1, h2, h3 { line-height: 1.14; letter-spacing: -.02em; overflow-wrap: break-word; }
@@ -21,14 +28,25 @@ button, input, textarea { letter-spacing: normal; }
  * 同样的版面，英文的词更长，下面几处单独让一让。:root:lang(en) 是为了盖过组件自己的样式。
  */
 :root:lang(en) {
-  /* 首页大标题：两行各占一行，帆放在词的后面，不压住字母 */
-  & .hero h1:has(.second) { font-size: clamp(38px, 6vw, 80px); line-height: 1.14; }
+  /* 首页大标题：两行各占一行，帆放在词的后面，不压住字母。第二行约 14.5 个字高那么宽，6.75cqi 保证它放得下还留一点余量 */
+  & .hero .wrap { container-type: inline-size; }
+  & .hero h1:has(.second) { font-size: clamp(38px, min(6vw, 6.75cqi), 80px); line-height: 1.14; }
   & .hero .second { margin-top: .08em; }
   & .hero .first svg { left: calc(100% + .02em); top: -.12em; width: .6em; }
   @media (max-width: 519.98px) { & .hero .first svg { display: none; } }
 
   /* 页头：手机上字标长，收小一点给语言切换和菜单让位 */
   @media (max-width: 519.98px) { & .brand img { width: auto; height: 32px; } }
+
+  /* 面包屑：手机上固定一行，放不下就省略末尾，全名在下面的标题里。不然刚好卡在换行边上的页面，换字体时会多出一行 */
+  @media (max-width: 599.98px) {
+    & nav ol:has(> [aria-current='page']) { flex-wrap: nowrap; }
+    & nav ol > li:not([aria-current='page']) { flex: none; }
+    & nav ol > [aria-current='page'] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  }
+
+  /* 复制后浮出来的「Copied」比中文宽，窄屏上往里收一点，不撑宽页面 */
+  @media (max-width: 519.98px) { & .reach .said-ok { left: calc(100% + 4px); } }
 
   /* 演示里的步骤标记：Check 比「查」宽 */
   & .agent-demo .demo-talk-log i { width: 56px; }

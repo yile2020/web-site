@@ -69,7 +69,7 @@ const logoSize = { width: Math.round((40 * logo.width) / logo.height), height: 4
   });
 
   // —— 语言切换 ——
-  // 记住访客自己选的语言，英文首页按它决定转不转。两种语言不在同一个域名时读不到，就不记
+  // 记住访客自己选的语言，中文首页按它决定转不转。两种语言不在同一个域名时读不到，就不记
   const language = header.querySelector<HTMLAnchorElement>('.language')!;
   language.addEventListener('click', () => {
     if (language.origin !== location.origin) return;

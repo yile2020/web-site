@@ -45,10 +45,10 @@ const chinese = [sites.zh.label, sites.zh.legalName, '官网需求（英文站�
 const roots = Object.values(sites).map((site) => ({ site, root: absoluteUrl('/', site) })).sort((a, b) => b.root.length - a.root.length);
 const owner = (url: string) => roots.find(({ root }) => url.startsWith(root));
 
-/** 英文搬到根目录以前的地址：带域名的，或引号、括号、等号后面直接写的 */
-const oldAddress = new RegExp(`${sites.en.origin.replaceAll('.', '\\.')}/en/|(?<=["'\`(=])/en/`);
+/** 中文搬回根目录以前的地址：带域名的，或引号、括号、等号后面直接写的 */
+const oldAddress = new RegExp(`${sites.zh.origin.replaceAll('.', '\\.')}/zh/|(?<=["'\`(=])/zh/`);
 /** 旧地址的跳转页，不算页面 */
-const moved = new Set(redirects.map(({ from }) => absoluteUrl(from, sites.en)));
+const moved = new Set(redirects.map(({ from }) => absoluteUrl(from, sites.zh)));
 /** 域名根目录的文件，搜索平台用来验证所有权，删掉或改了会失去验证 */
 const proofs = ['google354ce5fed9937af4.html', 'BingSiteAuth.xml'];
 
@@ -139,7 +139,7 @@ async function checkSite(lang: Lang) {
     if (!site.preview && !isNotFound && noindex === listedPages.includes(url)) fail(noindex ? '不收录，却在 sitemap 里' : '不在 sitemap 里');
 
     // 语言切换：有对应页的去那一页，没有的去那边首页
-    // hreflang：两边都收录才写，而且要互相指；有一边不收录就都不写
+    // hreflang：两边都收录才写，而且要互相指，x-default 指英文页；有一边不收录就都不写
     const alternates = new Map([...body.matchAll(/<link rel="alternate" hreflang="(.*?)" href="(.*?)"/g)].map(([, tag, href]) => [tag!, href!]));
     const translated = alternates.get(other.tag);
     const switched = all(body, /<a class="language" href="(.*?)"/g);
@@ -151,12 +151,13 @@ async function checkSite(lang: Lang) {
       if (translated !== same) fail(`hreflang 应该指向 ${same}`);
       if (alternates.get(site.tag) !== url) fail(`hreflang 里自己的地址不对：${alternates.get(site.tag)}`);
       if (!pair.body.includes(`<link rel="alternate" hreflang="${site.tag}" href="${url}"`)) fail(`hreflang 指过去的页面没有指回来：${same}`);
+      if (alternates.get('x-default') !== (lang === 'en' ? url : same)) fail(`x-default 应该指向英文页：${alternates.get('x-default')}`);
     } else if (alternates.size > 0) fail('没有对应页，或有一边不收录，却写了 hreflang');
 
-    // 按语言转走的脚本：只在英文首页，紧跟在 charset 后面；中文换到自己的域名后也没有。地址和语言跟 site.config.ts 一致
+    // 把海外访客转到英文版的脚本：只在中文首页，紧跟在 charset 后面；两种语言各用各的域名后也没有。地址和语言跟 site.config.ts 一致
     const auto = all(body, /<script>([^<]*navigator\.languages[\s\S]*?)<\/script>/g);
-    if (url === root && holder === site && other.origin === site.origin) {
-      const values = { key: choiceKey, base: other.base, prefix: other.tag.split('-')[0] };
+    if (lang === 'zh' && url === root && holder === site && other.origin === site.origin) {
+      const values = { key: choiceKey, base: other.base, tag: other.tag };
       if (auto.length !== 1 || !/<meta charset="utf-8">\s*<script>[^<]*navigator\.languages/.test(body)) fail('head 最前面没有按语言转走的脚本，或不止一段');
       else for (const [name, value] of Object.entries(values)) if (!auto[0]!.includes(`const ${name} = ${JSON.stringify(value)};`)) fail(`按语言转走的脚本里 ${name} 不是 ${value}`);
     } else if (auto.length > 0 || body.includes('navigator.language')) fail('不该有按语言转走的脚本');
@@ -173,6 +174,11 @@ async function checkSite(lang: Lang) {
         fail('JSON-LD 不是合法 JSON');
       }
     }
+
+    // 网站名只写在域名根目录的首页，搜索引擎只认那一份
+    const website = body.includes('"@type":"WebSite"');
+    if (website !== (url === root && site.base === '/')) fail(website ? '不该有 WebSite 结构化数据' : '缺少 WebSite 结构化数据');
+    if (website && lang === 'zh' && !body.includes(`"name":"${site.name}","alternateName":"${site.englishName}"`)) fail('WebSite 结构化数据里的名字不对');
 
     // 站内链接、图片、脚本、锚点，以及分享图
     const targets = [
@@ -262,7 +268,7 @@ for (const lang of Object.keys(sites) as Lang[]) await checkSite(lang);
 
 // 旧地址：每个都跳到新地址，新地址是真的页面
 for (const { from, to } of redirects) {
-  const url = absoluteUrl(from, sites.en);
+  const url = absoluteUrl(from, sites.zh);
   const { status, body } = await load(url);
   if (status !== 200) errors.push(`旧地址 ${url} 返回 ${status}`);
   else if (!body.includes(`<meta http-equiv="refresh" content="0; url=${jump(to)}"`) || !body.includes(`<link rel="canonical" href="${to}"`) || !body.includes(`<a href="${jump(to)}"`)) errors.push(`旧地址 ${url} 没有跳到 ${to}`);
@@ -271,7 +277,7 @@ for (const { from, to } of redirects) {
 }
 
 for (const name of proofs) {
-  if ((await load(absoluteUrl(`/${name}`, sites.en))).body !== readFileSync(`public/${name}`, 'utf8')) errors.push(`域名根目录的 ${name} 不见了或改了`);
+  if ((await load(absoluteUrl(`/${name}`, sites.zh))).body !== readFileSync(`public/${name}`, 'utf8')) errors.push(`域名根目录的 ${name} 不见了或改了`);
 }
 
 if (errors.length > 0) {

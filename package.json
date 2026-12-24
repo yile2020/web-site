@@ -12,7 +12,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "dev:zh": "SITE_LANG=zh astro dev --port 4322",
+    "dev:en": "SITE_LANG=en astro dev --port 4322",
     "build": "node scripts/build.ts",
     "preview": "astro preview",
     "typecheck": "astro check",

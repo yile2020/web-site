@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import '#lang.css';
 import { common } from '#data/ui';
-import { other, site } from '../../site.config';
+import { lang, other, site } from '../../site.config';
 import ContactDock from '../components/ContactDock.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
@@ -26,8 +26,10 @@ const canonical = path && absoluteUrl(path);
 const noindex = site.preview || !path || isDraft(path);
 // 不收录的页面不参与 hreflang，两种语言都放开以后才互相指。语言切换不受影响
 const translated = noindex || other.preview || isDraft(path, other) ? null : counterpart(path);
-// 英文首页按访客的语言转到中文版，别的页面都不转。中文换到自己的域名后不输出
-const autoLang = holdsOther && path === '/' && { key: choiceKey, base: other.base, prefix: other.tag.split('-')[0]! };
+// 搜索引擎给其他语言的访客看哪一版：有英文页就指英文页
+const fallback = lang === 'en' ? canonical : translated;
+// 中文首页把海外访客转到英文版，别的页面都不转。两种语言各用各的域名后不输出
+const autoLang = lang === 'zh' && holdsOther && path === '/' && { key: choiceKey, base: other.base, tag: other.tag };
 const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': schema }).replaceAll('<', '\\u003c');
 ---
 <!doctype html>
@@ -35,16 +37,22 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': sche
   <head>
     <meta charset="utf-8" />
     {/*
-      放在最前面，画面出来之前就转走；转的路上把页面藏起来，不会先闪一下英文。
-      从本站别的页面过来的不转：旧地址 /en/ 会停在英文，浏览器不让存选择时点 English 也不会被弹回去。
-      其次看手动选过的语言，没选过才看浏览器的首选语言。
+      放在最前面，画面出来之前就转走；转的路上把页面藏起来，不会先闪一下中文。依次看：
+      1. 从本站别的页面过来的不转：旧地址 /zh/ 会停在中文，浏览器不让存选择时点「中文」也不会被弹回去。
+      2. 手动选过语言的，按选的来。
+      3. 没选过的，浏览器首选语言不是中文、时区也不在中国，才转。国内用英文系统的、海外用中文浏览器的都留在中文。
+      搜索引擎的爬虫不转：谷歌爬虫的语言是英文、时区在国外，转走以后中文首页就收录不了。
+      只是不转，它看到的内容和别人完全一样。[^u] 是为了放过 CUBOT 牌手机；inspectiontool 是谷歌站长工具的网址检查。
     */}
     {autoLang && <script is:inline define:vars={autoLang}>
-      if (!document.referrer.startsWith(`${location.origin}/`)) {
-        let choice;
+      const crawler = /(^|[^u])bot|crawl|spider|slurp|inspectiontool|googleother|bingpreview/i.test(navigator.userAgent);
+      if (!crawler && !document.referrer.startsWith(`${location.origin}/`)) {
+        let choice, zone;
         try { choice = localStorage.getItem(key); } catch {}
-        const wanted = choice || navigator.languages?.[0] || navigator.language || '';
-        if (wanted.toLowerCase().startsWith(prefix)) {
+        try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch {}
+        const first = navigator.languages?.[0] || navigator.language || 'zh';
+        const china = /^Asia\/(Shanghai|Urumqi|Chongqing|Harbin|Hong_Kong|Macau|Taipei)$/.test(zone);
+        if (choice ? choice === tag : !/^zh/i.test(first) && !china) {
           document.documentElement.style.display = 'none';
           location.replace(base + location.search + location.hash);
         }
@@ -57,6 +65,7 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': sche
     {canonical && <link rel="canonical" href={canonical} />}
     {translated && <link rel="alternate" hreflang={site.tag} href={canonical} />}
     {translated && <link rel="alternate" hreflang={other.tag} href={translated} />}
+    {translated && <link rel="alternate" hreflang="x-default" href={fallback} />}
     <link rel="icon" href={href('/favicon.ico')} sizes="32x32" />
     <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
     <link rel="icon" href={href('/favicon-48.png')} type="image/png" sizes="48x48" />

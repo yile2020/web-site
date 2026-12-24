@@ -29,6 +29,7 @@ export function website(): Node {
     '@type': 'WebSite',
     '@id': absoluteUrl('/#website'),
     name: site.name,
+    ...(site.englishName !== site.name && { alternateName: site.englishName }),
     url: absoluteUrl('/'),
     inLanguage: site.tag,
     publisher: { '@id': organizationId },

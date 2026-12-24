@@ -1,5 +1,5 @@
 /**
- * 全站配置，中文和英文各一份，构建时由环境变量 SITE_LANG 选（en 或 zh，不写就是 en，也就是域名根目录的那个）。
+ * 全站配置，中文和英文各一份，构建时由环境变量 SITE_LANG 选（zh 或 en，不写就是 zh，也就是域名根目录的那个）。
  * 换域名时改 origin、base、outDir，正式上线时改 preview，
  * 链接、图片、canonical、hreflang、sitemap、robots.txt 都从这里取值。
  */
@@ -15,15 +15,15 @@ const zh = {
   /** 内容文件夹 */
   content: 'src/content',
 
-  // 现在放在英文站的 /zh/ 下。以后中文单独用一个域名：origin 写新域名，base 写 '/'，outDir 写 'dist-zh'
+  // 客户大部分在国内，所以中文放在域名根目录
   /** 站点地址，不带末尾斜杠 */
   origin: 'https://qihanglabs.com',
   /** 子路径，首尾都要有斜杠；放在域名根目录时写 '/' */
-  base: '/zh/',
+  base: '/',
   /** 构建到哪个文件夹。放在另一个站的子路径下时，这里也要对应地放在它的文件夹里面 */
-  outDir: 'dist/zh',
+  outDir: 'dist',
   /** 还不想让搜索引擎收录时为 true：每页输出 noindex，两种语言也不互相写 hreflang。要收录时改成 false */
-  preview: true,
+  preview: false,
 
   name: '宇宙启航',
   /** 英文名。中文名和中文 logo 不变 */
@@ -61,9 +61,10 @@ const en: typeof zh = {
   label: 'English',
   content: 'src/content-en',
 
+  // 放在中文站的 /en/ 下，海外访客打开中文首页会自动转过来，见 src/layouts/Base.astro
   origin: 'https://qihanglabs.com',
-  base: '/',
-  outDir: 'dist',
+  base: '/en/',
+  outDir: 'dist/en',
   preview: false,
 
   name: 'Qihang Labs',
@@ -76,7 +77,7 @@ const en: typeof zh = {
 
 export const sites = { zh, en };
 
-const wanted = process.env.SITE_LANG || 'en';
+const wanted = process.env.SITE_LANG || 'zh';
 if (!(wanted in sites)) throw new Error(`SITE_LANG 只能是 ${Object.keys(sites).join('、')}`);
 export const lang = wanted as Lang;
 export const site = sites[lang];

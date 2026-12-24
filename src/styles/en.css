@@ -39,6 +39,10 @@ button, input, textarea { letter-spacing: normal; }
   @media (max-width: 519.98px) { & .entry .paper b { width: 6em; line-height: 1.25; } }
   & .review .page p:not(.missing) { padding-left: 76px; }
 
+  /* 产业平台的系统名比中文长，卡片窄时一行放两个，不然会撑宽整页 */
+  & .mini-window.big .inside:has(> .systems) { container-type: inline-size; }
+  @container (max-width: 379.98px) { & .big .systems { grid-template-columns: 1fr 1fr; } }
+
   /* 开源项目的两个按钮不在按钮里换行 */
   & .side .actions { display: flex; flex-wrap: wrap; }
   & .side .actions .btn { white-space: nowrap; }

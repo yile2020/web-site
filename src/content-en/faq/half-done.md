@@ -2,7 +2,6 @@
 question: Can you take over a half-finished project?
 group: Building and testing
 order: 4
-pending: false
 home: false
 ---
 

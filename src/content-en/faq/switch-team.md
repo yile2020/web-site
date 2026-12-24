@@ -2,7 +2,6 @@
 question: Can we move to another team later?
 group: After launch
 order: 2
-pending: false
 home: false
 ---
 

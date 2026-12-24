@@ -2,7 +2,6 @@
 question: Do we get the source code, and who owns it?
 group: Cost and contract
 order: 4
-pending: false
 home: true
 ---
 

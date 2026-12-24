@@ -2,7 +2,6 @@
 question: 别人做了一半的项目，能接手吗？
 group: 开发与验收
 order: 4
-pending: false
 home: false
 ---
 

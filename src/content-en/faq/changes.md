@@ -2,7 +2,6 @@
 question: What if we change our minds halfway?
 group: Cost and contract
 order: 5
-pending: false
 home: false
 ---
 

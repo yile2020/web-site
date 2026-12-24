@@ -2,7 +2,6 @@
 question: Where are you, and what time zone are you in?
 group: Working from abroad
 order: 1
-pending: false
 home: true
 ---
 

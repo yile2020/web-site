@@ -2,7 +2,6 @@
 question: Will the AI get things wrong?
 group: Data and security
 order: 4
-pending: false
 home: false
 ---
 

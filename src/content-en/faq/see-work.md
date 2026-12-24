@@ -2,7 +2,6 @@
 question: Can I see something you have built?
 group: Before we start
 order: 3
-pending: false
 home: false
 ---
 

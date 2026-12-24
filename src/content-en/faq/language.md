@@ -2,7 +2,6 @@
 question: What language do we work in?
 group: Working from abroad
 order: 2
-pending: false
 home: false
 ---
 

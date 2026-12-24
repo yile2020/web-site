@@ -112,7 +112,7 @@ export const cooperation = {
   situations: '你现在是哪种情况',
   note: '从业务问题开始，一直做到系统真正用起来，这种合作在业内叫 FDE（Forward Deployed Engineer，前线部署工程师）。我们借用的是这个思路，不等于派人长期驻场，远程还是上门按项目定。',
   process: { title: '五个步骤', text: '每一步做什么、看什么结果，事先说清楚。' },
-  faq: { title: '常见问答', text: '公司规则还没定的，标了「规则待确认」。', link: '看全部问答', ids: ['vague-idea', 'onsite', 'our-effort', 'pricing', 'source-code', 'changes', 'data-security', 'maintenance'] },
+  faq: { title: '常见问答', text: '和具体项目有关的，开工前都写进合同。', link: '看全部问答', ids: ['vague-idea', 'onsite', 'our-effort', 'pricing', 'source-code', 'changes', 'data-security', 'maintenance'] },
 };
 
 export const notFound = {

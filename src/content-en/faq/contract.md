@@ -2,7 +2,6 @@
 question: How do the contract and payments work from another country?
 group: Working from abroad
 order: 3
-pending: false
 home: false
 ---
 

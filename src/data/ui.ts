@@ -4,7 +4,6 @@ export const common = {
   skip: '跳到正文',
   home: '首页',
   crumbs: '当前位置',
-  pending: '规则待确认',
   updated: '更新于',
   /** 主按钮和次按钮上反复用的几句 */
   tell: '说说你的需求',

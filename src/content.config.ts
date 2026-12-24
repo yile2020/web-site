@@ -179,7 +179,7 @@ const about = defineCollection({
     naming: z.object({ title: z.string(), parts: z.array(z.object({ word: z.string(), text: z.string() })).length(2), line: z.tuple([z.string(), z.string()]), text: z.string() }),
     /** 可以先核对的几样；标题里的 {{cases}}、{{scenarios}} 会换成实际篇数 */
     proof: item.extend({ cards: z.array(item.extend({ kind: z.string(), path: z.string() })) }),
-    /** 每一步谁负责什么；中文的「待确认」会加粗 */
+    /** 每一步谁负责什么 */
     roles: item.extend({ steps: z.array(z.object({ title: z.string(), us: z.string(), you: z.string() })) }),
     /** 怎么做事；有 rows 的带小示意图 */
     ways: item.extend({ cards: z.array(item.extend({ rows: z.array(row).optional() })), more: item }),
@@ -213,8 +213,6 @@ const faq = defineCollection({
     group: z.enum(faqGroups),
     /** 组内顺序 */
     order: z.number(),
-    /** 公司规则还没定的，显示「规则待确认」 */
-    pending: z.boolean(),
     /** 是否同时放在首页 */
     home: z.boolean(),
   }),

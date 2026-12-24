@@ -2,7 +2,6 @@
 question: 需要派人驻场吗？
 group: 开始之前
 order: 3
-pending: false
 home: false
 ---
 

@@ -2,7 +2,6 @@
 question: 能看看你们做过什么吗？
 group: 开始之前
 order: 5
-pending: false
 home: false
 ---
 

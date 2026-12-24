@@ -2,7 +2,6 @@
 question: Can we sign an NDA before we talk?
 group: Before we start
 order: 4
-pending: false
 home: false
 ---
 

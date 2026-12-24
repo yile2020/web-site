@@ -2,7 +2,6 @@
 question: 买现成软件，还是定制？
 group: 开始之前
 order: 2
-pending: false
 home: false
 ---
 

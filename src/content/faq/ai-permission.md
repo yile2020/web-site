@@ -2,7 +2,6 @@
 question: AI 会不会让员工看到不该看的东西？
 group: 数据与安全
 order: 4
-pending: false
 home: false
 ---
 

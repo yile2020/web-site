@@ -2,7 +2,6 @@
 question: Will our files be used to train an AI model?
 group: Data and security
 order: 3
-pending: false
 home: false
 ---
 

@@ -2,7 +2,6 @@
 question: Is our data safe with you?
 group: Data and security
 order: 2
-pending: false
 home: true
 ---
 

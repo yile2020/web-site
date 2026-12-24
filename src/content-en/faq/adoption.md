@@ -2,7 +2,6 @@
 question: What if our staff won’t use it?
 group: After launch
 order: 3
-pending: false
 home: false
 ---
 

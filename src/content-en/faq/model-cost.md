@@ -2,7 +2,6 @@
 question: Who pays for the AI model?
 group: Cost and contract
 order: 3
-pending: false
 home: false
 ---
 

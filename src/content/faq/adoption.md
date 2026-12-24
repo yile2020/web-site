@@ -2,7 +2,6 @@
 question: 员工不愿意用怎么办？
 group: 上线以后
 order: 3
-pending: false
 home: false
 ---
 

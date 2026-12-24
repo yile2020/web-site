@@ -2,7 +2,6 @@
 question: How do we give you our data?
 group: Data and security
 order: 1
-pending: false
 home: false
 ---
 

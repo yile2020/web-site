@@ -2,7 +2,6 @@
 question: AI 用了一段时间，变差了怎么办？
 group: 上线以后
 order: 4
-pending: false
 home: false
 ---
 

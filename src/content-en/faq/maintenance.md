@@ -2,7 +2,6 @@
 question: Who looks after it once it is live?
 group: After launch
 order: 1
-pending: false
 home: false
 ---
 

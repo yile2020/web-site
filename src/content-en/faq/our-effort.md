@@ -2,7 +2,6 @@
 question: How much of our time will it take?
 group: Building and testing
 order: 2
-pending: false
 home: false
 ---
 

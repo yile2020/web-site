@@ -2,7 +2,6 @@
 question: What if the AI gets worse over time?
 group: After launch
 order: 4
-pending: false
 home: false
 ---
 

@@ -2,7 +2,6 @@
 question: Could the AI show staff something they shouldn’t see?
 group: Data and security
 order: 5
-pending: false
 home: false
 ---
 

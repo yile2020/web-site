@@ -2,7 +2,6 @@
 question: 开发过程中能看到什么？
 group: 开发与验收
 order: 3
-pending: false
 home: false
 ---
 

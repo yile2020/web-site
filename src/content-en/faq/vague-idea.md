@@ -2,7 +2,6 @@
 question: I don’t know exactly what I need yet. Can we still talk?
 group: Before we start
 order: 1
-pending: false
 home: false
 ---
 

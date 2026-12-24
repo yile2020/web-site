@@ -2,7 +2,6 @@
 question: 我的资料会不会被拿去训练模型？
 group: 数据与安全
 order: 2
-pending: false
 home: false
 ---
 

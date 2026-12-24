@@ -2,7 +2,6 @@
 question: 一般要做多久？
 group: 开发与验收
 order: 1
-pending: false
 home: false
 ---
 

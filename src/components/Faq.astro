@@ -1,5 +1,4 @@
 ---
-import { common } from '#data/ui';
 import { getCollection, render } from 'astro:content';
 interface Props {
   /** 只放首页的几条 */
@@ -16,9 +15,9 @@ if (ids && entries.length !== ids.length) throw new Error(`问答里找不到：
 const items = await Promise.all(entries.map(async (entry) => ({ id: entry.id, ...entry.data, Content: (await render(entry)).Content })));
 ---
 <div class="faq-list">
-  {items.map(({ id, question, pending, Content }, i) => (
+  {items.map(({ id, question, Content }, i) => (
     <details {id} open={i === 0}>
-      <summary><h3>{question}</h3>{pending && <span class="tag">{common.pending}</span>}</summary>
+      <summary><h3>{question}</h3></summary>
       <div class="prose"><Content /></div>
     </details>
   ))}
@@ -37,7 +36,7 @@ const items = await Promise.all(entries.map(async (entry) => ({ id: entry.id, ..
 <style>
   .faq-list { display: grid; gap: 12px; max-width: 900px; margin-inline: auto; }
   details { border-radius: 16px; background: var(--paper); }
-  summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 18px 56px 18px 22px; position: relative; border-radius: 16px; cursor: pointer; list-style: none; }
+  summary { display: flex; align-items: center; padding: 18px 56px 18px 22px; position: relative; border-radius: 16px; cursor: pointer; list-style: none; }
   summary::-webkit-details-marker { display: none; }
   summary::after { content: '+'; position: absolute; right: 22px; color: var(--teal-text); font-size: 24px; line-height: 1; }
   details[open] summary::after { content: '−'; }

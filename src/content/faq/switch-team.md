@@ -2,7 +2,6 @@
 question: 以后想换别的团队，换得了吗？
 group: 上线以后
 order: 2
-pending: false
 home: false
 ---
 

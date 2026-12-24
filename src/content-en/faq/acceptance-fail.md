@@ -2,7 +2,6 @@
 question: What if it doesn’t pass the tests?
 group: Building and testing
 order: 5
-pending: false
 home: false
 ---
 

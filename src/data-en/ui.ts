@@ -4,7 +4,6 @@ export const common: typeof zh.common = {
   skip: 'Skip to content',
   home: 'Home',
   crumbs: 'Breadcrumb',
-  pending: 'To be agreed',
   updated: 'Updated',
   tell: 'Tell us about your project',
 };

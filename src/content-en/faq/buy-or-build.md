@@ -2,7 +2,6 @@
 question: Should I buy software or have it built?
 group: Before we start
 order: 2
-pending: false
 home: false
 ---
 

@@ -2,7 +2,6 @@
 question: 我们这边要出多少人？
 group: 开发与验收
 order: 2
-pending: false
 home: false
 ---
 

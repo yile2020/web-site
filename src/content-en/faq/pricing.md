@@ -2,7 +2,6 @@
 question: How much does it cost?
 group: Cost and contract
 order: 1
-pending: false
 home: true
 ---
 

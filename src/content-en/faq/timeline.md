@@ -2,7 +2,6 @@
 question: How long does a project take?
 group: Building and testing
 order: 1
-pending: false
 home: false
 ---
 

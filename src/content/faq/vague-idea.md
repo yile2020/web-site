@@ -2,7 +2,6 @@
 question: 还没想清楚要做什么，能聊吗？
 group: 开始之前
 order: 1
-pending: false
 home: false
 ---
 

@@ -2,7 +2,6 @@
 question: What do we see while you are building?
 group: Building and testing
 order: 3
-pending: false
 home: false
 ---
 

@@ -81,7 +81,7 @@ const crumbs = [{ name: common.home, path: '/' }, { name: title, path: '/about/'
           <li>
             <h3>{title}</h3>
             <p><b>{words.us}</b>{us}</p>
-            <p><b>{words.you}</b>{you.split(/(待确认)/).map((part) => part === '待确认' ? <strong>{part}</strong> : part)}</p>
+            <p><b>{words.you}</b>{you}</p>
           </li>
         ))}
       </ol>
@@ -146,7 +146,6 @@ const crumbs = [{ name: common.home, path: '/' }, { name: title, path: '/about/'
   ol { display: grid; gap: 12px; }
   ol li { display: grid; gap: 8px; padding: 22px 24px; border-radius: 20px; background: #fff; }
   ol b { display: block; color: var(--teal-text); font-size: 14px; font-weight: 600; }
-  ol strong { font-weight: 600; }
 
   .ways { display: grid; gap: 18px; }
   .ways li { position: relative; overflow: hidden; border-radius: var(--radius); background: var(--paper); }

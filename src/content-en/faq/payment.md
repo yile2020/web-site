@@ -2,7 +2,6 @@
 question: When do we pay?
 group: Cost and contract
 order: 2
-pending: false
 home: false
 ---
 

@@ -23,7 +23,7 @@ export const process: typeof zh.process = {
   trial: { title: '2. Small trial', text: 'Test it on your real examples. Look at the results, then decide whether to go on.', art: ['Correct', 'Wrong: find out why', 'Not in the files'] },
   build: { title: '3. Build', text: 'We build what we agreed. You can check progress at any time.', art: ['Scope agreed', 'Part 1 ready to try', 'Part 2 in progress', 'Full test'] },
   check: { title: '4. Test', text: 'Go through the list we wrote at the start, line by line.', art: ['Run a real order through it', 'Check each person’s access', 'Restore a backup'], passed: 'Passed', skipped: 'Not yet' },
-  keep: { title: '5. Look after it', text: 'Fix problems, ship updates, answer questions.', tag: null, todo: 'How long support lasts, how fast we respond and what it costs are written into the contract before work starts.' },
+  keep: { title: '5. Look after it', text: 'Fix problems, ship updates, answer questions.', todo: 'How long support lasts, how fast we respond and what it costs are written into the contract before work starts.' },
 };
 
 export const agentJobs: typeof zh.agentJobs = {

@@ -41,7 +41,7 @@ const { talk, trial, build, check, keep } = process;
       <h3>{keep.title}</h3>
       <p>{keep.text}</p>
     </div>
-    <p class="todo">{keep.tag && <span class="tag">{keep.tag}</span>}{keep.todo}</p>
+    <p class="todo">{keep.todo}</p>
   </li>
 </ol>
 
@@ -81,7 +81,7 @@ const { talk, trial, build, check, keep } = process;
   .check-art p { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 12px; border-top: 1px solid var(--line); }
 
   .keep { background: var(--paper); }
-  .todo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 20px; }
+  .todo { margin-top: 20px; }
 
   @media (min-width: 620px) { .build-art { grid-template-columns: repeat(4, 1fr); gap: 10px; } }
   @media (min-width: 860px) {

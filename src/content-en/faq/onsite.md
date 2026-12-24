@@ -2,7 +2,6 @@
 question: Do you need to visit us?
 group: Working from abroad
 order: 4
-pending: false
 home: false
 ---
 

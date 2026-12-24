@@ -32,7 +32,7 @@ npm run check -- --live   # 用同样的规则检查线上地址
 | 需求表单提交到哪里 | 见下面「联系表单发到哪里」 |
 | 企业微信二维码 | 图片放进 `src/assets/contact/`，文件名写到 `site.config.ts` 的 `wecomQr` |
 | 页脚的分列链接 | `src/data/footer.ts` |
-| 常见问答 | `src/content/faq/`，按 `group` 分组，`pending: true` 会显示「规则待确认」 |
+| 常见问答 | `src/content/faq/`，按 `group` 分组；公司还没定的规则，答案里写「开工前写进合同」 |
 | 开源项目截图 | `src/assets/fastapi-react-admin/`，来自该仓库的 `docs/screenshots`，MIT 许可 |
 | 首页首屏文字、栏目页导语 | `src/pages/` |
 | 首页「你可能也在想这些」 | 标题和结论在 `src/data/questions.ts`，卡片里的小组件在 `src/components/QuestionWidget.astro`；只链接到已有页面，内容和文章保持一致 |
@@ -59,7 +59,7 @@ npm run check -- --live   # 用同样的规则检查线上地址
 | logo、图标、分享图 | `logo/` | `logo/en/` |
 | 地址、预览开关、联系方式 | `site.config.ts` 的 `zh` | `site.config.ts` 的 `en` |
 
-- **改了一边，想想另一边。** 英文是按英文读者的习惯重写的，不逐句对应，但事实要一致。英文里不写币种、付款方式、响应时间、重叠工时，也不说能开英文会议；没定的都写「written into the contract before work starts」。
+- **改了一边，想想另一边。** 英文是按英文读者的习惯重写的，不逐句对应，但事实要一致。英文里不写币种、付款方式、响应时间、重叠工时，也不说能开英文会议；没定的，英文都写「written into the contract before work starts」，中文都写「开工前写进合同」。
 - 英文没有《源码和著作权》《数据外包》两篇，它们讲的是中国法律。只有一种语言有的页面，语言切换回到另一种语言的首页，由 `src/lib/counterpart.ts` 自动判断。
 - 英文表单也发到同一个飞书群，消息标题是「官网需求（英文站）」。没配置机器人或没发出去时，改为复制内容、用邮箱发，不打开中文的飞书表单。
 - 英文页面里不能有中文，只有语言切换的「中文」、公司全称和上面的消息标题例外。`npm run check` 会扫描页面、脚本和 SVG。
@@ -105,7 +105,7 @@ PUBLIC_FEISHU_HOOK=<机器人地址> npm run build
 
 ## 待补清单
 
-上线前需要公司提供或确认。页面上分别显示「待补充」「待确认」；联系页和页脚不显示还没有的项目。
+需要公司提供或确认。联系页和页脚不显示还没有的项目。「待确认」的几项公司内部仍然要定，页面上统一写「开工前写进合同」，不标「待确认」；只有隐私政策还是草稿，照旧标着。
 
 **待补充**
 

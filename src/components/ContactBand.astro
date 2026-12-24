@@ -3,13 +3,15 @@ import { site } from '../../site.config';
 import { href } from '../lib/url';
 import Button from './Button.astro';
 import Reach from './Reach.astro';
+interface Props { title?: string; text?: string }
+const { title = '说说你的需求', text = '现在怎么做、哪里费时间，说清楚这两点就可以开始聊。' } = Astro.props;
 /** 还没有的不显示 */
 const { wecom, email, phone } = site.contact;
 ---
 <section class="deep">
   <div class="wrap">
-    <h2>说说你的需求</h2>
-    <p class="lead">现在怎么做、哪里费时间，说清楚这两点就可以开始聊。</p>
+    <h2>{title}</h2>
+    <p class="lead">{text}</p>
     <Button href={href('/contact/')} variant="bright">看怎么联系</Button>
     <dl>
       <div><dt>公司</dt><dd>{site.legalName}</dd></div>

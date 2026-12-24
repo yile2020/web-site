@@ -9,7 +9,10 @@ function setup(section: HTMLElement) {
   const load = scenes[`./scenes/${section.dataset.scene}.ts`];
   if (!load) return;
   const find = <T extends Element>(selector: string) => section.querySelector<T>(selector)!;
-  const stage = find<SVGSVGElement>('.stage');
+  /** 有的场景手机上另有一张竖着排的画面，同时只露出一张 */
+  const stages = [...section.querySelectorAll<SVGSVGElement>('.stage')];
+  const shown = () => stages.find((item) => getComputedStyle(item).display !== 'none') ?? stages[0];
+  let stage = shown();
   const player = find<HTMLElement>('.player');
   const play = find<HTMLButtonElement>('.play');
   const steps = [...section.querySelectorAll<HTMLButtonElement>('ol button')];
@@ -23,15 +26,36 @@ function setup(section: HTMLElement) {
   let stopped = false;
   let visible = false;
 
+  const built = new Map<SVGSVGElement, Scene>();
   const ready = () => (loading ??= load().then(({ default: build }) => {
-    const built = build(stage);
-    const { timeline } = built;
-    // 先从头到尾算一遍，之后跳到哪一幕都是对的，播放时也不用现算
-    timeline.progress(1, true).progress(0, true);
-    timeline.eventCallback('onUpdate', draw).eventCallback('onComplete', label);
-    (section as HTMLElement & { scene?: Scene }).scene = scene = built;
-    return built;
+    let made = built.get(stage);
+    if (!made) {
+      built.set(stage, (made = build(stage)));
+      // 先从头到尾算一遍，之后跳到哪一幕都是对的，播放时也不用现算
+      made.timeline.progress(1, true).progress(0, true);
+      made.timeline.eventCallback('onUpdate', draw).eventCallback('onComplete', label);
+    }
+    (section as HTMLElement & { scene?: Scene }).scene = scene = made;
+    return made;
   }).catch((error) => { loading = undefined; throw error; }));
+
+  /** 转屏、拉窗口换了画面：停下旧的，新的接着同一秒 */
+  async function swap() {
+    const next = shown();
+    if (next === stage) return;
+    stage = next;
+    // 还没下载完的，下载完会用新的这张
+    if (!scene) return;
+    const { timeline: old } = scene;
+    const time = old.time();
+    const playing = !old.paused() && old.progress() < 1;
+    old.pause();
+    loading = undefined;
+    const { timeline } = await ready();
+    timeline.pause(time);
+    if (playing) start();
+    else if (time > 0) { draw(); label(); }
+  }
 
   function draw() {
     const { timeline, marks } = scene!;
@@ -94,7 +118,14 @@ function setup(section: HTMLElement) {
     if (box.top < 0) player.scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' });
   }));
 
-  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; auto(); }, { threshold: 0.6, rootMargin: '0px 0px -60px 0px' }).observe(stage);
+  const watcher = new IntersectionObserver((entries) => {
+    const entry = entries.findLast(({ target }) => target === shown());
+    if (!entry) return;
+    visible = entry.isIntersecting;
+    auto();
+  }, { threshold: 0.6, rootMargin: '0px 0px -60px 0px' });
+  for (const item of stages) watcher.observe(item);
+  if (stages.length > 1) matchMedia('(max-width: 619.98px)').addEventListener('change', swap);
   document.addEventListener('visibilitychange', auto);
   calm.addEventListener('change', () => (calm.matches ? pause() : auto()));
 }

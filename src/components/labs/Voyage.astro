@@ -1,0 +1,41 @@
+---
+/** 进度：一条航线几个站，双帆停在现在的位置。done 是走完了几步；一步没走时停在起点 */
+import mark from '../../../logo/mark/svg/mark-color.svg';
+import type { CollectionEntry } from 'astro:content';
+interface Props { steps: string[]; done: number; status: CollectionEntry<'labs'>['data']['status'] }
+const { steps, done, status } = Astro.props;
+---
+<ol>
+  <li class:list={['start', { here: done === 0 }]}>{done === 0 ? <Fragment><img src={mark.src} width="44" height="44" alt="" /><b>{status}</b><small>现在在这里</small></Fragment> : <b>筹备</b>}</li>
+  {steps.map((step, i) => (
+    <li class:list={{ done: i < done, here: done > 0 && i === done - 1 }}>
+      {done > 0 && i === done - 1 && <img src={mark.src} width="44" height="44" alt="" />}
+      <b>{step}</b><small>{i < done ? (i === done - 1 ? '现在在这里' : '做完了') : '还没开始'}</small>
+    </li>
+  ))}
+</ol>
+
+<style>
+  ol { display: grid; padding: 0; list-style: none; }
+  li { position: relative; padding: 0 0 30px 64px; }
+  li:last-child { padding-bottom: 0; }
+  /* 站点和航线 */
+  li::before { content: ''; position: absolute; left: 16px; top: 6px; width: 16px; height: 16px; border: 3px solid #9dbfc4; border-radius: 50%; background: #fff; }
+  li:not(:last-child)::after { content: ''; position: absolute; left: 23px; top: 26px; bottom: -4px; border-left: 2px dashed #9dbfc4; }
+  .here::before { visibility: hidden; }
+  .here::after { top: 52px !important; }
+  .done::before { border-color: var(--teal-text); background: var(--teal-text); }
+  img { position: absolute; left: 2px; top: 0; }
+  b { display: block; font-size: 19px; font-weight: 600; line-height: 1.5; }
+  small { display: block; color: var(--muted); font-size: 15px; }
+  .here small { color: var(--teal-text); font-weight: 600; }
+
+  @media (min-width: 760px) {
+    ol { grid-template-columns: repeat(5, 1fr); }
+    li, li:last-child { padding: 64px 12px 0 0; }
+    li::before { left: 0; top: 24px; }
+    li:not(:last-child)::after, .here:not(:last-child)::after { left: 26px; right: 10px; top: 31px !important; bottom: auto; border: 0; border-top: 2px dashed #9dbfc4; }
+    .here:not(:last-child)::after { left: 58px; }
+    img { left: 0; top: 6px; }
+  }
+</style>

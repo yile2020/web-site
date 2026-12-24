@@ -1,0 +1,25 @@
+---
+/** 首页开源项目后面的一条轻入口，内容取列表里的头一个实验 */
+import mark from '../../../logo/mark/svg/mark-color.svg';
+import { getLabs } from '../../lib/content';
+import { href } from '../../lib/url';
+const [lab] = await getLabs();
+---
+{lab && (
+  <aside>
+    <img src={mark.src} width="40" height="40" alt="" loading="lazy" />
+    <p><a class="cover" href={href('/labs/')}><b>实验室</b>：我们自己先试的东西</a><small>{lab.data.title}（{lab.data.status}）</small></p>
+    <span class="arrow" aria-hidden="true">去看看</span>
+  </aside>
+)}
+
+<style>
+  aside { position: relative; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px 18px; margin-top: 40px; padding: 18px 22px; border: 1px solid var(--line); border-radius: 20px; background: #fff; transition: border-color .2s; }
+  aside:hover { border-color: #a9d5d1; }
+  .cover::before { border-radius: 20px; }
+  a { font-size: 17px; }
+  b { font-weight: 600; }
+  small { display: block; color: var(--muted); font-size: 15px; line-height: 1.6; }
+  .arrow { grid-column: 2; color: var(--teal-text); font-weight: 500; }
+  @media (min-width: 760px) { aside { grid-template-columns: auto 1fr auto; padding: 18px 32px; } .arrow { grid-column: auto; } }
+</style>

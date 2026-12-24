@@ -1,22 +1,30 @@
 ---
-/** 场景页的「半分钟看懂」：左边动画，右边几句话。
+/** 场景页的「半分钟看懂」，实验室的讲解也用它：左边动画，右边几句话。
     画面本身就是一张看得懂的静态图；脚本快看到时才加载，见 scripts/scene-player.ts */
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 import Logo from './Logo.astro';
 
 interface Step { title: string; text: string }
-interface Props { id: string; label: string; trouble: Step[]; solve: Step[] }
-const { id, label, trouble, solve } = Astro.props;
+interface Props {
+  id: string;
+  label: string;
+  /** 句子分成几组，编号接着数 */
+  groups: { name: string; steps: Step[] }[];
+  heading?: string;
+  note?: string;
+  /** 手机上另有一张竖着排的画面：同一个画面组件带 tall 再画一次，480 × 520 */
+  tall?: boolean;
+}
+const { id, label, heading = '半分钟看懂', note = '客户系统不便公开，画面为演示。', tall = false } = Astro.props;
 /** scenes/ 里和场景同名的画面，customer-service 对应 CustomerService.astro */
 const drawings = import.meta.glob<{ default: AstroComponentFactory }>('./scenes/*.astro', { eager: true });
 const Drawing = drawings[`./scenes/${id.replace(/(^|-)(\w)/g, (_, dash, letter) => letter.toUpperCase())}.astro`]?.default;
 if (!Drawing) throw new Error(`scenes/ 里没有 ${id} 的画面`);
-/** 两组句子，编号接着数 */
-const groups = [{ name: '客户的困境', steps: trouble, from: 1 }, { name: '我们怎么解决', steps: solve, from: trouble.length + 1 }];
+const groups = Astro.props.groups.map((group, i, all) => ({ ...group, from: all.slice(0, i).reduce((sum, { steps }) => sum + steps.length, 1) }));
 ---
-<section class="scene" data-scene={id} aria-labelledby="scene-title">
+<section class:list={['scene', { 'has-tall': tall }]} data-scene={id} aria-labelledby="scene-title">
   <div class="wrap">
-    <h2 id="scene-title">半分钟看懂</h2>
+    <h2 id="scene-title">{heading}</h2>
     <div class="grid">
       <div class="player">
         <svg class="stage" viewBox="0 0 720 500" role="img" aria-label={label}>
@@ -24,6 +32,13 @@ const groups = [{ name: '客户的困境', steps: trouble, from: 1 }, { name: '�
           <rect data-p="curtain" width="720" height="500" fill="#e4f2f1" visibility="hidden" />
           <rect x="12" y="10" width="164" height="50" rx="14" fill="#fff" opacity=".82" /><Logo kind="full" x={22} y={17} width={144} />
         </svg>
+        {tall && (
+          <svg class="stage tall" viewBox="0 0 480 516" role="img" aria-label={label}>
+            <g data-p="cam"><Drawing tall /></g>
+            <rect data-p="curtain" width="480" height="520" fill="#e4f2f1" visibility="hidden" />
+            <rect x="8" y="10" width="126" height="44" rx="12" fill="#fff" opacity=".82" /><Logo kind="full" x={16} y={16} width={110} />
+          </svg>
+        )}
         <p class="now" aria-hidden="true"><b>没有声音，半分钟放完</b><em></em><span>点下面任意一句，跳到那一幕。</span></p>
         <div class="bar">
           <button class="play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5v14l11-7z" /><path class="i-pause" d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z" /><path class="i-again" d="M12 5V2L7 6.500l5 4.500V8a5 5 0 1 1-5 5H4a8 8 0 1 0 8-8z" /></svg><span>播放</span></button>
@@ -41,7 +56,7 @@ const groups = [{ name: '客户的困境', steps: trouble, from: 1 }, { name: '�
         ))}
       </div>
     </div>
-    <p class="note">客户系统不便公开，画面为演示。</p>
+    <p class="note">{note}</p>
   </div>
 </section>
 
@@ -57,7 +72,12 @@ const groups = [{ name: '客户的困境', steps: trouble, from: 1 }, { name: '�
   /* geometricPrecision：镜头推近时不重排文字；contain：重画只限这一块。两条都是为了慢手机也流畅 */
   .stage { width: 100%; height: auto; aspect-ratio: 720 / 500; font-family: inherit; text-rendering: geometricPrecision; contain: content; user-select: none; }
 
+  .stage.tall { display: none; aspect-ratio: 480 / 516; }
+  /* 和 scene-player.ts 里换画面的宽度一致 */
+  @media (max-width: 619.98px) { .has-tall .stage { display: none; } .has-tall .stage.tall { display: block; } }
+
   .now { display: none; min-height: 88px; padding: 12px 16px 0; font-size: 15px; line-height: 1.6; }
+  .has-tall .now { min-height: 83px; padding-top: 8px; }
   .now b { font-size: 17px; font-weight: 600; }
   .now em { color: var(--teal-text); font-size: 14px; font-style: normal; }
   .now span { grid-column: 1 / -1; color: var(--muted); }

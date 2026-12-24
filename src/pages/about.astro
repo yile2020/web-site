@@ -5,6 +5,7 @@ import logo from '../../logo/horizontal/svg/horizontal-color.svg';
 import { site } from '../../site.config';
 import Button from '../components/Button.astro';
 import ContactBand from '../components/ContactBand.astro';
+import Naming from '../components/Naming.astro';
 import Crumbs from '../components/Crumbs.astro';
 import MiniWindow from '../components/MiniWindow.astro';
 import Phrase from '../components/Phrase.astro';
@@ -15,7 +16,7 @@ import { breadcrumbs, organization } from '../lib/schema';
 import { href } from '../lib/url';
 
 const entry = (await getEntry('about', 'about'))!;
-const { title, pageTitle, description, heading, intro, company, proof, roles, ways, abilities, limits } = entry.data;
+const { title, pageTitle, description, heading, intro, company, naming, proof, roles, ways, abilities, limits } = entry.data;
 const { Content } = await render(entry);
 const services = await Promise.all(abilities.services.map(async ({ service, text }) => ({ ...(await getEntry(service)), text })));
 
@@ -27,6 +28,7 @@ const fill = (text: string) => text.replace(/\{\{(cases|scenarios)\}\}/g, (_, na
 const facts = [
   { name: '公司全称', value: site.legalName },
   { name: '简称', value: site.name },
+  { name: '英文名', value: site.englishName },
   { name: '所在城市', value: company.city },
   { name: '业务范围', value: company.scope },
 ];
@@ -58,6 +60,8 @@ const crumbs = [{ name: '首页', path: '/' }, { name: title, path: '/about/' }]
       </div>
     </div>
   </div>
+
+  <Naming {...naming} />
 
   <section class="wrap section">
     <SectionHead title={proof.title} text={proof.text} />

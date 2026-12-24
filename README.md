@@ -25,7 +25,8 @@ npm run check -- --live   # 用同样的规则检查线上地址
 | 服务、场景方案、开源项目、指南 | `src/content/` 下对应文件夹，一个 Markdown 文件一页 |
 | 项目案例 | `src/content/cases/`，一个 YAML 文件一页，五篇共用 `src/layouts/Case.astro`；加案例时在 `src/components/CaseScreen.astro` 补一张界面示意 |
 | 首页和服务页的智能体内容 | `src/components/AgentFlow.astro`、`AgentJobs.astro`、`AgentNews.astro`；三件大事的日期和说法改动时要重新核对原文 |
-| 合作方式、关于、隐私政策、版权声明 | `src/content/pages/` |
+| 实验室 | `src/content/labs/`，一个 Markdown 文件一个实验，加了文件列表和首页入口会自己更新。`status` 是「筹备中」时 `progress.done` 只能是 0，也不能写做完了、准确率这类话，构建和 `npm run check` 会拦下来 |
+| 合作方式、关于、隐私政策、版权声明 | `src/content/pages/`；关于页「名字的意思」在 `about.md` 的 `naming`，英文名在 `site.config.ts` |
 | 联系页 | 标题、说明和三个步骤在 `src/pages/contact.astro`，表单在 `src/components/ContactForm.astro`，搜索摘要在 `src/content/pages/contact.md` |
 | 需求表单提交到哪里 | 见下面「联系表单发到哪里」 |
 | 企业微信二维码 | 图片放进 `src/assets/contact/`，文件名写到 `site.config.ts` 的 `wecomQr` |
@@ -37,6 +38,7 @@ npm run check -- --live   # 用同样的规则检查线上地址
 | 首页「开源项目」 | 四项功能在 `src/data/project-features.ts`，版式在 `src/components/OpenSource.astro`，截图在 `src/assets/fastapi-react-admin/`；换截图时要一起改镜头对准的点和框出的位置 |
 | 场景卡片的示意图 | `src/components/Mock.astro`，按场景文件名对应，首页五张较细的在 `src/components/mocks/`；没有对应图的场景只显示文字 |
 | 场景页的动画 | 文字在 `src/content/scenarios/` 的 `story` 里；画面在 `src/components/scene/scenes/`，动作在 `src/scripts/scenes/`，都按场景文件名对应，缺了画面构建会报错 |
+| 实验页的关系图 | 文字在 `src/content/labs/` 的 `story` 里，画面和动作同上，按实验文件名对应；节点位置在 `src/components/scene/ontology-map.ts`，电脑和手机各一套 |
 | logo、图标、分享图 | `logo/`，网站构建时直接引用，不另存副本 |
 
 - Markdown 里的站内链接写 `/contact/` 这种形式，构建时自动加子路径。
@@ -103,9 +105,9 @@ PUBLIC_FEISHU_HOOK=<机器人地址> npm run build
 - 电话和邮箱都用 `src/components/Reach.astro` 显示，复制的是 `site.config.ts` 里的原样，不带空格。「复制」只是一个小图标，点完变对勾，提示都浮在旁边，不占位置。有没有这个图标看有没有鼠标，不看屏幕宽度：用手指时点号码直接拨打，只有联系页也有图标。
 - 首屏流动的航迹由 `src/scripts/hero-trails.ts` 画在画布上，离开画面就停；画不出来时显示 `Backdrop.astro` 里静态的线。
 - 问题区在宽 900、高 620 以上的屏幕上停住，卡片随页面滚动转过来；其他情况是左右滑动。滚动始终是浏览器自己的，脚本只按滚到哪里摆卡片。
-- 其他动画用 GSAP，只有首页和场景页加载。首页的在 `src/scripts/sections.ts`：滚到时淡入一次、智能体那段的步骤依次亮起、「开发」卡进度线走一次、服务卡柔光跟着鼠标。示意图和项目截图的动画是 CSS 写的，脚本只加类名来播放。起始状态都由脚本设，页面本身就是动画结束后的样子。
-- 场景页的动画是自己画的 SVG，按幕播放，一条场景一个文件，滚到附近才下载。人物、机器人、纸张、标签在 `src/components/scene/`，走路、点头、弹出这些动作在 `src/scripts/scenes/kit.ts`，播放、暂停、跳到某一幕在 `src/scripts/scene-player.ts`。加一个场景：写 Markdown 的 `story`，再按文件名补一份画面和一份动作，动作返回时间线和每一幕开始的秒数，幕数要和 `story` 里的条数一样。
-- 画面里的字不超过 10 个，字号不小于 26（手机上约 12 像素）；画面左上角和道具上带公司 logo。单据录入、合同审核和客服里有 AI 机器人，其他场景是普通程序，不画机器人。
+- 其他动画用 GSAP，只有首页、场景页和实验页加载。首页的在 `src/scripts/sections.ts`：滚到时淡入一次、智能体那段的步骤依次亮起、「开发」卡进度线走一次、服务卡柔光跟着鼠标。示意图和项目截图的动画是 CSS 写的，脚本只加类名来播放。起始状态都由脚本设，页面本身就是动画结束后的样子。
+- 场景页的动画是自己画的 SVG，按幕播放，一条场景一个文件，滚到附近才下载。人物、机器人、纸张、标签在 `src/components/scene/`，走路、点头、弹出这些动作在 `src/scripts/scenes/kit.ts`，播放、暂停、跳到某一幕在 `src/scripts/scene-player.ts`。加一个场景：写 Markdown 的 `story`，再按文件名补一份画面和一份动作，动作返回时间线和每一幕开始的秒数，幕数要和 `story` 里的条数一样。手机上要换排法的，给 `Scene` 加 `tall`，画面按 `tall` 多画一张 480×516 的竖图，宽 620 以内用它。
+- 画面里的字不超过 10 个，字号不小于 26（手机上约 12 像素；竖图不小于 18）；画面左上角和道具上带公司 logo。单据录入、合同审核和客服里有 AI 机器人，其他场景是普通程序，不画机器人。
 - 案例和服务页的卡片滚到时轻轻浮上来（`global.css` 的 `.rise`），开源项目窗口随滚动立起来、问题区进场和问答的展开过渡是纯 CSS，浏览器不支持就没有这个效果。不用 GSAP 的 ScrollTrigger：它加载时会打断锚点跳转和刷新后的滚动恢复。
 - 系统设为「减少动态效果」时全部停掉，也不下载 GSAP，首屏显示静态的航迹，轮换词停在第一个，问题区改成左右滑动。
 - 场景卡片里的界面是用 HTML 画的示意，不放客户名和业务数据。「开源项目」用的是项目仓库里的真实截图。

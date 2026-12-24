@@ -13,7 +13,7 @@ export function organization(): Node {
     '@type': 'Organization',
     '@id': organizationId,
     name: site.legalName,
-    alternateName: site.name,
+    alternateName: [site.name, site.englishName],
     url: absoluteUrl('/'),
     logo: absoluteUrl('/app-icon-512.png'),
     description: site.description,

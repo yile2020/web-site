@@ -1,0 +1,56 @@
+---
+/** 列表页的一个实验：上面是关系图做的封面，下面左边讲是什么，右边是想弄明白的问题 */
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
+import type { CollectionEntry } from 'astro:content';
+import { href } from '../../lib/url';
+import Phrase from '../Phrase.astro';
+
+interface Props { lab: CollectionEntry<'labs'> }
+const { id, data } = Astro.props.lab;
+/** 封面用讲解动画的画面，只留图；没有动画的实验就没有封面 */
+const drawings = import.meta.glob<{ default: AstroComponentFactory }>('../scene/scenes/*.astro', { eager: true });
+const Drawing = data.story && drawings[`../scene/scenes/${id.replace(/(^|-)(\w)/g, (_, dash, letter) => letter.toUpperCase())}.astro`]?.default;
+---
+<article>
+  {Drawing && (
+    <div class="cover-art" aria-hidden="true">
+      <svg class="wide" viewBox="-150 46 1020 304"><Drawing cover /></svg>
+      <svg class="tall" viewBox="0 52 480 296"><Drawing cover tall /></svg>
+    </div>
+  )}
+  <div class="text">
+    <div>
+      <p class="tag">{data.status}</p>
+      <h3><a class="cover" href={href(`/labs/${id}/`)}><Phrase text={data.title} /></a></h3>
+      <p class="summary">{data.summary}</p>
+    </div>
+    <div class="ask">
+      <h4>想弄明白</h4>
+      <ul>{data.questions.map((question) => <li>{question}</li>)}</ul>
+      <span class="arrow" aria-hidden="true">看打算怎么试</span>
+    </div>
+  </div>
+</article>
+
+<style>
+  article { position: relative; border: 1px solid #cfe0e0; border-radius: 32px; background: #fff; transition: box-shadow .3s; }
+  article:hover { box-shadow: 0 30px 60px -36px rgb(10 37 64 / 45%); }
+  .cover::before { border-radius: 32px; }
+  .cover-art { overflow: hidden; border-radius: 31px 31px 0 0; }
+  svg { width: 100%; height: auto; font-family: inherit; }
+  .wide { display: none; }
+  .text { display: grid; gap: 32px; padding: 28px 24px 32px; }
+  h3 { margin-top: 14px; font-size: clamp(26px, 3vw, 40px); }
+  .summary { margin-top: 14px; color: var(--muted); font-size: 17px; }
+  h4 { margin: 0; color: var(--teal-text); font-size: 16px; font-weight: 600; }
+  ul { margin-top: 6px; padding: 0; list-style: none; }
+  li { padding-block: 13px; border-bottom: 1px solid var(--line); font-size: 17px; line-height: 1.6; }
+  .arrow { display: inline-block; margin-top: 20px; color: var(--teal-text); font-weight: 500; }
+  article:hover .arrow::after { transform: translateX(4px); }
+  @media (min-width: 620px) {
+    .wide { display: block; }
+    .tall { display: none; }
+    .text { padding: 36px 40px 40px; }
+  }
+  @media (min-width: 1000px) { .text { grid-template-columns: 1.1fr 1fr; gap: 72px; padding: 48px 56px 52px; } }
+</style>

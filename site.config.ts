@@ -11,6 +11,8 @@ export const site = {
   preview: true,
 
   name: '宇宙启航',
+  /** 英文名。中文名和中文 logo 不变 */
+  englishName: 'Qihang Labs',
   legalName: '深圳市宇宙启航科技有限公司',
   description:
     '深圳市宇宙启航科技有限公司（简称宇宙启航）在深圳做 AI 应用、软件定制、系统集成与运维、数据处理，不从事航天业务。',

@@ -1,0 +1,26 @@
+---
+/** 实验室列表。实验一个占一大块，只有一个时也是完整的一页 */
+import LabCard from '../../components/labs/LabCard.astro';
+import Inner from '../../layouts/Inner.astro';
+import { getLabs } from '../../lib/content';
+
+const labs = await getLabs();
+---
+<Inner
+  title="实验室"
+  pageTitle="实验室：我们自己先试的东西"
+  heading="我们自己先试的东西"
+  description="宇宙启航自己在做的实验：每个写清楚想弄明白什么、怎么试、现在到哪一步，没做成的也会写。它们不是客户项目，也不是现成产品。"
+  lead="这里放我们自己在做的实验。每个实验写清楚想弄明白什么、怎么试、现在到哪一步；没做成的也会写。它们不是客户项目，也不是现成产品。"
+  path="/labs/"
+  snug
+>
+  <div class="wrap section list">
+    <h2 class="sr-only">现在的实验</h2>
+    {labs.map((lab) => <LabCard {lab} />)}
+  </div>
+</Inner>
+
+<style>
+  .list { display: grid; gap: 32px; padding-top: 40px; }
+</style>

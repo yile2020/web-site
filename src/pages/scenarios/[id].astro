@@ -29,7 +29,7 @@ const related = [{ heading: '对应的服务', links: await serviceLinks(data.se
   <p class="who" slot="under">常见于：{data.who}</p>
   {data.story ? (
     <Fragment>
-      <Scene id={entry.id} label={`动画：${data.story.picture}`} trouble={data.story.trouble} solve={data.story.solve} />
+      <Scene id={entry.id} label={`动画：${data.story.picture}`} groups={[{ name: '客户的困境', steps: data.story.trouble }, { name: '我们怎么解决', steps: data.story.solve }]} />
       <Story {entry} {related} />
     </Fragment>
   ) : (

@@ -40,6 +40,7 @@ export const footer: { title: string; path?: string; links: { name: string; path
     links: [
       { name: '项目案例', path: '/projects/' },
       { name: '合作方式', path: '/cooperation/' },
+      { name: '实验室', path: '/labs/' },
       { name: '常见问答', path: '/faq/' },
       { name: '关于', path: '/about/' },
       { name: '联系我们', path: '/contact/' },

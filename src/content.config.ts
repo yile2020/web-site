@@ -128,6 +128,39 @@ const cases = defineCollection({
   }),
 });
 
+/** 实验室：我们自己在试的东西，不是客户项目，也不是现成产品。
+    还没做的只能写成打算，不写日期、准确率、效果数字和客户 */
+export const labStatus = ['筹备中', '实验中', '已有结果', '已停止'] as const;
+const labs = defineCollection({
+  loader: md('labs'),
+  schema: base.extend({
+    order: z.number(),
+    status: z.enum(labStatus),
+    /** 详情页的导语，一句话说清是什么 */
+    lead: z.string(),
+    /** 列表页那块大的主展示和首页入口用的一句话 */
+    summary: z.string(),
+    what: item,
+    /** rows 是旁边的小示意图，point 是示意图下面那句 */
+    why: item.extend({ rows: z.array(row).min(2), point: z.string() }),
+    /** 讲解动画，画面和动作按文件名对应，和场景页一样；不写就没有 */
+    story: z.object({
+      heading: z.string(),
+      /** 静态画面的说明，给读屏和搜索引擎 */
+      picture: z.string(),
+      note: z.string(),
+      groups: z.array(z.object({ name: z.string(), steps: z.array(step).min(1) })).min(1),
+    }).optional(),
+    /** 想弄明白的问题 */
+    questions: z.array(z.string()).min(1),
+    method: z.array(step).min(1),
+    /** done 是走完了几步 */
+    progress: z.object({ steps: z.array(z.string()).min(2), done: z.number().int().min(0), note: z.string() }),
+    /** 结尾的联系区 */
+    ask: item,
+  }).refine(({ status, progress }) => progress.done <= progress.steps.length && (status !== '筹备中' || progress.done === 0), '进度和状态对不上：筹备中的还没走完任何一步'),
+});
+
 /** 「关于」页。版式在 pages/about.astro，正文只放技术能力那几段 */
 const about = defineCollection({
   loader: files('pages', 'about.md'),
@@ -138,6 +171,8 @@ const about = defineCollection({
     intro: z.array(z.string()),
     /** 公司信息。全称、简称、电话、邮箱从 site.config.ts 取 */
     company: z.object({ city: z.string(), scope: z.string(), note: z.string() }),
+    /** 名字的意思，左右各一半，中间是 logo 的双帆 */
+    naming: z.object({ title: z.string(), parts: z.array(z.object({ word: z.string(), text: z.string() })).length(2), line: z.tuple([z.string(), z.string()]), text: z.string() }),
     /** 可以先核对的几样；标题里的 {{cases}}、{{scenarios}} 会换成实际篇数 */
     proof: item.extend({ cards: z.array(item.extend({ kind: z.string(), path: z.string() })) }),
     /** 每一步谁负责什么；「待确认」会加粗 */
@@ -177,4 +212,4 @@ const faq = defineCollection({
   }),
 });
 
-export const collections = { services, scenarios, projects, cases, guides, about, pages, faq };
+export const collections = { services, scenarios, projects, cases, guides, labs, about, pages, faq };

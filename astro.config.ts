@@ -10,7 +10,7 @@ import { absoluteUrl, href } from './src/lib/url.ts';
 function contentDates(): Map<string, string> {
   const dates = new Map<string, string>();
   const parents: Record<string, string> = { pages: '', cases: '/projects' };
-  for (const dir of ['services', 'scenarios', 'projects', 'cases', 'guides', 'pages']) {
+  for (const dir of ['services', 'scenarios', 'projects', 'cases', 'guides', 'labs', 'pages']) {
     for (const file of readdirSync(`src/content/${dir}`)) {
       const updated = readFileSync(`src/content/${dir}/${file}`, 'utf8').match(/^updated: (\S+)/m)?.[1];
       const slug = file.replace(/\.\w+$/, '');

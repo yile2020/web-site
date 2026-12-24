@@ -122,6 +122,17 @@ for (const line of [...questions.map(({ answer }) => answer), ...projectFeatures
 const [contact, privacy] = await Promise.all(['/contact/', '/privacy/'].map(async (path) => (await load(absoluteUrl(path))).body));
 if (contact!.includes('data-hook=') !== privacy!.includes('发到我们的飞书群') || privacy!.includes('{{')) errors.push('隐私政策和联系表单的提交办法对不上');
 
+// 关于页写了英文名，搜索引擎读的公司信息里也要有
+const about = (await load(absoluteUrl('/about/'))).body;
+if (!text(about).includes(site.englishName.replace(/\s+/g, '')) || !about.includes(`"alternateName":${JSON.stringify([site.name, site.englishName])}`)) errors.push('关于页或 JSON-LD 里缺少英文名');
+
+// 还在筹备的实验，不能写得像已经做完
+for (const url of pages.filter((page) => page.startsWith(absoluteUrl('/labs/')))) {
+  const main = text(all((await load(url)).body, /<main[^>]*>([\s\S]*?)<\/main>/g).join(''));
+  const claim = main.includes('筹备中') && main.match(/已经?(?:做好|做完|上线|开源|完成|验证)|敬请期待|准确率|客户在用|提升了?\d|\d+%/);
+  if (claim) errors.push(`${url} 还在筹备，却写了「${claim[0]}」`);
+}
+
 if (live) {
   const missing = absoluteUrl(`/missing-${Date.now()}/`);
   const { status } = await load(missing);

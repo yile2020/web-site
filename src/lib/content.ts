@@ -8,6 +8,7 @@ export const getServices = async () => (await getCollection('services')).sort(by
 export const getScenarios = async () => (await getCollection('scenarios')).sort(byOrder);
 export const getProjects = async () => (await getCollection('projects')).sort(byOrder);
 export const getCases = async () => (await getCollection('cases')).sort(byOrder);
+export const getLabs = async () => (await getCollection('labs')).sort(byOrder);
 export const getGuides = async () => (await getCollection('guides')).sort(byOrder);
 
 /** 引用的服务、方案和案例，转成页面上的链接 */

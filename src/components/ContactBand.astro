@@ -1,23 +1,23 @@
 ---
+import { band, reachNames } from '#data/ui';
 import { site } from '../../site.config';
 import { href } from '../lib/url';
 import Button from './Button.astro';
 import Reach from './Reach.astro';
 interface Props { title?: string; text?: string }
-const { title = '说说你的需求', text = '现在怎么做、哪里费时间，说清楚这两点就可以开始聊。' } = Astro.props;
+const { title = band.title, text = band.text } = Astro.props;
 /** 还没有的不显示 */
-const { wecom, email, phone } = site.contact;
+const { contact } = site;
 ---
 <section class="deep">
   <div class="wrap">
     <h2>{title}</h2>
     <p class="lead">{text}</p>
-    <Button href={href('/contact/')} variant="bright">看怎么联系</Button>
+    <Button href={href('/contact/')} variant="bright">{band.button}</Button>
     <dl>
-      <div><dt>公司</dt><dd>{site.legalName}</dd></div>
-      {email && <div><dt>邮箱</dt><dd><Reach kind="email" /></dd></div>}
-      {phone && <div><dt>电话</dt><dd><Reach kind="phone" /></dd></div>}
-      {wecom && <div><dt>企业微信</dt><dd>{wecom}</dd></div>}
+      <div><dt>{band.company}</dt><dd>{site.legalName}{site.legalNote && <small>{site.legalNote}</small>}</dd></div>
+      {(['email', 'phone'] as const).map((kind) => contact[kind] && <div><dt>{reachNames[kind]}</dt><dd><Reach {kind} /></dd></div>)}
+      {contact.wecom && <div><dt>{reachNames.wecom}</dt><dd>{contact.wecom}</dd></div>}
     </dl>
   </div>
 </section>
@@ -29,6 +29,7 @@ const { wecom, email, phone } = site.contact;
   dl div { display: flex; justify-content: center; gap: 12px; }
   dt { flex: none; color: var(--on-deep); }
   dd :global(a) { color: #fff; }
+  small { display: block; color: var(--on-deep); font-size: 14px; }
   @media (min-width: 860px) {
     section { padding-top: 112px; }
   }

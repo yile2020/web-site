@@ -1,9 +1,11 @@
 ---
+import { guides as text, related } from '#data/pages';
+import { common } from '#data/ui';
 import { render, type CollectionEntry } from 'astro:content';
 import Split from '../../components/Split.astro';
 import Inner from '../../layouts/Inner.astro';
 import { getGuides } from '../../lib/content';
-import { article, isoDate } from '../../lib/schema';
+import { article, isoDate, shownDate } from '../../lib/schema';
 
 export async function getStaticPaths() {
   return (await getGuides()).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
@@ -23,16 +25,16 @@ const links = (await getGuides())
   description={data.description}
   {path}
   type="article"
-  parents={[{ name: '指南', path: '/guides/' }]}
+  parents={[{ name: text.title, path: '/guides/' }]}
   schema={[article({ ...data, path })]}
 >
-  <Split related={[{ heading: '其他指南', links }]}>
+  <Split related={[{ heading: related.guides, links }]}>
     <div class="conclusion">
-      <h2>先说结论</h2>
+      <h2>{text.conclusion}</h2>
       <p>{data.conclusion}</p>
     </div>
     <div class="prose"><Content /></div>
-    <p class="date">更新于 <time datetime={isoDate(data.updated)}>{isoDate(data.updated)}</time></p>
+    <p class="date">{common.updated} <time datetime={isoDate(data.updated)}>{shownDate(data.updated)}</time></p>
   </Split>
 </Inner>
 

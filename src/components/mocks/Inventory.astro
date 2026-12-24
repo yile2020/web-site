@@ -1,4 +1,5 @@
 ---
+import { stock as t } from '#data/mocks';
 import Icon from '../Icon.astro';
 import Barcode from './Barcode.astro';
 import Title from './Title.astro';
@@ -7,21 +8,21 @@ import Title from './Title.astro';
   <div class="phone">
     <div class="camera">
       <svg class="carton" viewBox="0 0 150 130"><path fill="#2a5666" d="M75 12l58 24-58 26-58-26z" /><path fill="#1e4553" d="M17 36l58 26v60L17 94z" /><path fill="#17384a" d="M133 36L75 62v60l58-28z" /><path fill="#3a6d7c" d="M66 16l58 24-10 4.5L56 20.3z" /></svg>
-      <div class="label"><small>货位</small><Barcode /></div>
+      <div class="label"><small>{t.place}</small><Barcode /></div>
       <svg class="corners" viewBox="0 0 126 78"><path d="M1.5 15V6.5a5 5 0 0 1 5-5H15M111 1.5h8.5a5 5 0 0 1 5 5V15M124.5 63v8.5a5 5 0 0 1-5 5H111M15 76.5H6.5a5 5 0 0 1-5-5V63" /></svg>
       <span class="beam"></span>
     </div>
-    <p class="pop" style="--d:1.5s;--from:scale(.8)"><Icon name="check" />已识别</p>
+    <p class="pop" style="--d:1.5s;--from:scale(.8)"><Icon name="check" />{t.read}</p>
   </div>
   <div class="form">
-    <Title icon="box" text="出入库登记" />
-    <div class="switch"><span class="on">入库</span><span>出库</span></div>
+    <Title icon="box" text={t.title} />
+    <div class="switch"><span class="on">{t.switch[0]}</span><span>{t.switch[1]}</span></div>
     <ul>
-      <li><Icon name="pin" />货位<span class="chip ok pop" style="--d:1.65s;--from:scale(.5)"><Icon name="check" />已扫码</span></li>
-      <li><Icon name="link" />单据<span class="chip ok pop" style="--d:1.91s;--from:scale(.5)"><Icon name="check" />已关联</span></li>
-      <li><Icon name="user" />经手人<i class="bar dark grow" style="width:54px;--d:2.17s"></i></li>
+      <li><Icon name="pin" />{t.place}<span class="chip ok pop" style="--d:1.65s;--from:scale(.5)"><Icon name="check" />{t.scanned}</span></li>
+      <li><Icon name="link" />{t.slip[0]}<span class="chip ok pop" style="--d:1.91s;--from:scale(.5)"><Icon name="check" />{t.slip[1]}</span></li>
+      <li><Icon name="user" />{t.person}<i class="bar dark grow" style="width:54px;--d:2.17s"></i></li>
     </ul>
-    <p class="note">每次增减都关联单据</p>
+    <p class="note">{t.note}</p>
   </div>
 </div>
 

@@ -1,0 +1,4 @@
+/* 中文的字体和断行。英文在 en.css，构建时按语言只取一份，见 astro.config.ts 的 #lang.css */
+body { font: 400 16px/1.8 -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC", sans-serif; }
+/* 标题只在标点和空格处换行，放不下时才拆词，避免末行剩一个字 */
+h1, h2, h3 { word-break: keep-all; }

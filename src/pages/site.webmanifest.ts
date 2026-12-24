@@ -10,7 +10,7 @@ export function GET() {
   });
   const manifest = {
     name: site.name,
-    lang: 'zh-CN',
+    lang: site.tag,
     start_url: site.base,
     display: 'browser',
     background_color: '#F2F7F7',

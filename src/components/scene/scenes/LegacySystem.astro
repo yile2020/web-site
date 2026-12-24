@@ -1,5 +1,6 @@
 ---
 /** 老系统：不拆，先搭桥，再一块一块换。没有机器人。动作在 scripts/scenes/legacy-system.ts */
+import { fit, text } from '#data/scenes/legacy-system';
 import Badge from '../Badge.astro';
 import Box from '../Box.astro';
 import Bubble from '../Bubble.astro';
@@ -31,7 +32,7 @@ const results = [0, 1, 2];
     <g transform="translate(26 -88) rotate(-18)"><rect x="-30" y="-9" width="60" height="18" fill="#c9d5d9" opacity=".95" /><path d="M-30-9l4 4-4 5 4 5-4 4M30-9l-4 4 4 5-4 5 4 4" stroke="#fff" stroke-width="2" fill="none" /></g>
   </g>
 </g>
-<g data-p="tag" transform="translate(86 392)" visibility="hidden"><Plate x={0} y={0} text="别碰" tone="amber" rotate={-5} /></g>
+<g data-p="tag" transform="translate(86 392)" visibility="hidden"><Plate x={0} y={0} text={text.tag} tone="amber" rotate={-5} /></g>
 {[0, 1, 2].map((i) => <g data-p={`puff${i}`} transform={`translate(${190 + i * 8} 226)`} visibility="hidden"><circle r="15" fill="#93a4ab" opacity=".6" /><circle cx="13" cy="6" r="10" fill="#93a4ab" opacity=".6" /></g>)}
 
 {/* 新电脑 */}
@@ -42,22 +43,22 @@ const results = [0, 1, 2];
 
 {/* 三幕：现状图、备份箱 */}
 <g data-p="map" transform="translate(548 156)" visibility="hidden">
-  <rect x="-140" y="-96" width="292" height="204" rx="14" fill={ink} opacity=".13" /><rect x="-146" y="-104" width="292" height="204" rx="14" fill="#fff" /><path d="M-146-90q0-14 14-14H132q14 0 14 14V-58H-146Z" fill="#dff1ef" /><text y="-71" text-anchor="middle" font-size="28" font-weight="600" fill={ink}>先摸清楚</text>
+  <rect x="-140" y="-96" width="292" height="204" rx="14" fill={ink} opacity=".13" /><rect x="-146" y="-104" width="292" height="204" rx="14" fill="#fff" /><path d="M-146-90q0-14 14-14H132q14 0 14 14V-58H-146Z" fill="#dff1ef" /><text y="-71" text-anchor="middle" font-size="28" font-weight="600" fill={ink}>{text.map}</text>
   <g data-p="lines"><path d="M-84-8L0 52M84-8L0 52M-48-14H48" stroke="#9cc4c6" stroke-width="6" stroke-linecap="round" /></g>
-  {[['q1', -86, -14, '开单'], ['q2', 86, -14, '库存'], ['q3', 0, 56, '报表']].map(([id, x, y, text]) => <g data-p={id} transform={`translate(${x} ${y})`}><Plate x={0} y={0} text={text as string} tone="mint" /></g>)}
+  {[['q1', fit.orders, -14, text.orders], ['q2', 86, -14, text.stock], ['q3', 0, 56, text.reports]].map(([id, x, y, name]) => <g data-p={id} transform={`translate(${x} ${y})`}><Plate x={0} y={0} text={name as string} tone="mint" /></g>)}
 </g>
 <Box id="safe" x={560} y={446} scale={1.75} hidden />
 <g data-p="ghost" transform="translate(122 440)" visibility="hidden"><rect x="-102" y="-204" width="204" height="180" rx="16" fill="#e8dfc8" stroke="#00897e" stroke-width="6" stroke-dasharray="13 9" /><rect x="-82" y="-186" width="136" height="112" rx="14" fill="#25382f" /><path data-p="boot" d="M-60-158H-8M-60-142H18M-60-126H-24M-60-110H6" stroke="#7fe0a0" stroke-width="6" stroke-linecap="round" /></g>
-<Plate id="copy" x={560} y={296} text="备份" tone="teal" size={30} hidden /><Plate id="tried" x={560} y={206} text="试过了" tone="teal" size={30} hidden /><Badge id="fine" x={648} y={252} kind="ok" />
+<Plate id="copy" x={560} y={296} text={text.copy} tone="teal" size={30} hidden /><Plate id="tried" x={560} y={206} text={text.tried} tone="teal" size={30} hidden /><Badge id="fine" x={648} y={252} kind="ok" />
 
 {/* 人 */}
 <Person id="lao" x={360} y={466} scale={1.02} hair="gray" hairColor="#a7b3bb" skin="mid" outfit="vest" cloth="#6d8396" mood="grin" glasses legs arms={[6, -8, 10, 150]} />
 <g data-p="cup" transform="translate(410 314)"><path d="M12-7q14 0 12 11t-13 9" fill="none" stroke="#fff" stroke-width="5" /><path d="M-15-12H15L12 16Q11 20 7 20H-7Q-11 20-12 16Z" fill="#fff" /><path d="M-13-5H13L12 3H-12Z" fill="#00897e" /><path d="M-5-19q-5-7 0-13t0-12M6-19q-5-7 0-13" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round" opacity=".9" /></g>
 <Person id="js" x={150} y={466} scale={1.12} hair="short" hairColor="#22303f" outfit="polo" cloth="#00897e" legs hidden />
-<Bubble id="dont" x={584} y={176} text="别碰！" side="up" tone="amber" />
+<Bubble id="dont" x={fit.dont} y={176} text={text.dont} side="up" tone="amber" />
 <g data-p="paper" transform="translate(300 360)" visibility="hidden"><rect x="-27" y="-34" width="58" height="72" rx="6" fill={ink} opacity=".14" /><rect x="-30" y="-38" width="58" height="72" rx="6" fill="#fff" /><path d="M-30-32q0-6 6-6H22q6 0 6 6v6H-30Z" fill="#f0a93b" /><path d="M-18-12H16M-18 2H16M-18 16H4" stroke="#bcd0d5" stroke-width="5" stroke-linecap="round" /></g>
-<g data-p="there" transform="translate(360 150)" visibility="hidden"><Plate x={0} y={0} text="抄过去" size={30} /><path d="M-42 42H42M28 30L44 42L28 54" fill="none" stroke="#00897e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" /></g>
-<g data-p="again" transform="translate(360 150)" visibility="hidden"><Plate x={0} y={0} text="抄回来" size={30} /><path d="M42 42H-42M-28 30L-44 42L-28 54" fill="none" stroke="#c4622d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" /></g>
+<g data-p="there" transform="translate(360 150)" visibility="hidden"><Plate x={0} y={0} text={text.there} size={30} /><path d="M-42 42H42M28 30L44 42L28 54" fill="none" stroke="#00897e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" /></g>
+<g data-p="again" transform="translate(360 150)" visibility="hidden"><Plate x={0} y={0} text={text.again} size={30} /><path d="M42 42H-42M-28 30L-44 42L-28 54" fill="none" stroke="#c4622d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" /></g>
 <g data-p="sweat" transform="translate(0 0)" visibility="hidden"><path d="M0-16C10-1 12 10 0 12C-12 10-10-1 0-16Z" fill="#3fa9dc" /></g>
 
 {/* 四幕：自己走路的单子 */}
@@ -72,13 +73,13 @@ const results = [0, 1, 2];
   {cells.map(({ n, x, y }) => <g data-p={`k${n}`} transform={`translate(${x} ${y})`}><rect x="-31" y="-29" width="62" height="58" rx="8" fill={n % 2 ? '#d9ceb2' : '#cbbf9f'} /><rect x="-31" y="-29" width="62" height="9" rx="4" fill="#fff" opacity=".35" />{(n === 2 || n === 4) && <path d="M-14-20L-4-4L-16 6L-2 26M-4-4L12 4" fill="none" stroke="#7a6a45" stroke-width="4" stroke-linecap="round" />}</g>)}
   {[2, 4].map((n) => <g data-p={`fresh${n}`} transform={`translate(${cells[n].x} ${cells[n].y})`} visibility="hidden"><rect x="-31" y="-29" width="62" height="58" rx="8" fill="#00a596" /><rect x="-31" y="-29" width="62" height="9" rx="4" fill="#fff" opacity=".35" /><Logo x={-15} y={-12} width={30} color="#fff" /></g>)}
 </g>
-<g data-p="stay" transform="translate(214 396)" visibility="hidden"><Plate x={-60} y={0} text="这块留着" tone="mint" /><path d="M8 0H36" stroke="#00594f" stroke-width="5" stroke-linecap="round" /></g>
-<Plate id="edge" x={500} y={140} text="先换边上" tone="teal" hidden /><Plate id="core" x={500} y={140} text="再换中间" tone="teal" hidden />
+<g data-p="stay" transform="translate(214 396)" visibility="hidden"><Plate x={fit.stay} y={0} text={text.stay} tone="mint" /><path d="M8 0H36" stroke="#00594f" stroke-width="5" stroke-linecap="round" /></g>
+<Plate id="edge" x={500} y={140} text={text.edge} tone="teal" hidden /><Plate id="core" x={500} y={140} text={text.core} tone="teal" hidden />
 
 {/* 六幕：新旧出同样的单子，拉杆能退回 */}
 {results.map((i) => [['x', 268], ['y', 452]].map(([side, x]) => <g data-p={`${side}${i}`} transform={`translate(${x} ${146 + i * 74})`} visibility="hidden"><rect x="-41" y="-25" width="86" height="56" rx="7" fill={ink} opacity=".13" /><rect x="-44" y="-29" width="86" height="56" rx="7" fill={side === 'x' ? '#fbf4e2' : '#fff'} /><path d="M-32-14H30M-32 0H30M-32 14H4" stroke={side === 'x' ? '#d2c39c' : '#9cc4c6'} stroke-width="5" stroke-linecap="round" /></g>))}
 {results.map((i) => <Badge id={`same${i}`} x={360} y={146 + i * 74} kind="ok" scale={0.9} />)}
-<Plate id="match" x={360} y={74} text="对上了" tone="teal" size={30} hidden />
+<Plate id="match" x={360} y={74} text={text.match} tone="teal" size={30} hidden />
 <g data-p="lever" transform="translate(410 446)" visibility="hidden"><g class="arm" transform="rotate(-24)"><path d="M0 0V-62" stroke={ink} stroke-width="11" stroke-linecap="round" /><circle cy="-68" r="14" fill="#c4622d" /></g><path d="M-54 14Q-54-18 0-18T54 14Z" fill="#1d4468" /><rect x="-62" y="10" width="124" height="14" rx="6" fill={ink} /></g>
-<Plate id="undo" x={360} y={150} text="能退回" tone="amber" size={30} hidden />
+<Plate id="undo" x={360} y={150} text={text.undo} tone="amber" size={30} hidden />
 <rect data-p="off" x="20" y="236" width="204" height="180" rx="16" fill="#0a2540" fill-opacity=".45" visibility="hidden" />

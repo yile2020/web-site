@@ -1,5 +1,6 @@
 ---
 /** 内页：面包屑 + h1 + 导语，下面放正文，结尾是深色联系区 */
+import { common } from '#data/ui';
 import { site } from '../../site.config';
 import Backdrop from '../components/Backdrop.astro';
 import ContactBand from '../components/ContactBand.astro';
@@ -29,7 +30,7 @@ interface Props {
 }
 
 const { title, pageTitle = title, heading = title, description, lead, path, parents = [], type, schema = [], snug = false, contact = true } = Astro.props;
-const crumbs = [{ name: '首页', path: '/' }, ...parents, { name: title, path }];
+const crumbs = [{ name: common.home, path: '/' }, ...parents, { name: title, path }];
 ---
 <Base title={`${pageTitle} - ${site.name}`} {description} {path} {type} schema={[...schema, breadcrumbs(crumbs)]}>
   <div class:list={['head', { snug }]}>

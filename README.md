@@ -2,7 +2,7 @@
 
 Astro 静态站，TypeScript，不用前端框架。推到 `main` 后由 GitHub Actions 构建，发布到 GitHub Pages。
 
-网址：https://qihanglabs.com/ （预览期，还没让搜索引擎收录）
+网址：中文 https://qihanglabs.com/ ，英文 https://qihanglabs.com/en/ （预览期，还没让搜索引擎收录）
 
 ## 本地运行
 
@@ -10,10 +10,11 @@ Astro 静态站，TypeScript，不用前端框架。推到 `main` 后由 GitHub 
 
 ```sh
 npm ci
-npm run dev        # 本地开发
+npm run dev        # 本地开发，中文
+npm run dev:en     # 本地开发，英文，端口 4322；两个不能同时开，要同时看就构建后用静态服务打开 dist/
 npm run typecheck  # 类型检查
-npm run build      # 构建到 dist/，每次清掉内容缓存，换 base 时正文链接才会更新
-npm run check      # 检查 dist：链接、标题、canonical、noindex、禁用词、首页要写进 HTML 的文字
+npm run build      # 中英文依次构建，合在 dist/ 里，每次清掉内容缓存，换 base 时正文链接才会更新
+npm run check      # 检查 dist，两种语言都查：链接、标题、canonical、noindex、hreflang、语言切换、禁用词、首页要写进 HTML 的文字，英文页面有没有漏掉的中文
 npm run check -- --live   # 用同样的规则检查线上地址
 ```
 
@@ -44,6 +45,27 @@ npm run check -- --live   # 用同样的规则检查线上地址
 - Markdown 里的站内链接写 `/contact/` 这种形式，构建时自动加子路径。
 - 改了正文就更新文件里的 `updated`，它会写进 sitemap。
 - `src/content/` 和页面里不能出现「最」「第一」「领先」等词，也不能留「请核对」这类草稿标记，`npm run check` 会拦下来；引用的「最终决策权」除外。
+
+## 中文站和英文站
+
+两种语言用同一套页面和组件，各自构建，互不依赖。语言由环境变量 `SITE_LANG`（`zh` 或 `en`，默认 `zh`）传进去，`npm run build` 会两个都建。
+
+| | 中文 | 英文 |
+|---|---|---|
+| 内容 | `src/content/` | `src/content-en/`，文件名和字段一样，共用 `src/content.config.ts` |
+| 组件里的文字 | `src/data/` | `src/data-en/`，组件里写 `#data/文件名`，构建时按语言取；英文文件的类型跟着中文，少一项就报错 |
+| 动画里的字和位置 | `src/data/scenes/` | `src/data-en/scenes/`，`shared.ts` 里有英文字宽，框会跟着字变 |
+| 字体和排版 | `src/styles/zh.css` | `src/styles/en.css`，用 Instrument Sans |
+| logo、图标、分享图 | `logo/` | `logo/en/` |
+| 地址、预览开关、联系方式 | `site.config.ts` 的 `zh` | `site.config.ts` 的 `en` |
+
+- **改了一边，想想另一边。** 英文是按英文读者的习惯重写的，不逐句对应，但事实要一致。英文里不写币种、付款方式、响应时间、重叠工时，也不说能开英文会议；没定的都写「written into the contract before work starts」。
+- 英文没有《源码和著作权》《数据外包》两篇，它们讲的是中国法律。只有一种语言有的页面不写 `hreflang`，语言切换回到另一种语言的首页，由 `src/lib/counterpart.ts` 自动判断。
+- 英文表单也发到同一个飞书群，消息标题是「官网需求（英文站）」。没配置机器人或没发出去时，改为复制内容、用邮箱发，不打开中文的飞书表单。
+- 英文页面里不能有中文，只有语言切换的「中文」、公司全称和上面的消息标题例外。`npm run check` 会扫描页面、脚本和 SVG。
+- 英文站的开源项目截图是用该项目的英文界面加示例数据重新截的，在 `src/assets/fastapi-react-admin/en/`。
+- **以后英文用单独的域名**：改 `site.config.ts` 里 `en` 的 `origin`、`base` 和 `outDir`，再单独发布那个文件夹。`404.astro` 里转到英文 404 的那段会自动消失。
+- 不按浏览器语言自动跳转。
 
 ## 联系表单发到哪里
 
@@ -118,9 +140,9 @@ PUBLIC_FEISHU_HOOK=<机器人地址> npm run build
 - 项目栏目放五篇项目案例和一个开源项目。案例写「由我们团队核心成员主导开发」，不称「客户案例」，不写客户名、产品原名、网址和用户数，界面都是示意；场景方案写客户常碰到的困境和解决办法，只有画面是演示，页面上写「客户系统不便公开，画面为演示。」，不写「为某客户做过」、客户数量和效果数字。开源项目标明「开源项目，非客户案例」。星标数是写死的，带日期；更新时连同页面里核对的版本一起改。
 - 联系表单直接发到飞书群机器人：GitHub Pages 没有后端，也不想为一张表单加云函数，而飞书的这个接口允许网页直接调用。代价是地址公开，见「联系表单发到哪里」。发群里的消息只用 `plain_text`，客户就没法 @ 所有人或伪装链接。备用的飞书表单用 `prefill_题目名=内容` 把填的带过去，1500 字以内实测能完整带到。
 - 不做 llms.txt，不加 FAQPage 标记。
-- 字体用访客系统自带的，仓库里不放字体文件。logo 里的中文字形只用于 logo。
+- 中文用访客系统自带的字体。英文用 Instrument Sans，只放拉丁字母的一份，由本站自己提供，不连外部字体服务。logo 里的中文字形只用于 logo。
 - TypeScript 用 6.x，因为 `@astrojs/check` 还不支持 7。
-- 中文放在根路径，以后加英文放在 `/en/`。
+- 中文放在根路径，英文在 `/en/`。
 - `npm audit` 会报 Astro 依赖的 svgo 相关漏洞，目前没有上游修复。它只在构建时处理本仓库自己的 SVG，不进入线上页面。
 
 ## 协作
@@ -132,4 +154,4 @@ PUBLIC_FEISHU_HOOK=<机器人地址> npm run build
 
 **本仓库公开可见，但不是开源项目。** 只供查看和参考，保留所有权利；未经书面许可，不得复制分发、用于其他网站或项目、部署镜像，也不得使用公司名称和 logo。全文见 [LICENSE](LICENSE)。
 
-第三方内容按各自的许可：开源依赖；`src/assets/fastapi-react-admin/` 的截图（MIT）；logo 英文字形所用的 Chakra Petch 字体（SIL OFL 1.1）；首页动画用到的 GSAP 和改自 Magic UI 的写法，见 [THIRD-PARTY.md](THIRD-PARTY.md)。
+第三方内容按各自的许可：开源依赖；`src/assets/fastapi-react-admin/` 的截图（MIT）；logo 英文字形所用的 Chakra Petch 字体、英文站的 Instrument Sans 字体（都是 SIL OFL 1.1）；首页动画用到的 GSAP 和改自 Magic UI 的写法，见 [THIRD-PARTY.md](THIRD-PARTY.md)。

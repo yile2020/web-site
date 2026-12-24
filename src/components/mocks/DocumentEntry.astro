@@ -1,22 +1,23 @@
 ---
+import { entry as t } from '#data/mocks';
 import Icon from '../Icon.astro';
 import Barcode from './Barcode.astro';
 import Title from './Title.astro';
 
 /** 送货单上的四项，bar 是单据上和读出后的字迹长短 */
 const fields = [
-  { name: '客户', bar: ['82%', '46%'] },
-  { name: '货号', bar: ['64%', '36%'] },
-  { name: '数量', warn: true },
-  { name: '交期', bar: ['54%', '30%'] },
+  { name: t.names[0], bar: ['82%', '46%'] },
+  { name: t.names[1], bar: ['64%', '36%'] },
+  { name: t.names[2], warn: true },
+  { name: t.names[3], bar: ['54%', '30%'] },
 ];
 /** 第 i 项读到的时间 */
 const at = (i: number, delay = 0) => `--d:${(0.43 + i * 0.29 + delay).toFixed(2)}s`;
 ---
-<Title icon="file" text="单据录入"><span class="chip warn"><Icon name="alert" />1 项待核对</span></Title>
+<Title icon="file" text={t.title}><span class="chip warn"><Icon name="alert" />{t.state}</span></Title>
 <div class="entry">
   <div class="paper">
-    <b>送货单</b>
+    <b>{t.paper}</b>
     <span class="code"><Barcode /></span>
     <dl>
       {fields.map(({ name, bar, warn }, i) => (
@@ -29,8 +30,8 @@ const at = (i: number, delay = 0) => `--d:${(0.43 + i * 0.29 + delay).toFixed(2)
         </div>
       ))}
     </dl>
-    <p class="sign">签收<i class="bar" style="width:44px"></i></p>
-    <span class="seal"><span>收货章</span></span>
+    <p class="sign">{t.sign}<i class="bar" style="width:44px"></i></p>
+    <span class="seal"><span>{t.seal}</span></span>
     <span class="scan"></span>
   </div>
   <svg class="lines" viewBox="0 0 52 236" preserveAspectRatio="none">
@@ -42,11 +43,11 @@ const at = (i: number, delay = 0) => `--d:${(0.43 + i * 0.29 + delay).toFixed(2)
     {fields.map(({ name, bar, warn }, i) => (
       <p class:list={['pop', { warn }]} style={`${at(i, 0.38)};--from:translateX(-8px)`}>
         {name}
-        {bar ? <i class="bar dark grow" style={`width:${bar[1]};${at(i, 0.46)}`}></i> : <em>看不清，待核对</em>}
+        {bar ? <i class="bar dark grow" style={`width:${bar[1]};${at(i, 0.46)}`}></i> : <em>{t.unclear}</em>}
         <span class="state pop" style={`${at(i, 0.72)};--from:scale(.3)`}><Icon name={warn ? 'alert' : 'check'} /></span>
       </p>
     ))}
-    <div class="acts"><span class="original">看原件</span><span class="on">核对后保存</span></div>
+    <div class="acts"><span class="original">{t.original}</span><span class="on">{t.save}</span></div>
   </div>
 </div>
 

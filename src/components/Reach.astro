@@ -4,6 +4,7 @@
  * copy="always" 手机上也有复制按钮；默认只在有鼠标的设备上有，手指点号码直接拨打。
  * 号码分段的空格由样式加，不在文字里，手动选中复制出来也是连着的。
  */
+import { copyText, reachNames } from '#data/ui';
 import { site } from '../../site.config';
 import { phone } from '../lib/phone';
 import Icon from './Icon.astro';
@@ -13,18 +14,19 @@ interface Props {
 }
 const { kind, copy = 'mouse' } = Astro.props;
 const { email } = site.contact;
-const item = kind === 'phone' ? phone && { name: '电话', ...phone } : email && { name: '邮箱', url: `mailto:${email}`, text: email, parts: [email] };
+const item = kind === 'phone' ? phone && { name: reachNames.phone, ...phone } : email && { name: reachNames.email, url: `mailto:${email}`, text: email, parts: [email] };
 ---
 {item && (
   <span class="reach">
-    <a href={item.url}>{item.parts.map((part) => <span>{part}</span>)}</a><button class:list={[copy, kind]} type="button" data-copy={item.text} aria-label={`复制${item.name}`}>
+    <a href={item.url}>{item.parts.map((part) => <span>{part}</span>)}</a><button class:list={[copy, kind]} type="button" data-copy={item.text} aria-label={copyText.label(item.name)}>
       <Icon name="copy" /><Icon name="check" />
-      <span class="tip">复制</span><span class="said-ok">已复制</span><span class="said-no">请手动复制</span>
+      <span class="tip">{copyText.tip}</span><span class="said-ok">{copyText.ok}</span><span class="said-no">{copyText.failed}</span>
     </button>
   </span>
 )}
 
 <script>
+  import { copyStatus } from '#data/ui';
   import { copy } from '../lib/copy';
 
   // 读屏听这一句。先放好空的，后面改文字才会念
@@ -48,7 +50,7 @@ const item = kind === 'phone' ? phone && { name: '电话', ...phone } : email &&
     reset();
     last = button;
     button.dataset.state = ok ? 'done' : 'failed';
-    status.textContent = ok ? '已复制' : '没能自动复制。已经选中，请手动复制。';
+    status.textContent = ok ? copyStatus.ok : copyStatus.failed;
     timer = window.setTimeout(reset, ok ? 1800 : 6000);
   });
 </script>

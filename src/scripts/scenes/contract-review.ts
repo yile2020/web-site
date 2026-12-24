@@ -1,3 +1,4 @@
+import { fit } from '#data/scenes/contract-review';
 import { Kit, type Scene } from './kit';
 
 const T = [0, 5.2, 11.4, 17, 23, 29, 34.6];
@@ -58,7 +59,7 @@ export default function contractReview(root: SVGSVGElement): Scene {
 
   // 五、缺的贴黄条；两版叠起来，改过的那行自己跳出来
   k.eyes('bot', 'none', five).show('gap', five).shake('bot', five + 0.1).hide('lens', five + 0.3).arm('bot', 'l', 18, -20, five + 0.3).arm('bot', 'r', 112, 12, five + 0.4, 0.3);
-  k.set('pin', { x: 30, y: 160, scale: 0.7, rotation: 20 }, five + 0.4).show('pin', five + 0.45, 0.12).to('pin', { x: 88, y: 72, rotation: 0, scale: 1.15, duration: 0.4, ease: 'power2.in' }, five + 0.5).to('pin', { scale: 1, duration: 0.3, ease: 'back.out(3)' }, five + 0.9).jolt('list', five + 0.9, 1, 1).look('bot', 1, -0.3, five + 0.5);
+  k.set('pin', { x: 30, y: 160, scale: 0.7, rotation: 20 }, five + 0.4).show('pin', five + 0.45, 0.12).to('pin', { x: fit.pin, y: 72, rotation: 0, scale: 1.15, duration: 0.4, ease: 'power2.in' }, five + 0.5).to('pin', { scale: 1, duration: 0.3, ease: 'back.out(3)' }, five + 0.9).jolt('list', five + 0.9, 1, 1).look('bot', 1, -0.3, five + 0.5);
   k.camera(1030, 250, 1.06, five + 2, 0.9).show(['v1', 'v2'], five + 2, 0.1);
   k.to('v1', { x: 986, duration: 0.8, ease: 'power2.inOut' }, five + 3.1).to('v2', { x: 1016, y: 270, duration: 0.8, ease: 'power2.inOut' }, five + 3.1);
   k.show('v2 .mark', five + 4, 0.2).to('v2 .diff', { scale: 1.28, duration: 0.5, ease: 'back.out(2)' }, five + 4.1).pop('edited', five + 4.6);

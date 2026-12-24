@@ -1,15 +1,11 @@
 ---
 import { Image } from 'astro:assets';
-import dataPermission from '../assets/fastapi-react-admin/data-permission.webp';
-import deptImport from '../assets/fastapi-react-admin/dept-import.webp';
-import file from '../assets/fastapi-react-admin/file.webp';
-import workflowDesigner from '../assets/fastapi-react-admin/workflow-designer.webp';
-import { projectFeatures, type ProjectFeature } from '../data/project-features';
+import { projectFeatures, type ProjectFeature } from '#data/project-features';
+import { shots } from '#data/shots';
+import { openSource as t } from '#data/widgets';
 import { href } from '../lib/url';
 import Button from './Button.astro';
 import Icon from './Icon.astro';
-
-const images: Record<string, ImageMetadata> = { 'workflow-designer': workflowDesigner, 'data-permission': dataPermission, 'dept-import': deptImport, file };
 
 /** 让对准的点落在窗口中间，又不露出截图外面。edge 是窗口左右各切掉截图宽度的百分之几 */
 function camera([x, y, scale]: ProjectFeature['aim'], edge = 0) {
@@ -25,19 +21,19 @@ const place = ([left, top, width, height]: ProjectFeature['frame']) =>
 <article>
   <header>
     <div>
-      <p class="kind">开源项目</p>
+      <p class="kind">{t.kind}</p>
       <h2>fastapi-react-admin</h2>
-      <p class="intro">我们团队成员维护的开源项目：一套可以直接拿来改的企业后台，MIT 许可证。</p>
+      <p class="intro">{t.intro}</p>
     </div>
     <div class="side">
       <ul class="facts">
-        <li><Icon name="star" /><b>200+</b>星标</li>
-        <li><Icon name="shield" /><b>MIT</b>许可证</li>
-        <li><Icon name="code" />Python、TypeScript</li>
+        <li><Icon name="star" /><b>200+</b>{t.facts.stars}</li>
+        <li><Icon name="shield" /><b>MIT</b>{t.facts.license}</li>
+        <li><Icon name="code" />{t.facts.languages}</li>
       </ul>
       <div class="actions">
-        <Button href={href('/projects/fastapi-react-admin/')}>看项目介绍</Button>
-        <Button href="https://fra.wubunan.com" variant="plain">打开演示</Button>
+        <Button href={href('/projects/fastapi-react-admin/')}>{t.read}</Button>
+        <Button href="https://fra.wubunan.com" variant="plain">{t.demo}</Button>
       </div>
     </div>
   </header>
@@ -49,18 +45,18 @@ const place = ([left, top, width, height]: ProjectFeature['frame']) =>
       ))}
     </svg>
     {/* 没有脚本时是一份普通列表，有脚本才变成页签 */}
-    <ul class="features">
+    <ul class="features" data-label={t.tabs}>
       {projectFeatures.map(({ id, icon, title, text }, i) => (
         <li id={`tab-${id}`} class:list={{ on: i === 0 }}><Icon name={icon} /><p><b>{title}</b><span>{text}</span></p></li>
       ))}
     </ul>
     <figure>
-      <div class="window"><i></i><i></i><i></i><span>真实界面</span></div>
+      <div class="window"><i></i><i></i><i></i><span>{t.window}</span></div>
       <div class="view">
         {projectFeatures.map(({ id, alt, aim, narrowAim = aim, frame, caption }, i) => (
           <div id={`shot-${id}`} class:list={['shot', { on: i === 0 }]}>
             <div class="camera" style={`--aim:${camera(aim)};--narrow-aim:${camera(narrowAim, 20)}`}>
-              <Image src={images[id]!} widths={[800, 1200, 1600]} sizes="(min-width: 1000px) 1500px, 900px" {alt} />
+              <Image src={shots[id]!} widths={[800, 1200, 1600]} sizes="(min-width: 1000px) 1500px, 900px" {alt} />
               <span class="frame" style={place(frame)}></span>
             </div>
             <p class="caption">{caption}</p>
@@ -72,22 +68,22 @@ const place = ([left, top, width, height]: ProjectFeature['frame']) =>
 
   <div class="tiles">
     <section>
-      <h3>AI 只有登录人的权限</h3>
-      <p>AI 接进来后，只能用当前登录人的权限做事。改数据要本人点确认。</p>
+      <h3>{t.ai.title}</h3>
+      <p>{t.ai.text}</p>
       <ol>
-        <li><Icon name="spark" />AI 发起</li>
-        <li><Icon name="file" />先看要改什么</li>
-        <li class="key"><Icon name="user" />本人确认</li>
-        <li><Icon name="check" />执行并留记录</li>
+        <li><Icon name="spark" />{t.ai.steps[0]}</li>
+        <li><Icon name="file" />{t.ai.steps[1]}</li>
+        <li class="key"><Icon name="user" />{t.ai.steps[2]}</li>
+        <li><Icon name="check" />{t.ai.steps[3]}</li>
       </ol>
     </section>
     <section>
-      <h3>三端一个仓库</h3>
-      <p>网页、桌面和手机端放在同一个代码仓库。</p>
+      <h3>{t.apps.title}</h3>
+      <p>{t.apps.text}</p>
       <ul>
-        <li><Icon name="web" />网页</li>
-        <li><Icon name="screen" />桌面</li>
-        <li><Icon name="phone" />手机</li>
+        <li><Icon name="web" />{t.apps.names[0]}</li>
+        <li><Icon name="screen" />{t.apps.names[1]}</li>
+        <li><Icon name="phone" />{t.apps.names[2]}</li>
       </ul>
     </section>
   </div>
@@ -101,7 +97,7 @@ const place = ([left, top, width, height]: ProjectFeature['frame']) =>
   let current = 0;
 
   list.setAttribute('role', 'tablist');
-  list.setAttribute('aria-label', '看几个功能');
+  list.setAttribute('aria-label', list.dataset.label!);
   list.setAttribute('aria-orientation', 'vertical');
   tabs.forEach((tab, i) => {
     const shot = shots[i]!;

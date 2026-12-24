@@ -1,4 +1,4 @@
-type NavItem = { name: string; path: string };
+export type NavItem = { name: string; path: string };
 
 /** 页头直接摆出来的栏目 */
 export const columns: NavItem[] = [

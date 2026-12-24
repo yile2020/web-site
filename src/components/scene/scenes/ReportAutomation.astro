@@ -1,5 +1,6 @@
 ---
 /** 月底报表：数字自己收好、加好，点一下能看到原来的单子。没有机器人，算数不交给 AI。动作在 scripts/scenes/report-automation.ts */
+import { fit, text } from '#data/scenes/report-automation';
 import Badge from '../Badge.astro';
 import Desk from '../Desk.astro';
 import Logo from '../Logo.astro';
@@ -8,9 +9,10 @@ import Person from '../Person.astro';
 import Plate from '../Plate.astro';
 import Room from '../Room.astro';
 import Slip from '../Slip.astro';
-const bins = [['订单', '#007a70', 90, 130], ['仓库', '#d98a1f', 232, 360], ['财务', '#3d6d92', 374, 590]] as const;
+const bins = [[text.orders, '#007a70', 90, 130], [text.stock, '#d98a1f', 232, 360], [text.finance, '#3d6d92', 374, 590]] as const;
 const tiles = [['t1', '36', 578, 316, -6], ['t2', '20', 644, 318, 7], ['t3', '40', 612, 276, -3]] as const;
-const parts = [['一部', '40'], ['二部', '36'], ['三部', '20']] as const;
+const parts = [[text.teams[0], '40'], [text.teams[1], '36'], [text.teams[2], '20']] as const;
+const origin = text.origin.split('\n');
 ---
 <Room id="ra" />
 <rect data-p="night" x="-400" y="-300" width="1800" height="1130" fill="#0a2540" fill-opacity=".52" visibility="hidden" />
@@ -25,7 +27,7 @@ const parts = [['一部', '40'], ['二部', '36'], ['三部', '20']] as const;
 {bins.map(([name, color, x], i) => (
   <g data-p={`bin${i + 1}`} transform={`translate(${x} 446)`} visibility="hidden">
     <ellipse cy="1" rx="62" ry="7" fill={ink} opacity=".13" /><path d="M-60-84H60L50-6Q49 0 43 0H-43Q-49 0-50-6Z" fill={color} /><rect x="-65" y="-92" width="130" height="15" rx="7" fill={color} /><rect x="-65" y="-92" width="130" height="15" rx="7" fill="#fff" opacity=".25" />
-    <text y="-31" text-anchor="middle" font-size="29" font-weight="600" fill={name === '仓库' ? ink : '#fff'}>{name}</text>
+    <text y={fit.bin[1]} text-anchor="middle" font-size={fit.bin[0]} font-weight="600" fill={i === 1 ? ink : '#fff'}>{name}</text>
   </g>
 ))}
 
@@ -39,19 +41,19 @@ const parts = [['一部', '40'], ['二部', '36'], ['三部', '20']] as const;
   <rect x="-172" y="-98" width="352" height="196" rx="18" fill={ink} opacity=".16" /><rect x="-176" y="-104" width="352" height="196" rx="18" fill="#fff" /><Logo x={-160} y={-92} width={28} /><path d="M-140 72H140" stroke="#bcd0d5" stroke-width="5" stroke-linecap="round" />
   {bins.map(([, color], i) => <g data-p={`col${i + 1}`} transform={`translate(${-88 + i * 88} 70)`}><rect x="-29" y={[-128, -104, -80][i]} width="58" height={[128, 104, 80][i]} rx="6" fill={color} /></g>)}
 </g>
-<Plate id="late" x={590} y={232} text="没到齐" tone="amber" hidden /><Plate id="full" x={590} y={232} text="到齐了" tone="teal" hidden />
+<Plate id="late" x={fit.state} y={232} text={text.late} tone="amber" hidden /><Plate id="full" x={fit.state} y={232} text={text.full} tone="teal" hidden />
 
 {/* 二、三幕的人，五幕里做报表的人站在右边 */}
 <Person id="biz" x={136} y={456} scale={1.2} hair="short" hairColor="#22303f" outfit="suit" cloth="#2f6f8f" mood="cross" arms={[6, -8, 82, 14]} legs hidden />
 <Person id="cw" x={584} y={456} scale={1.2} hair="bun" hairColor="#4a2f27" skin="mid" outfit="suit" cloth="#7a5c8f" mood="cross" glasses arms={[82, 14, 6, -8]} legs hidden />
 <Person id="zuo" x={654} y={460} scale={1.15} hair="bob" hairColor="#5b3a2a" outfit="knit" cloth="#d9853b" mood="grin" arms={[6, -8, 6, -8]} legs />
-{tiles.map(([id, text, x, y, turn]) => <g data-p={id} transform={`translate(${x} ${y}) rotate(${turn})`} visibility="hidden"><Plate x={0} y={0} text={text} size={32} /></g>)}
-{[['n108', 254, '业务', '108'], ['n96', 466, '财务', '96']].map(([id, x, who, sum]) => (
+{tiles.map(([id, sum, x, y, turn]) => <g data-p={id} transform={`translate(${x} ${y}) rotate(${turn})`} visibility="hidden"><Plate x={0} y={0} text={sum} size={32} /></g>)}
+{[['n108', 254, text.sales, '108'], ['n96', 466, text.books, '96']].map(([id, x, who, sum]) => (
   <g data-p={id} transform={`translate(${x} 262)`} visibility="hidden"><rect x="-58" y="-64" width="124" height="136" rx="12" fill={ink} opacity=".14" /><rect x="-62" y="-70" width="124" height="136" rx="12" fill="#fff" /><path d="M-62-58q0-12 12-12H50q12 0 12 12V-26H-62Z" fill="#dff1ef" /><text y="-38" text-anchor="middle" font-size="28" font-weight="600" fill={ink}>{who}</text><text y="38" text-anchor="middle" font-size="56" font-weight="700" fill="#b04f1d">{sum}</text></g>
 ))}
 <g data-p="pact" transform="translate(360 128)" visibility="hidden">
-  <rect x="-134" y="-88" width="276" height="190" rx="14" fill={ink} opacity=".14" /><rect x="-138" y="-94" width="276" height="190" rx="14" fill="#fff" /><path d="M-138-80q0-14 14-14H124q14 0 14 14V-46H-138Z" fill="#dff1ef" /><Logo x={-124} y={-86} width={28} /><text x="12" y="-60" text-anchor="middle" font-size="28" font-weight="600" fill={ink}>怎么算</text>
-  <g data-p="rule"><text y="13" text-anchor="middle" font-size="44" font-weight="700" fill="#00655c">退货不算</text></g>
+  <rect x="-134" y="-88" width="276" height="190" rx="14" fill={ink} opacity=".14" /><rect x="-138" y="-94" width="276" height="190" rx="14" fill="#fff" /><path d="M-138-80q0-14 14-14H124q14 0 14 14V-46H-138Z" fill="#dff1ef" /><Logo x={-124} y={-86} width={28} /><text x="12" y="-60" text-anchor="middle" font-size="28" font-weight="600" fill={ink}>{text.pact}</text>
+  <g data-p="rule"><text y="13" text-anchor="middle" font-size="44" font-weight="700" fill="#00655c">{text.rule}</text></g>
   <path d="M-112 78H-16M16 78H112" stroke="#bcd0d5" stroke-width="4" stroke-linecap="round" />
   <g data-p="sign1" transform="translate(-106 58)"><path d="M0 8C10-18 18-12 14 6S30-14 38 2S52 10 60-6S74 6 84-2" fill="none" stroke="#2f6f8f" stroke-width="5" stroke-linecap="round" /></g>
   <g data-p="sign2" transform="translate(22 58)"><path d="M0 0C8 14 14-18 24-8S28 14 42 2S54-16 62 4S76 4 86-8" fill="none" stroke="#7a5c8f" stroke-width="5" stroke-linecap="round" /></g>
@@ -60,11 +62,11 @@ const parts = [['一部', '40'], ['二部', '36'], ['三部', '20']] as const;
 {/* 五幕：合计点开是部门，部门点开是原来的单子 */}
 <g data-p="report" transform="translate(208 262)">
   <rect x="-178" y="-182" width="364" height="356" rx="20" fill={ink} opacity=".14" /><rect x="-182" y="-190" width="364" height="356" rx="20" fill="#fff" />
-  <g data-p="total" transform="translate(0 -128)"><rect x="-162" y="-42" width="324" height="84" rx="14" fill="#007a70" /><text x="-138" y="12" font-size="32" font-weight="600" fill="#fff">合计</text><text x="138" y="18" text-anchor="end" font-size="50" font-weight="700" fill="#fff">96</text></g>
+  <g data-p="total" transform="translate(0 -128)"><rect x="-162" y="-42" width="324" height="84" rx="14" fill="#007a70" /><text x="-138" y="12" font-size="32" font-weight="600" fill="#fff">{text.total}</text><text x="138" y="18" text-anchor="end" font-size="50" font-weight="700" fill="#fff">96</text></g>
   {parts.map(([name, sum], i) => (
     <g data-p={`part${i + 1}`} transform={`translate(0 ${-34 + i * 74})`}><rect x="-140" y="-31" width="302" height="62" rx="12" fill={i === 1 ? '#fde9c0' : '#eaf4f3'} /><path d="M-154-31V6" stroke="#9cc4c6" stroke-width="5" stroke-linecap="round" /><text x="-118" y="11" font-size="30" fill={ink}>{name}</text><text x="138" y="12" text-anchor="end" font-size="34" font-weight="700" fill={ink}>{sum}</text></g>
   ))}
 </g>
-<g data-p="origin" transform="translate(496 234)"><Slip x={0} y={0} scale={1.45} title="送货单" look="photo" /></g>
+<g data-p="origin" transform="translate(496 234)"><Slip x={0} y={0} scale={1.45} title={origin.length > 1 ? '' : text.origin} look="photo">{origin.length > 1 && <Fragment><path d="M-52-54q0-8 8-8H44q8 0 8 8V-15H-52Z" fill="#d6c199" />{origin.map((line, i) => <text y={-43 + i * 20} text-anchor="middle" font-size="19" font-weight="600" fill={ink}>{line}</text>)}</Fragment>}</Slip></g>
 <Badge id="ok" x={580} y={134} kind="ok" hidden={false} />
 <g data-p="tap" visibility="hidden"><circle r="34" fill="none" stroke="#00afa0" stroke-width="6" /></g>

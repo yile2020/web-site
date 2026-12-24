@@ -1,5 +1,6 @@
 ---
 /** 设备数据：读数自己记下来，只看不碰。没有机器人，都是普通程序。动作在 scripts/scenes/device-data.ts */
+import { text } from '#data/scenes/device-data';
 import Badge from '../Badge.astro';
 import Bubble from '../Bubble.astro';
 import Logo from '../Logo.astro';
@@ -27,13 +28,13 @@ const wave = 'M-360 20C-330-30-300-30-270 12S-210 40-180 0S-120-38-90 8S-30 40 0
     </g>
   </g>
 ))}
-<Plate id="temp" x={122} y={196} text="温度" tone="ink" hidden /><Plate id="press" x={402} y={196} text="压力" tone="ink" hidden />
+<Plate id="temp" x={122} y={196} text={text.temperature} tone="ink" hidden /><Plate id="press" x={402} y={196} text={text.pressure} tone="ink" hidden />
 
 <Person id="xun" x={300} y={470} scale={1.15} hair="cap" hairColor="#2f8f86" skin="tan" outfit="vest" cloth="#4f8f9a" mood="flat" arms={[12, -46, 12, -46]} legs hidden />
 <g data-p="book" transform="translate(300 366)" visibility="hidden"><rect x="-30" y="-24" width="64" height="50" rx="5" fill="#c98f14" /><rect x="-27" y="-28" width="58" height="50" rx="4" fill="#fff" /><path d="M-18-14H20M-18-2H20M-18 10H6" stroke="#bcd0d5" stroke-width="4" stroke-linecap="round" /></g>
 <rect data-p="night" x="-400" y="-300" width="1800" height="1130" fill="#0a2540" fill-opacity=".44" visibility="hidden" />
 <g data-p="moon" transform="translate(560 100)" visibility="hidden"><path d="M8-26A27 27 0 1 0 24 14A22 22 0 0 1 8-26Z" fill="#ffe3a6" /></g>
-<Bubble id="long" x={560} y={176} text="停了多久？" side="up" />
+<Bubble id="long" x={560} y={176} text={text.long} side="up" />
 
 {/* 小盒子：一只眼睛看表 */}
 <g data-p="strip" transform="translate(262 254)">
@@ -45,7 +46,7 @@ const wave = 'M-360 20C-330-30-300-30-270 12S-210 40-180 0S-120-38-90 8S-30 40 0
   <path d="M0-42V-58" stroke={ink} stroke-width="4" /><circle cy="-61" r="6" fill="#22ddcb" /><rect x="-26" y="-30" width="50" height="36" rx="14" fill={ink} /><g data-p="pupil" transform="translate(-7 -12)"><circle r="11" fill="#22ddcb" /><circle cx="-3" cy="-3" r="3.500" fill="#fff" /></g><Logo x={-11} y={10} width={20} />
 </g>
 <g data-p="reach" transform="translate(226 300)" visibility="hidden"><path d="M0 0L-48 92" stroke="#c4dadf" stroke-width="10" stroke-linecap="round" /><circle cx="-50" cy="96" r="11" fill="#00897e" /></g>
-<Plate id="look" x={122} y={188} text="只看不碰" tone="amber" />
+<Plate id="look" x={122} y={188} text={text.look} tone="amber" />
 
 {/* 断网：盒子连着办公室的屏幕 */}
 <g data-p="net" visibility="hidden">
@@ -57,12 +58,12 @@ const wave = 'M-360 20C-330-30-300-30-270 12S-210 40-180 0S-120-38-90 8S-30 40 0
 </g>
 {[0, 1, 2, 3, 4].map((i) => <circle data-p={`bit${i}`} r="11" fill="#f0a93b" stroke="#fff" stroke-width="3" transform={`translate(${200 + i * 20} 330)`} visibility="hidden" />)}
 {[0, 1, 2, 3].map((i) => <circle data-p={`dot${i}`} r="9" fill="#22ddcb" stroke="#fff" stroke-width="3" transform="translate(280 262)" visibility="hidden" />)}
-<Plate id="off" x={382} y={196} text="断网了" tone="amber" hidden /><Plate id="on" x={382} y={196} text="补上了" tone="teal" hidden /><Badge id="cut" x={382} y={262} kind="no" scale={0.8} />
+<Plate id="off" x={382} y={196} text={text.offline} tone="amber" hidden /><Plate id="on" x={382} y={196} text={text.filled} tone="teal" hidden /><Badge id="cut" x={382} y={262} kind="no" scale={0.8} />
 
 {/* 设备主管和手机 */}
 <Person id="zhu" x={654} y={460} scale={1.15} hair="short" hairColor="#22303f" outfit="suit" cloth="#3d4f73" legs arms={[6, -8, 6, -8]} />
-<Bubble id="try" x={420} y={176} text="先试一台" side="up" tone="teal" />
+<Bubble id="try" x={420} y={176} text={text.first} side="up" tone="teal" />
 <Phone id="cell" x={604} y={262} scale={1.05}>
-  <path d="M0-92L56 2H-56Z" fill="#f6c244" stroke="#f6c244" stroke-width="12" stroke-linejoin="round" /><path d="M0-62V-26" stroke="#4a3000" stroke-width="11" stroke-linecap="round" /><circle cy="-8" r="6.500" fill="#4a3000" /><text y="56" text-anchor="middle" font-size="32" font-weight="700" fill={ink}>温度高了</text><path d="M-46 86H46" stroke="#bcd0d5" stroke-width="7" stroke-linecap="round" />
+  <path d="M0-92L56 2H-56Z" fill="#f6c244" stroke="#f6c244" stroke-width="12" stroke-linejoin="round" /><path d="M0-62V-26" stroke="#4a3000" stroke-width="11" stroke-linecap="round" /><circle cy="-8" r="6.500" fill="#4a3000" /><text y="56" text-anchor="middle" font-size="32" font-weight="700" fill={ink}>{text.hot}</text><path d="M-46 86H46" stroke="#bcd0d5" stroke-width="7" stroke-linecap="round" />
 </Phone>
 <Badge id="fine" x={122} y={190} kind="ok" />

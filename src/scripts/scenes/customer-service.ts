@@ -1,3 +1,4 @@
+import { fit } from '#data/scenes/customer-service';
 import { Kit, type Scene } from './kit';
 
 const T = [0, 5.4, 11.6, 18.2, 25, 30.2, 35];
@@ -87,9 +88,9 @@ export default function customerService(root: SVGSVGElement): Scene {
   k.hide(['ask', 'c1'], five).camera(706, 236, 1.26, five, 0.9).hide('draft', five, 0.25);
   k.set('draft', { x: 816, y: 176 }, five + 0.4).pop('draft', five + 0.5, { from: 0.7 });
   k.look('clerk', 1.1, -0.4, five + 0.3).look('clerk', 0.7, -0.2, five + 1.1, 0.3).look('clerk', 1.2, -0.1, five + 1.5, 0.3).mood('clerk', 'flat', five + 0.4);
-  k.set('pen', { x: 777, y: 196 }, five + 1.2).show('pen', five + 1.3, 0.2).to('pen', { x: 901, duration: 0.55, ease: 'none' }, five + 1.55).to('line', { scaleX: 1, duration: 0.55, ease: 'none' }, five + 1.55).hide('pen', five + 2.15, 0.2);
+  k.set('pen', { x: 816 + fit.line, y: 196 }, five + 1.2).show('pen', five + 1.3, 0.2).to('pen', { x: 816 + fit.line + 124 * fit.stretch, duration: 0.55, ease: 'none' }, five + 1.55).to('line', { scaleX: 1, duration: 0.55, ease: 'none' }, five + 1.55).hide('pen', five + 2.15, 0.2);
   k.mood('clerk', 'smile', five + 2.1).nod('clerk', five + 2.1).set('t1', { autoAlpha: 0 }, five + 2.4).pop('t2', five + 2.4, { from: 0.8 });
-  k.to('send', { scale: 0.88, duration: 0.12, yoyo: true, repeat: 1 }, five + 3).set('tap', { x: 919, y: 229, scale: 0.5, autoAlpha: 1 }, five + 3.05).to('tap', { scale: 1.6, autoAlpha: 0, duration: 0.45 }, five + 3.06);
+  k.to('send', { scale: 0.88, duration: 0.12, yoyo: true, repeat: 1 }, five + 3).set('tap', { x: 957 - fit.send / 2, y: 229, scale: 0.5, autoAlpha: 1 }, five + 3.05).to('tap', { scale: 1.6, autoAlpha: 0, duration: 0.45 }, five + 3.06);
   k.hide('draft', five + 3.4, 0.3).to('draft', { x: 640, y: 150, scale: 0.4, duration: 0.35, ease: 'power2.in' }, five + 3.35);
   k.camera(360, 250, 1, five + 3.3, 0.8).mood('ann', 'ask', five + 3.2).show('c1', five + 3.4).look('clerk', -0.9, 0.1, five + 3.4);
   k.set('reply', { x: 400, y: 200 }, five + 3.6).pop('reply', five + 3.6, { from: 0.6 }).to('reply', { x: 128, y: 246, duration: 0.6, ease: 'power2.inOut' }, five + 3.65).mood('ann', 'grin', five + 4.2).nod('ann', five + 4.25, 2);

@@ -1,7 +1,7 @@
 /** 首页智能体演示的走法，快滚到时才由 AgentFlow.astro 加载。
     全部按 data/agent-demo.ts 写好的步骤走，不联网、不存储。
     首屏内容已经在 HTML 里，停在第一句话的「等你确认」 */
-import { orders, refused, scenes, unchanged, waitingResult, type Draft, type LogEntry, type Scene, type Step } from '../data/agent-demo';
+import { demoText as words, orders, refused, scenes, unchanged, waitingResult, type Draft, type LogEntry, type Scene, type Step } from '#data/agent-demo';
 
 type Child = Node | string;
 /** 建一个元素。文字都走文字节点，不拼 HTML */
@@ -12,19 +12,19 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLEl
 }
 
 // 下面几个的结构和 AgentFlow.astro 里的首屏一致，改的时候两边一起改
-const sayLine = (text: string) => el('p', { className: 'demo-say' }, el('span', {}, '你说'), text);
+const sayLine = (text: string) => el('p', { className: 'demo-say' }, el('span', {}, words.says), text);
 function stepItem({ kind, name, note, hold }: Step) {
   const icon = el('i', {}, kind);
   icon.ariaHidden = 'true';
   return el('li', { className: hold ? 'hold' : '' }, icon, el('p', {}, el('b', {}, name), el('small', {}, note)));
 }
-const logItem = ({ what, result, hold }: LogEntry) => el('li', {}, el('span', {}, '小陈'), what, el('b', { className: hold ? 'hold' : '' }, result));
+const logItem = ({ what, result, hold }: LogEntry) => el('li', {}, el('span', {}, words.user), what, el('b', { className: hold ? 'hold' : '' }, result));
 
 /** 可以接住焦点的一块，焦点落上去时读屏念一遍 summary */
 function card(className: string, title: string, summary: string, ...children: Child[]) {
   const node = el('div', { className, tabIndex: -1 }, el('b', {}, title), ...children);
   node.role = 'group';
-  node.ariaLabel = `${title}：${summary}`;
+  node.ariaLabel = `${title}${words.colon}${summary}`;
   return node;
 }
 const button = (text: string, className: string, onclick: () => void) => el('button', { type: 'button', className, onclick }, text);
@@ -86,27 +86,27 @@ export function startDemo(root: HTMLElement) {
       target.textContent = value;
       target.classList.add('new');
       target.closest('tr')!.classList.add('changed');
-      showChanged('刚刚改了 1 处', true);
+      showChanged(words.changed, true);
     }
-    add(log, logItem(agreed ? { what: draft.done, result: '本人已确认' } : { what: draft.done, result: refused.result, hold: true }));
+    add(log, logItem(agreed ? { what: draft.done, result: words.confirmed } : { what: draft.done, result: refused.result, hold: true }));
     moveFocus(add(talk, endingCard(agreed ? draft.ending : refused.ending, scene)));
   }
 
   function draftCard(scene: Scene, draft: Draft) {
     return card(
       'demo-ask',
-      '将要做的事',
-      draft.rows.map((row) => row.join(' ')).join('，'),
+      words.plan,
+      draft.rows.map((row) => row.join(' ')).join(words.comma),
       el('dl', {}, ...draft.rows.map(([name, value]) => el('div', {}, el('dt', {}, name), el('dd', {}, value)))),
       el('p', { className: 'demo-buttons' },
-        button('先不做', 'btn plain', () => decide(scene, draft, false)),
-        button('确认执行', 'btn', () => decide(scene, draft, true))),
+        button(words.no, 'btn plain', () => decide(scene, draft, false)),
+        button(words.yes, 'btn', () => decide(scene, draft, true))),
     );
   }
 
   function choiceCard(scene: Scene) {
     const choices = scene.choices!;
-    const node = card('demo-ask demo-choices', '选一张', choices.map(({ label }) => label).join('；'), ...choices.map(({ label, step, draft }) =>
+    const node = card('demo-ask demo-choices', words.choose, choices.map(({ label }) => label).join(words.semicolon), ...choices.map(({ label, step, draft }) =>
       button(label, '', () => {
         node.remove();
         talk.querySelector('ol')!.append(stepItem(step));
@@ -137,7 +137,7 @@ export function startDemo(root: HTMLElement) {
     // 这里不抢焦点：人可能已经去看别处了。读屏用一句话说走到了哪
     const { draft, ending } = scene;
     add(talk, draft ? draftCard(scene, draft) : ending ? endingCard(ending, scene) : choiceCard(scene));
-    status.textContent = draft ? `${scene.steps.at(-1)!.name}，${waitingResult}` : ending ? `${ending.title}。${ending.text}` : scene.steps.at(-1)!.name;
+    status.textContent = draft ? `${scene.steps.at(-1)!.name}${words.comma}${waitingResult}` : ending ? `${ending.title}${words.stop}${ending.text}` : scene.steps.at(-1)!.name;
   }
 
   /** 把会出现的每种画面都量一遍，按高的那种留好位置，切换和确认时下面的内容不动 */

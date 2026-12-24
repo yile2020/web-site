@@ -1,9 +1,15 @@
 ---
-import logo from '../../logo/horizontal/svg/horizontal-color.svg';
-import logoOnDark from '../../logo/horizontal/svg/horizontal-on-dark.svg';
-import { columns, more } from '../data/nav';
+import { logo, logoOnDark } from '#data/brand';
+import { columns, more } from '#data/nav';
+import { header, menu } from '#data/ui';
+import { other } from '../../site.config';
 import { href } from '../lib/url';
 
+interface Props {
+  /** 另一种语言的对应页，没有对应页时是那边的首页 */
+  switchUrl: string;
+}
+const { switchUrl } = Astro.props;
 const here = Astro.url.pathname;
 const link = ({ name, path }: (typeof columns)[number]) => {
   const url = href(path);
@@ -16,17 +22,17 @@ const logoSize = { width: Math.round((40 * logo.width) / logo.height), height: 4
   <span class="pane"></span>
   <div class="wrap inner">
     <a class="brand" href={href('/')}>
-      <img src={logo.src} {...logoSize} alt="宇宙启航首页" />
+      <img src={logo.src} {...logoSize} alt={header.logoAlt} />
       <img class="for-dark" src={logoOnDark.src} {...logoSize} alt="" />
     </a>
     <button class="btn plain toggle" type="button" aria-expanded="false" aria-controls="site-nav">
-      <span class="lines" aria-hidden="true"></span><span class="label">菜单</span>
+      <span class="lines" aria-hidden="true"></span><span class="label">{menu.open}</span>
     </button>
-    <nav id="site-nav" aria-label="主导航">
+    <nav id="site-nav" aria-label={header.nav}>
       <ul>
         {columns.map(link).map(({ name, url, current }) => <li><a href={url} aria-current={current}>{name}</a></li>)}
         <li class="more">
-          <button type="button" aria-expanded="false" aria-controls="more-panel" aria-current={moreLinks.some((item) => item.current) ? 'true' : undefined}>更多</button>
+          <button type="button" aria-expanded="false" aria-controls="more-panel" aria-current={moreLinks.some((item) => item.current) ? 'true' : undefined}>{header.more}</button>
           <div class="panel" id="more-panel">
             <span class="pane"></span>
             <ul>
@@ -36,17 +42,20 @@ const logoSize = { width: Math.round((40 * logo.width) / logo.height), height: 4
         </li>
       </ul>
     </nav>
+    <a class="language" href={switchUrl} lang={other.tag} hreflang={other.tag} title={header.switchTo}>{other.label}</a>
   </div>
 </header>
 
 <script>
+  import { menu } from '#data/ui';
+
   const header = document.querySelector<HTMLElement>('body > header')!;
   const button = header.querySelector<HTMLButtonElement>('.toggle')!;
   const label = button.querySelector('.label')!;
 
   function setOpen(open: boolean) {
     button.setAttribute('aria-expanded', String(open));
-    label.textContent = open ? '关闭' : '菜单';
+    label.textContent = open ? menu.close : menu.open;
     header.classList.toggle('open', open);
   }
 
@@ -167,19 +176,27 @@ const logoSize = { width: Math.round((40 * logo.width) / logo.height), height: 4
   .glass.on-deep .pane::before { opacity: 0; }
   .glass.on-deep .pane::after, .glass.on-deep .for-dark { opacity: 1; }
   .glass.on-deep .brand img:first-child { opacity: 0; }
-  .glass.on-deep nav :is(a, button) { color: #fff; }
+  .glass.on-deep :is(nav a, nav button, .language) { color: #fff; }
   .glass.on-deep nav :is(a, button)::after { background: var(--teal-bright); }
   .glass.on-deep :focus-visible { outline-color: var(--teal-bright); }
   .glass.on-deep .toggle { border-color: rgb(255 255 255 / 40%); background: none; color: #fff; }
   .glass.on-deep .toggle:hover { border-color: #fff; }
   .settled .pane::before, .settled .pane::after, .settled .brand img { transition: opacity .3s; }
-  .settled :is(nav a, button) { transition: color .3s, border-color .3s, background-color .3s; }
+  .settled :is(nav a, .language, button) { transition: color .3s, border-color .3s, background-color .3s; }
+
+  /* 语言切换：手机上在菜单按钮左边，电脑上在栏目后面，不和栏目混在一起 */
+  /* 上下留白用来点，不撑高页头 */
+  .language { flex: none; padding: 10px 0; margin-block: -10px; color: var(--ink); font-size: 15px; text-decoration: none; }
+  .language:hover { text-decoration: underline; text-underline-offset: 6px; }
 
   /* 手机菜单和没有脚本时，「更多」里的链接和其他栏目平铺在一起 */
   .more, .panel, .panel ul { display: contents; }
   .more button, .panel .pane { display: none; }
 
   @media (max-width: 819.98px) {
+    .language { margin-inline: auto 18px; }
+    .toggle { order: 1; }
+    nav { order: 2; }
     :global(.js) .toggle { display: inline-flex; }
     :global(.js) header:not(.open) nav { display: none; }
     nav { flex-basis: 100%; max-height: calc(100vh - 80px); margin-top: 12px; overflow-y: auto; border-top: 1px solid var(--line); }
@@ -193,7 +210,9 @@ const logoSize = { width: Math.round((40 * logo.width) / logo.height), height: 4
   }
 
   @media (min-width: 820px) {
-    nav > ul { display: flex; align-items: center; gap: 32px; font-size: 15px; }
+    nav { margin-left: auto; }
+    nav > ul { display: flex; align-items: center; gap: clamp(18px, 2.6vw, 32px); font-size: 15px; }
+    .language { margin-left: clamp(14px, 2.6vw, 32px); }
     nav :is(a, button) { display: block; padding: 8px 0; }
 
     :global(.js) .more { position: relative; display: block; }

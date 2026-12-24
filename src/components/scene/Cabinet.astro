@@ -1,6 +1,7 @@
 ---
 /** 资料柜，三个抽屉都能拉开。原点在底部中间，158 × 236。
     纸放进 d1、d2、d3 三个插槽：往下移，过了抽屉口的部分就看不见，像是收进去了 */
+import { shared } from '#data/scenes/shared';
 import { ink } from './parts';
 import Logo from './Logo.astro';
 interface Props { id: string; x: number; y: number }
@@ -13,7 +14,7 @@ const tabs = ['#f0a93b', '#7fd1ca', '#fff'];
     <ellipse cy="2" rx="96" ry="9" fill={ink} opacity=".13" />
     <rect x="-79" y="-236" width="158" height="232" rx="13" fill="#006b62" /><path d="M56-236H66Q79-236 79-223V-17Q79-4 66-4H56Z" fill={ink} opacity=".16" />
     <rect x="-62" y="-6" width="20" height="9" rx="3" fill={ink} /><rect x="42" y="-6" width="20" height="9" rx="3" fill={ink} />
-    <rect x="-68" y="-227" width="136" height="43" rx="7" fill="#fff" /><Logo x={-61} y={-217} width={23} /><text x="13" y="-196" text-anchor="middle" font-size="28" font-weight="600" fill="#00594f">资料柜</text>
+    <rect x="-68" y="-227" width="136" height="43" rx="7" fill="#fff" /><Logo x={-61} y={-217} width={23} /><text x="13" y="-196" text-anchor="middle" font-size="28" font-weight="600" fill="#00594f">{shared.cabinet}</text>
   </g>
   {[...drawers].reverse().map(([n, top]) => (
     <g class="cab">

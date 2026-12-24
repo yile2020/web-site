@@ -2,7 +2,9 @@
 /** 首页的智能体演示：选一句话，看它怎么做，要改数据时由访客自己点确认。
     内容在 data/agent-demo.ts，走法在 scripts/agent-demo.ts。
     首屏写在 HTML 里，没有脚本时就是一张看得懂的示意图，点不了的按钮不显示 */
-import { orders, scenes, unchanged, waitingResult } from '../data/agent-demo';
+import { demoText, orders, scenes, unchanged, waitingResult } from '#data/agent-demo';
+import { agentFlow as t } from '#data/widgets';
+import { lang } from '../../site.config';
 import { href } from '../lib/url';
 import Button from './Button.astro';
 
@@ -10,46 +12,46 @@ const [first] = scenes;
 const entries = [...first.steps.flatMap((step) => step.log ?? []), { what: first.draft.waiting, result: waitingResult, hold: true }];
 ---
 <div class="agent-demo">
-  <h2><span>让智能体去办事，</span><em>决定权留给你</em></h2>
-  <p class="demo-intro">问答只会说，智能体还能查系统、填单子、发起流程。<span class="demo-live">下面这个可以自己点：选一句话，看它怎么做；要改数据时，由你来决定。</span><noscript>要改数据时，由你来决定。</noscript></p>
+  <h2><span>{t.h2[0]}</span>{lang !== 'zh' && ' '}<em>{t.h2[1]}</em></h2>
+  <p class="demo-intro">{t.intro}<span class="demo-live">{t.live}</span><noscript>{t.still}</noscript></p>
 
   <div class="demo-box">
     <div class="demo-talk">
-      <div class="demo-who"><span aria-hidden="true">陈</span><p><b>你现在是仓库管理员小陈</b><small>能看采购单、能建入库单；看不到采购价</small></p></div>
-      <div class="demo-pick" role="group" aria-label="选一句话试试">
+      <div class="demo-who"><span aria-hidden="true">{t.avatar}</span><p><b>{t.who}</b><small>{t.can}</small></p></div>
+      <div class="demo-pick" role="group" aria-label={t.pick}>
         {scenes.map(({ id, name }) => <button type="button" data-scene={id} aria-pressed={id === first.id ? 'true' : 'false'}>{name}</button>)}
       </div>
       <div class="demo-talk-log">
-        <p class="demo-say"><span>你说</span>{first.say}</p>
+        <p class="demo-say"><span>{demoText.says}</span>{first.say}</p>
         <ol>{first.steps.map(({ kind, name, note }) => <li><i aria-hidden="true">{kind}</i><p><b>{name}</b><small>{note}</small></p></li>)}</ol>
         <div class="demo-ask">
-          <b>将要做的事</b>
+          <b>{demoText.plan}</b>
           <dl>{first.draft.rows.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
-          <p class="demo-buttons"><button type="button" class="btn plain">先不做</button><button type="button" class="btn">确认执行</button></p>
+          <p class="demo-buttons"><button type="button" class="btn plain">{demoText.no}</button><button type="button" class="btn">{demoText.yes}</button></p>
         </div>
       </div>
       <p class="sr-only" role="status"></p>
     </div>
 
     <div class="demo-system">
-      <div class="demo-title"><h3>系统里的采购单</h3><span class="mini-chip gray demo-changed">{unchanged}</span></div>
+      <div class="demo-title"><h3>{t.orders}</h3><span class="mini-chip gray demo-changed">{unchanged}</span></div>
       <table>
-        <thead><tr><th scope="col">单号</th><th scope="col">物料</th><th scope="col">数量</th><th scope="col">申请人</th><th scope="col">状态</th></tr></thead>
+        <thead><tr>{t.columns.map((name) => <th scope="col">{name}</th>)}</tr></thead>
         <tbody>
           {orders.map(({ id, item, quantity, person, state }) => (
             <tr data-order={id}><td>{id}</td><td>{item}</td><td data-field="quantity">{quantity}</td><td>{person}</td><td data-field="state">{state}</td></tr>
           ))}
         </tbody>
       </table>
-      <div class="demo-title"><h3>操作记录</h3><span>谁做的，结果怎样</span></div>
-      <ul class="demo-log">{entries.map(({ what, result, hold }) => <li><span>小陈</span>{what}<b class:list={{ hold }}>{result}</b></li>)}</ul>
+      <div class="demo-title"><h3>{t.log}</h3><span>{t.logNote}</span></div>
+      <ul class="demo-log">{entries.map(({ what, result, hold }) => <li><span>{demoText.user}</span>{what}<b class:list={{ hold }}>{result}</b></li>)}</ul>
     </div>
   </div>
-  <p class="demo-note">这是演示：用的是示例数据，按事先写好的步骤走，没有调用真实的 AI，也不会保存你的操作。</p>
+  <p class="demo-note">{t.note}</p>
 
   <div class="demo-actions">
-    <Button href={href('/contact/')}>换成我的业务，能做什么</Button>
-    <Button href={href('/projects/ai-agent/')} variant="plain">看真实项目怎么做</Button>
+    <Button href={href('/contact/')}>{t.ask}</Button>
+    <Button href={href('/projects/ai-agent/')} variant="plain">{t.real}</Button>
   </div>
 </div>
 

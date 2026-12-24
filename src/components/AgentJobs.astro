@@ -1,26 +1,21 @@
 ---
-/** 智能体服务页：几个岗位的例子。path 指向已有的场景方案，没有对应方案的不写 */
+/** 智能体服务页：几个岗位的例子，内容在 data/widgets.ts */
+import { agentJobs } from '#data/widgets';
 import { href } from '../lib/url';
 import SectionHead from './SectionHead.astro';
 
-const jobs: { title: string; text: string; tags: string[]; path?: string }[] = [
-  { title: '采购：新物料先查重', text: '提申请时，智能体先找出已有的相近物料，顺手翻译好名称和规格。申请人看过再提交，审批人一次审完整张单。', tags: ['查重', '翻译', '人来审批'] },
-  { title: '客服：答不了的自动转人', text: '从帮助文档里找答案并标出处。员工点「没解决」就转成工单，处理结果再补回文档。', tags: ['知识库', '标出处', '转工单'], path: '/scenarios/customer-service/' },
-  { title: '研发：上线前先过一遍', text: '智能体先看代码改动和数据库脚本，写出风险和建议。脚本先试跑再撤回，由负责人决定能不能上。', tags: ['代码评审', '脚本试跑', '人来放行'] },
-  { title: '管理：一句话查几个系统', text: '问「这个客户的货发了没有」，智能体分别去查订单和物流，拼成一句回答，并列出数据来源。', tags: ['跨系统', '只读', '按权限'], path: '/scenarios/multi-system/' },
-];
 ---
 <section class="section deep">
   <div class="wrap">
-    <SectionHead title="智能体能帮哪些岗位" text="先挑一个岗位、一件事做起。哪一步要人点头，事先说好。" />
+    <SectionHead title={agentJobs.title} text={agentJobs.text} />
     <ul class="jobs">
-      {jobs.map(({ title, text, tags, path }) => (
+      {agentJobs.jobs.map(({ title, text, tags, path }) => (
         <li>
           <h3>{path ? <a class="cover" href={href(path)}>{title}</a> : title}</h3>
           <p>{text}</p>
           <div>
             <ul>{tags.map((tag) => <li>{tag}</li>)}</ul>
-            {path && <span class="arrow" aria-hidden="true">看这个场景</span>}
+            {path && <span class="arrow" aria-hidden="true">{agentJobs.more}</span>}
           </div>
         </li>
       ))}

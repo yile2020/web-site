@@ -1,3 +1,4 @@
+import { fit } from '#data/scenes/multi-system';
 import { Kit, type Scene } from './kit';
 
 const T = [0, 5.6, 11, 16.4, 22.8, 29.6, 35];
@@ -53,16 +54,16 @@ export default function multiSystem(root: SVGSVGElement): Scene {
   pipe('o1', 596, four + 1.7, 1.7);
   drop('o1', four + 3.7);
   k.flip('c1', 'c2', four + 4).nod('kuai', four + 4.05).mood('kuai', 'grin', four + 4.05);
-  pipe('o2', 334, four + 4.3, 0.6);
-  k.pop('back', four + 5.1, { duration: 0.3 }).pop('dup', four + 5.2).to('o2', { x: 316, duration: 0.09, yoyo: true, repeat: 3 }, four + 5.15).hide('back', four + 5.7, 0.12).to('o2', { x: 124, duration: 0.5, ease: 'power2.in' }, four + 5.75).hide('o2', four + 6.15, 0.1);
+  pipe('o2', fit.stop, four + 4.3, 0.6);
+  k.pop('back', four + 5.1, { duration: 0.3 }).pop('dup', four + 5.2).to('o2', { x: fit.stop - 18, duration: 0.09, yoyo: true, repeat: 3 }, four + 5.15).hide('back', four + 5.7, 0.12).to('o2', { x: 124, duration: 0.5, ease: 'power2.in' }, four + 5.75).hide('o2', four + 6.15, 0.1);
 
   // 五、仓库关着门，单子排队等；开了门按顺序进去，有一张进不去就叫人
   k.hide(['dup', 'a2', 'b2', 'c2'], five, 0.2).hide('cang', five + 0.2, 0.15).set('depot-door', { scaleY: 0 }, five).show('depot-door', five + 0.2, 0.02).to('depot-door', { scaleY: 1, duration: 0.45, ease: 'power2.in' }, five + 0.2).mood('kuai', 'smile', five).pop('wait', five + 0.75);
-  [['o0', 360], ['o1', 302], ['o3', 244]].forEach(([id, x], i) => pipe(id as string, x as number, five + 0.5 + i * 0.45, 0.6));
+  [['o0', 360], ['o1', 360 - fit.gap], ['o3', 360 - fit.gap * 2]].forEach(([id, x], i) => pipe(id as string, x as number, five + 0.5 + i * 0.45, 0.6));
   k.to(['o0', 'o1', 'o3'], { y: 98, duration: 0.25, yoyo: true, repeat: 3, ease: 'sine.inOut' }, five + 2.2);
   k.hide('wait', five + 3, 0.15).to('depot-door', { scaleY: 0, duration: 0.4, ease: 'power2.out' }, five + 3.1).hide('depot-door', five + 3.5, 0.01).show('cang', five + 3.1, 0.1).mood('cang', 'smile', five + 3).look('cang', 0, -0.6, five + 3.3);
   drop('o0', five + 3.6);
-  k.to('o1', { x: 360, duration: 0.25 }, five + 3.75).to('o3', { x: 302, duration: 0.25 }, five + 3.75);
+  k.to('o1', { x: 360, duration: 0.25 }, five + 3.75).to('o3', { x: 360 - fit.gap, duration: 0.25 }, five + 3.75);
   drop('o1', five + 4.1);
   k.to('o3', { x: 360, duration: 0.25 }, five + 4.25);
   [0, 1, 2].forEach((i) => k.to('o3', { y: 136, duration: 0.14, ease: 'power2.in' }, five + 4.6 + i * 0.36).to('o3', { y: 104, duration: 0.16, ease: 'back.out(2)' }, five + 4.74 + i * 0.36));

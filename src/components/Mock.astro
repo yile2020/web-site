@@ -1,4 +1,5 @@
 ---
+import { alt, device, legacy, multi, report } from '#data/mocks';
 import ApprovalFlow from './mocks/ApprovalFlow.astro';
 import ContractReview from './mocks/ContractReview.astro';
 import CustomerService from './mocks/CustomerService.astro';
@@ -6,18 +7,8 @@ import DocumentEntry from './mocks/DocumentEntry.astro';
 import Inventory from './mocks/Inventory.astro';
 
 /** 场景方案的界面演示，用 HTML 和 CSS 画。不放客户名和业务数据；用到的页面要写明「客户系统不便公开，画面为演示。」
-    下面是场景文件名对应的说明；没列在这里的场景不显示示意图 */
-export const mocks: Record<string, string> = {
-  'customer-service': '界面演示：客服收到提问，AI 起草回答并标出处，由人修改或确认后发出',
-  'document-entry': '界面演示：左边是单据原件，右边是读出的字段，存疑的一项标为待核对',
-  'legacy-system': '界面演示：老系统和新系统通过对接层交换数据，有编号对照、差异核对和断开提醒',
-  'contract-review': '界面演示：审核要点逐条对照合同，标出写明、缺少和被改过的条款',
-  'approval-flow': '界面演示：审批单按条件经过主管和财务，能看到现在停在哪一步',
-  inventory: '界面演示：手机扫码后登记入库，每次增减都关联单据',
-  'report-automation': '界面演示：每天自动汇总的报表，点合计能查到原始单据',
-  'device-data': '界面演示：设备数据曲线，断网的一段先存在现场，恢复后补传',
-  'multi-system': '界面演示：商城、仓库、财务三个系统的数据每天自动对账',
-};
+    文字和说明在 data/mocks.ts，按场景文件名对应；没列在那里的场景不显示示意图 */
+export const mocks = alt;
 
 interface Props { id: string }
 const { id } = Astro.props;
@@ -30,28 +21,28 @@ const { id } = Astro.props;
   {id === 'inventory' && <Inventory />}
   {id === 'legacy-system' && (
     <div class="body flow">
-      <p class="node">老系统<small>继续在用</small></p>
-      <p class="link"><span>对接层</span></p>
-      <p class="node new">新系统<small>分步替换</small></p>
-      <ul><li class="chip ok">编号对照</li><li class="chip ok">差异核对</li><li class="chip ok">断开提醒</li></ul>
+      <p class="node">{legacy.old[0]}<small>{legacy.old[1]}</small></p>
+      <p class="link"><span>{legacy.link}</span></p>
+      <p class="node new">{legacy.next[0]}<small>{legacy.next[1]}</small></p>
+      <ul>{legacy.chips.map((text) => <li class="chip ok">{text}</li>)}</ul>
     </div>
   )}
   {id === 'report-automation' && (
     <>
-      <div class="title"><b>本月汇总</b><span class="chip ok">今天已更新</span></div>
+      <div class="title"><b>{report.title}</b><span class="chip ok">{report.state}</span></div>
       <div class="body">
         <svg viewBox="0 0 280 96" fill="#9FDCD6">
           <path d="M0 95h280" stroke="#DBE6E8" stroke-width="2" />
           <path d="M12 52h26v42H12zM58 38h26v56H58zM104 60h26v34h-26zM150 28h26v66h-26zM242 34h26v60h-26z" />
           <path d="M196 12h26v82h-26z" fill="#007A70" />
         </svg>
-        <p class="row">点合计，查到原始单据<span class="chip ok">查看</span></p>
+        <p class="row">{report.row}<span class="chip ok">{report.open}</span></p>
       </div>
     </>
   )}
   {id === 'device-data' && (
     <>
-      <div class="title"><b>设备温度</b><span class="chip ok">只读</span></div>
+      <div class="title"><b>{device.title}</b><span class="chip ok">{device.state}</span></div>
       <div class="body">
         <svg viewBox="0 0 280 96" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
           <path d="M108 4h68v88h-68z" fill="#FDF0D2" />
@@ -59,17 +50,17 @@ const { id } = Astro.props;
           <path d="M108 48l22-14 24 12 22-16" stroke="#B9801A" stroke-dasharray="4 7" />
           <path d="M176 30l26 14 26-18 26 10 24-16" stroke="#007A70" />
         </svg>
-        <p class="row">断网时先存现场<span class="chip ok">已补传</span></p>
+        <p class="row">{device.row}<span class="chip ok">{device.sent}</span></p>
       </div>
     </>
   )}
   {id === 'multi-system' && (
     <>
-      <div class="title"><b>每天自动对账</b></div>
+      <div class="title"><b>{multi.title}</b></div>
       <div class="body">
-        <div class="systems"><p class="node">商城</p><p class="node">仓库</p><p class="node">财务</p></div>
-        <p class="row">订单和出库<span class="chip ok">一致</span></p>
-        <p class="row">出库和收款<span class="chip warn">有差异，待查</span></p>
+        <div class="systems">{multi.systems.map((name) => <p class="node">{name}</p>)}</div>
+        <p class="row">{multi.same[0]}<span class="chip ok">{multi.same[1]}</span></p>
+        <p class="row">{multi.differ[0]}<span class="chip warn">{multi.differ[1]}</span></p>
       </div>
     </>
   )}

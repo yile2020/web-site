@@ -1,0 +1,124 @@
+title: An AI agent inside an admin system
+pageTitle: "AI agent in an admin system: it asks before it acts"
+description: "How an AI agent was connected to an admin system. It works under your own account, shows each change before making it, and logs every call. The code is public."
+published: 2026-12-23
+updated: 2026-12-24
+order: 1
+services: [ai, software]
+scenarios: [customer-service, multi-system]
+project: fastapi-react-admin
+cover:
+  lines: [AI that acts, inside the rules]
+  dark: true
+  title: An AI agent that can change data, but only with your OK
+  text: The AI looks things up and updates records under your own account. It shows you each change first, waits for you to confirm, and logs every call. The code is public, so you can check it.
+  keywords: [AI agent, MCP, Data permissions, Human approval]
+heading: Let AI work in your system without losing control
+lead: "Connecting an AI to a company system is the easy part. Trusting it to change things is harder. In our team members’ open-source project, the AI follows three rules: use your account, ask before changing anything, and keep a record."
+hard:
+  title: Everything changes once the AI can act
+  text: When an AI only answers questions, you can ignore a bad answer. When an AI edits your data and gets it wrong, the mistake is already in your system.
+  cards:
+    - rows:
+        - { name: Employee asks for, value: All company data }
+        - { name: AI signs in as, value: Administrator, tone: warn }
+      title: Anyone who asks can see everything
+      text: The quick way to connect an AI is to give it one master account. Then any employee can ask it for data they are not allowed to open themselves.
+      point: You have just made everyone an administrator.
+    - rows:
+        - { name: You say, value: Move Sam’s team to QA }
+        - { name: AI understands, value: Move the department, tone: warn }
+      title: One misread word, and the data has changed
+      text: People leave things out when they talk. If the AI guesses wrong and acts right away, the paperwork that follows may be wrong too by the time anyone notices.
+      point: What is missing is a check before it acts, not a smarter AI.
+    - rows:
+        - { name: Who changed this?, value: AI, tone: gray }
+        - { name: Who told it to?, value: No record, tone: warn }
+      title: When something breaks, nobody knows who did it
+      text: The log says “changed by AI”. It does not say who asked or what the change was supposed to be, so there is nothing to trace.
+      point: Without a record, nobody will trust it with real work.
+    - rows:
+        - { name: AI tool A, value: Connect it, tone: gray }
+        - { name: AI tool B, value: Connect it again, tone: gray }
+      title: Switch AI tools and you start over
+      text: Every AI product connects in its own way. An interface built for one has to be rebuilt when you move to another.
+      point: AI tools change fast. Your business system should not have to.
+compare:
+  title: Here, the AI shows you first
+  text: The AI looks things up, writes out the change and shows it to you. Nothing is changed until you confirm.
+  common:
+    - The AI uses one shared account
+    - It acts as soon as it thinks it understands
+    - The log only says “AI action”
+    - A refused request looks like any other error
+    - Each AI tool is connected separately
+  ours:
+    - The AI uses the account of the person who is signed in
+    - It lists the change, and that person confirms before it runs
+    - Every call is logged, and you can see who was behind it
+    - Refused requests are marked separately
+    - It connects through MCP, an open protocol, so any AI tool that supports MCP can use it
+methods:
+  text: All four are in the code, and you can open it and check.
+  cards:
+    - rows:
+        - { name: Department manager, value: Sees own department, tone: ok }
+        - { name: The manager’s AI, value: Sees the same, tone: ok }
+      title: If you can’t see it, neither can the AI
+      text: Permissions go down to each row of data, and the server filters every query. If the system can’t read a rule, it shows nothing at all.
+      point: Once the accounts are matched correctly, the AI has the access you have.
+    - rows:
+        - { name: Head of QA, value: Sam → Dana }
+        - { name: Confirmation link, value: Valid for 5 minutes }
+        - { name: Change, value: Waiting for you, tone: warn }
+      title: You see the change before it happens
+      text: The AI can only make a request. The system answers with what would change and a confirmation link. The change runs after you sign in and click it, and each link works once.
+      point: The decision stays with a person.
+    - rows:
+        - { name: Find department, value: Done, tone: ok }
+        - { name: Change its head, value: Confirmed by user, tone: ok }
+        - { name: Disable a role, value: Refused, tone: warn }
+      title: Every action and every refusal is on record
+      text: Each call is logged. Refusals are kept apart from ordinary errors, so it is easier to spot someone testing what they can get away with.
+      point: If something goes wrong, you can trace it step by step.
+    - rows:
+        - { name: "View, add, edit", value: Can be allowed, tone: ok }
+        - { name: Delete, value: Not offered, tone: gray }
+      title: Some things the AI simply can’t do
+      text: The project has no AI action that deletes anything. AI access as a whole is off by default, and you switch it on when you need it.
+      point: If you don’t need the risk, don’t take it.
+flow:
+  title: One change, from start to finish
+  text: "The example: a department gets a new head."
+  steps:
+    - title: You ask
+      text: You type it into the AI tool you already use. There is no new system to learn.
+    - title: The AI looks it up
+      text: Using your access, it finds the department and the new head.
+    - title: It shows the change
+      text: You see the old name and the new one. Nothing has run yet.
+    - title: You confirm
+      text: Open the link, check it and click confirm. If you don’t, nothing changes.
+    - title: It runs and is logged
+      text: The change is made and recorded, so you can look it up later.
+questions:
+  - title: You want staff to ask about orders and stock in plain words, but not see what they shouldn’t.
+    text: Let the AI use each employee’s own account. The permissions you already have still apply, and the AI does not need a second set.
+  - title: You want AI to create orders or update records, but you are not ready to let it loose.
+    text: Start with the AI drafting and a person confirming. After a while, decide which small jobs can run on their own.
+  - title: You already have a system and don’t want to start over.
+    text: Open a few of its functions to the AI. Begin with the ones that only read data.
+delivered:
+  text: This project is open source, so you can check every item below yourself.
+  items:
+    - title: An admin system that is ready to use
+      text: Sign-in, permissions, approvals, files and notifications are all built. The AI goes through the same permissions as everyone else.
+    - title: Public source code and docs
+      text: MIT license. The docs cover deployment, development and each feature.
+    - title: A public test report
+      text: The tests run in a real browser. The report is updated after every run on the main branch.
+    - title: Its limits, in writing
+      text: It has no chat window of its own, so you connect an outside AI tool. What the AI looks up is sent to that tool, so check its data terms first. Someone also has to match up the accounts on both sides. Match them wrong, and the AI acts for the wrong person.
+closing:
+  title: Your system could work with AI this way too
+  text: Pick one thing your team repeats every day, and start by letting the AI look but not change. We talk it through first, then you decide.

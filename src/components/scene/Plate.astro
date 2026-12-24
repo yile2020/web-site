@@ -1,10 +1,11 @@
 ---
 /** 小牌子：一两个词，或一个数。原点在中心，宽度跟着字走 */
+import { measure } from '#data/scenes/shared';
 import { ink } from './parts';
 interface Props { id?: string; x: number; y: number; text: string; tone?: 'ink' | 'white' | 'teal' | 'amber' | 'mint'; size?: number; width?: number; rotate?: number; hidden?: boolean }
 const { id, x, y, text, tone = 'white', size = 27, rotate = 0, hidden } = Astro.props;
 const [fill, color] = { ink: [ink, '#fff'], white: ['#fff', ink], teal: ['#007a70', '#fff'], amber: ['#f6c244', '#4a3000'], mint: ['#dff1ef', '#00594f'] }[tone];
-const { width = [...text].reduce((sum, char) => sum + (/[\x00-\xff]/.test(char) ? 0.58 : 1), 0) * size + 28 } = Astro.props;
+const { width = (measure?.(text, size) ?? [...text].reduce((sum, char) => sum + (/[\x00-\xff]/.test(char) ? 0.58 : 1), 0) * size) + 28 } = Astro.props;
 const height = size + 19;
 ---
 <g data-p={id} transform={`translate(${x} ${y})${rotate ? ` rotate(${rotate})` : ''}`} visibility={hidden ? 'hidden' : undefined}>

@@ -1,25 +1,21 @@
 ---
+import { contract as t } from '#data/mocks';
 import Icon from '../Icon.astro';
 import Title from './Title.astro';
 
-const checks = [
-  { name: '付款期限', note: '合同里找得到', result: '已写明', ok: true },
-  { name: '违约责任', note: '模板有，合同没有', result: '缺少' },
-  { name: '验收标准', note: '有一处被改过', result: '和模板不同' },
-  { name: '争议解决', note: '合同里找得到', result: '已写明', ok: true },
-];
+const { checks, parts, sides } = t;
 /** 第 i 条查到的时间 */
 const at = (i: number, delay = 0) => `--d:${(0.15 + i * 0.43 + delay).toFixed(2)}s`;
 ---
-<Title icon="file" text="合同审核"><span class="parts">{checks.map(({ ok }, i) => <i class:list={['grow', { ok }]} style={at(i, 0.2)}></i>)}</span></Title>
+<Title icon="file" text={t.title}><span class="parts">{checks.map(({ ok }, i) => <i class:list={['grow', { ok }]} style={at(i, 0.2)}></i>)}</span></Title>
 <div class="review">
   <div class="page">
-    <b>合同</b>
-    <p class="found" style={at(0)}><span>付款</span><i class="bar teal" style="width:94%"></i><i class="bar teal" style="width:62%"></i></p>
-    <p class="missing" style={at(1)}>这里少一条</p>
-    <p class="changed" style={at(2)}><span>验收</span><i class="bar cut" style="width:90%"></i><i class="bar" style="width:74%"></i></p>
-    <p class="found" style={at(3)}><span>争议</span><i class="bar teal" style="width:86%"></i><i class="bar teal" style="width:40%"></i></p>
-    <div class="sign"><span>甲方<i class="bar" style="width:34px"></i></span><span>乙方<i class="bar" style="width:34px"></i></span></div>
+    <b>{t.page}</b>
+    <p class="found" style={at(0)}><span>{parts[0]}</span><i class="bar teal" style="width:94%"></i><i class="bar teal" style="width:62%"></i></p>
+    <p class="missing" style={at(1)}>{parts[1]}</p>
+    <p class="changed" style={at(2)}><span>{parts[2]}</span><i class="bar cut" style="width:90%"></i><i class="bar" style="width:74%"></i></p>
+    <p class="found" style={at(3)}><span>{parts[3]}</span><i class="bar teal" style="width:86%"></i><i class="bar teal" style="width:40%"></i></p>
+    <div class="sign"><span>{sides[0]}<i class="bar" style="width:34px"></i></span><span>{sides[1]}<i class="bar" style="width:34px"></i></span></div>
   </div>
   <ul>
     {checks.map(({ name, note, result, ok }, i) => (

@@ -1,9 +1,12 @@
 ---
 import '../styles/global.css';
-import { site } from '../../site.config';
+import '#lang.css';
+import { common } from '#data/ui';
+import { other, site } from '../../site.config';
 import ContactDock from '../components/ContactDock.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import { counterpart, switchUrl } from '../lib/counterpart';
 import { absoluteUrl, href } from '../lib/url';
 
 interface Props {
@@ -18,11 +21,12 @@ interface Props {
 
 const { title, description, path, type = 'website', schema = [] } = Astro.props;
 const canonical = path && absoluteUrl(path);
+const translated = counterpart(path);
 const noindex = site.preview || !path;
 const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': schema }).replaceAll('<', '\\u003c');
 ---
 <!doctype html>
-<html lang="zh-CN">
+<html lang={site.tag}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -30,6 +34,8 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': sche
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
     {canonical && <link rel="canonical" href={canonical} />}
+    {translated && <link rel="alternate" hreflang={site.tag} href={canonical} />}
+    {translated && <link rel="alternate" hreflang={other.tag} href={translated} />}
     <link rel="icon" href={href('/favicon.ico')} sizes="32x32" />
     <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
     <link rel="icon" href={href('/favicon-48.png')} type="image/png" sizes="48x48" />
@@ -39,21 +45,21 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': sche
     <meta name="theme-color" content="#F2F7F7" />
     <meta property="og:type" content={type} />
     <meta property="og:site_name" content={site.name} />
-    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:locale" content={site.locale} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {canonical && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={absoluteUrl('/share-1200x630.png')} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="宇宙启航" />
+    <meta property="og:image:alt" content={site.name} />
     <meta name="twitter:card" content="summary_large_image" />
     {schema.length > 0 && <script is:inline type="application/ld+json" set:html={jsonLd} />}
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body>
-    <a class="skip" href="#main">跳到正文</a>
-    <Header />
+    <a class="skip" href="#main">{common.skip}</a>
+    <Header switchUrl={switchUrl(path)} />
     <main id="main" tabindex="-1">
       <slot />
     </main>

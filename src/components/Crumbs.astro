@@ -1,11 +1,12 @@
 ---
 /** 面包屑，末项是本页。边距和左右对齐由外面定 */
+import { common } from '#data/ui';
 import type { Crumb } from '../lib/schema';
 import { href } from '../lib/url';
 interface Props { crumbs: Crumb[]; align?: 'center' | 'start' }
 const { crumbs, align = 'center' } = Astro.props;
 ---
-<nav aria-label="当前位置">
+<nav aria-label={common.crumbs}>
   <ol style={`justify-content:${align}`}>
     {crumbs.slice(0, -1).map((crumb) => <li><a href={href(crumb.path)}>{crumb.name}</a></li>)}
     <li aria-current="page">{crumbs.at(-1)!.name}</li>

@@ -1,6 +1,7 @@
 ---
 /** 场景页动画下面的内容：用之前和用之后、适合你吗、点开看的细节、相关链接。
     细节来自 Markdown 正文，一个二级标题收成一条；标题前面的段落放在最上面 */
+import { story as words } from '#data/pages';
 import type { CollectionEntry } from 'astro:content';
 import { href } from '../../lib/url';
 import Mock, { mocks } from '../Mock.astro';
@@ -17,10 +18,10 @@ const groups = related.filter(({ links }) => links.length > 0);
 ---
 <section class="section tint">
   <div class="wrap">
-    <h2>用之前，用之后</h2>
+    <h2>{words.compare}</h2>
     <div class="compare">
-      <div><h3>客户的困境</h3><ul>{story.before.map((text) => <li>{text}</li>)}</ul></div>
-      <div class="after"><h3>用上以后</h3><ul>{story.after.map((text) => <li>{text}</li>)}</ul></div>
+      <div><h3>{words.before}</h3><ul>{story.before.map((text) => <li>{text}</li>)}</ul></div>
+      <div class="after"><h3>{words.after}</h3><ul>{story.after.map((text) => <li>{text}</li>)}</ul></div>
     </div>
   </div>
 </section>
@@ -28,14 +29,14 @@ const groups = related.filter(({ links }) => links.length > 0);
 <section class="section">
   <div class="wrap two">
     <div>
-      <h2>适合你吗</h2>
-      <h3>合适</h3>
+      <h2>{words.fit}</h2>
+      <h3>{words.yes}</h3>
       <ul class="yes">{story.fit.map((text) => <li>{text}</li>)}</ul>
-      <h3>不合适</h3>
+      <h3>{words.no}</h3>
       <ul class="no">{story.unfit.map((text) => <li>{text}</li>)}</ul>
     </div>
     <div>
-      <h2>你要准备什么</h2>
+      <h2>{words.prepare}</h2>
       <ol>{story.prepare.map((text) => <li>{text}</li>)}</ol>
     </div>
   </div>
@@ -43,7 +44,7 @@ const groups = related.filter(({ links }) => links.length > 0);
 
 <section class="section tint">
   <div class="wrap more">
-    <h2>想看细一点，点开</h2>
+    <h2>{words.details}</h2>
     {intro.trim() && <div class="intro" set:html={intro} />}
     {details.map(({ title, html }, i) => (
       <details>

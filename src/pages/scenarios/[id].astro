@@ -1,4 +1,6 @@
 ---
+import { related, scenarios as text } from '#data/pages';
+import { player } from '#data/ui';
 import { render, type CollectionEntry } from 'astro:content';
 import Mock, { mocks } from '../../components/Mock.astro';
 import Scene from '../../components/scene/Scene.astro';
@@ -15,26 +17,26 @@ interface Props { entry: CollectionEntry<'scenarios'> }
 const { entry } = Astro.props;
 const { data } = entry;
 const { Content } = await render(entry);
-const related = [{ heading: '对应的服务', links: await serviceLinks(data.services) }, { heading: '相关项目案例', links: await caseLinks('scenarios', entry.id) }];
+const groups = [{ heading: related.scenarioServices, links: await serviceLinks(data.services) }, { heading: related.cases, links: await caseLinks('scenarios', entry.id) }];
 ---
 <Inner
   title={data.title}
   description={data.description}
   lead={data.problem}
   path={`/scenarios/${entry.id}/`}
-  parents={[{ name: '场景方案', path: '/scenarios/' }]}
+  parents={[{ name: text.title, path: '/scenarios/' }]}
   snug
 >
-  <p class="tag" slot="tag">客户困境</p>
-  <p class="who" slot="under">常见于：{data.who}</p>
+  <p class="tag" slot="tag">{text.tag}</p>
+  <p class="who" slot="under">{text.who}{data.who}</p>
   {data.story ? (
     <Fragment>
-      <Scene id={entry.id} label={`动画：${data.story.picture}`} groups={[{ name: '客户的困境', steps: data.story.trouble }, { name: '我们怎么解决', steps: data.story.solve }]} />
-      <Story {entry} {related} />
+      <Scene id={entry.id} label={player.label(data.story.picture)} groups={[{ name: text.trouble, steps: data.story.trouble }, { name: text.solve, steps: data.story.solve }]} />
+      <Story {entry} related={groups} />
     </Fragment>
   ) : (
-    <Split {related}>
-      {entry.id in mocks && <figure><Mock id={entry.id} /><figcaption>客户系统不便公开，画面为演示。</figcaption></figure>}
+    <Split related={groups}>
+      {entry.id in mocks && <figure><Mock id={entry.id} /><figcaption>{player.note}</figcaption></figure>}
       <div class="prose"><Content /></div>
     </Split>
   )}

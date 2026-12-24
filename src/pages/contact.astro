@@ -1,5 +1,7 @@
 ---
 import type { ImageMetadata } from 'astro';
+import { contactPage } from '#data/contact';
+import { common, reachNames, reachOrder } from '#data/ui';
 import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
 import { site } from '../../site.config';
@@ -11,22 +13,13 @@ import { phone } from '../lib/phone';
 import { breadcrumbs } from '../lib/schema';
 
 const { title, pageTitle = title, description, lead } = (await getEntry('pages', 'contact'))!.data;
-const { wecom, wecomQr, email, address } = site.contact;
+const { wecom, wecomQr, address } = site.contact;
 
 const images = import.meta.glob<{ default: ImageMetadata }>('../assets/contact/*.{png,jpg,jpeg,webp,svg}', { eager: true });
 const qr = wecomQr && images[`../assets/contact/${wecomQr}`]?.default;
 if (wecomQr && !qr) throw new Error(`src/assets/contact/ 里没有 ${wecomQr}`);
 
-const points = [
-  { icon: 'chat', text: '没想清楚也能聊' },
-  { icon: 'check', text: '不合适会直接说' },
-  { icon: 'box', text: 'AI、软件、集成、数据都能做' },
-] as const;
-const steps = [
-  { title: '先问几个问题', text: '谁在用、一天多少次、出错了怎么办。' },
-  { title: '判断值不值得做', text: '现成产品更合适的，会告诉你去买。' },
-  { title: '写清范围和验收', text: '做什么、不做什么、怎么算做完，写下来再动手。' },
-];
+const { h1, points, steps } = contactPage;
 /** 深色卡右下角的航迹线 */
 const trails = Array.from({ length: 16 }, (_, i) => ({
   d: `M-10 ${505 + i * 5}C160 ${520 + i * 4} 330 ${470 + i * 5} 470 ${330 + i * 13}`,
@@ -37,11 +30,11 @@ const trails = Array.from({ length: 16 }, (_, i) => ({
   title={`${pageTitle} - ${site.name}`}
   {description}
   path="/contact/"
-  schema={[breadcrumbs([{ name: '首页', path: '/' }, { name: title, path: '/contact/' }])]}
+  schema={[breadcrumbs([{ name: common.home, path: '/' }, { name: title, path: '/contact/' }])]}
 >
   <div class="hero">
     <div class="wrap">
-      <h1>说说现在怎么做，<em>我们来看怎么改</em></h1>
+      <h1>{h1[0]}<em>{h1[1]}</em></h1>
       <p>{lead}</p>
       <ul>{points.map(({ icon, text }) => <li><Icon name={icon} />{text}</li>)}</ul>
     </div>
@@ -53,22 +46,22 @@ const trails = Array.from({ length: 16 }, (_, i) => ({
         <svg class="trails" viewBox="0 0 460 560" preserveAspectRatio="none" fill="none" stroke="#22ddcb" aria-hidden="true">
           {trails.map(({ d, opacity }) => <path d={d} stroke-opacity={opacity} vector-effect="non-scaling-stroke" />)}
         </svg>
-        <h2>直接联系</h2>
-        {phone && <p class="hint">着急的话，直接打电话。</p>}
+        <h2>{contactPage.direct}</h2>
+        {phone && <p class="hint">{contactPage.hint}</p>}
         <dl>
-          {phone && <div class="tel"><dt>电话</dt><dd><Reach kind="phone" copy="always" /></dd></div>}
-          {email && <div><dt>邮箱</dt><dd><Reach kind="email" copy="always" /></dd></div>}
-          {wecom && <div><dt>企业微信</dt><dd>{wecom}</dd></div>}
-          {address && <div><dt>办公地址</dt><dd>{address}</dd></div>}
+          {/* 排在前面的大一号 */}
+          {reachOrder.map((kind, i) => site.contact[kind] && <div class:list={[kind === 'phone' && 'tel', { first: i === 0 }]}><dt>{reachNames[kind]}</dt><dd><Reach {kind} copy="always" /></dd></div>)}
+          {wecom && <div><dt>{reachNames.wecom}</dt><dd>{wecom}</dd></div>}
+          {address && <div><dt>{reachNames.address}</dt><dd>{address}</dd></div>}
         </dl>
-        {qr && <div class="qr"><Image src={qr} width={248} height={248} alt="企业微信二维码" /><p>用微信扫一下，<br />加我们的企业微信。</p></div>}
+        {qr && <div class="qr"><Image src={qr} width={248} height={248} alt={contactPage.qr.alt} /><p>{contactPage.qr.text[0]}<br />{contactPage.qr.text[1]}</p></div>}
       </section>
       <ContactForm />
     </div>
   </div>
 
   <section class="wrap next">
-    <h2>发来以后会怎样</h2>
+    <h2>{contactPage.next}</h2>
     <ol>{steps.map(({ title, text }) => <li><h3>{title}</h3><p>{text}</p></li>)}</ol>
   </section>
 </Base>
@@ -104,7 +97,8 @@ const trails = Array.from({ length: 16 }, (_, i) => ({
   dd { font-size: 17px; }
   dd :global(a) { color: #fff; text-decoration: none; }
   dd :global(a:hover) { color: #7ff3e6; }
-  .tel dd { font-size: 26px; font-weight: 700; line-height: 1.5; font-variant-numeric: tabular-nums; }
+  .tel dd { font-variant-numeric: tabular-nums; }
+  .tel.first dd { font-size: 26px; font-weight: 700; line-height: 1.5; }
   .tel :global(a) { padding-block: 4px; }
   .qr { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-top: 36px; font-size: 14px; }
   .qr img { width: 124px; height: 124px; padding: 8px; border-radius: 14px; background: #fff; }
@@ -120,7 +114,7 @@ const trails = Array.from({ length: 16 }, (_, i) => ({
     .hero { padding-block: 72px 150px; }
     :global(.js) .sheet { grid-template-columns: clamp(270px, 34%, 420px) 1fr; }
     .side { padding: 44px clamp(24px, 2.8vw, 40px); }
-    .tel dd { font-size: clamp(24px, 3.4vw - 17px, 32px); }
+    .tel.first dd { font-size: clamp(24px, 3.4vw - 17px, 32px); }
     .next { padding-block: 96px 110px; }
     .next ol { grid-template-columns: repeat(3, 1fr); }
   }

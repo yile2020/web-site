@@ -1,0 +1,127 @@
+title: Essay scoring for schools
+pageTitle: "Essay scoring platform: exam reports for 10,000+"
+description: "An essay scoring platform for schools in China. Reports for exams with 10,000+ students are worked out in advance, and a reward that fails after payment is sent again."
+published: 2026-12-23
+updated: 2026-12-24
+order: 3
+services: [software, data]
+scenarios: [report-automation, legacy-system]
+cover:
+  lines: [Essay scoring, at exam scale]
+  text: Scoring, results and exam statistics in one place. Two problems took the most work. Reports were slow for very large exams, and users who paid had to receive the reward that came with it.
+  keywords: [Essay scoring, Exam statistics, Online payment]
+heading: Exam reports built for 10,000 students
+lead: This platform scores essays for elementary and secondary schools in China. Teachers can open one essay or see the statistics for a joint exam, where many schools take the same test. Searches that were fine on a normal day slowed down at exam time, and that was the main thing to fix. Core members of our team led the development.
+hard:
+  title: Fine every day, slow on exam day
+  text: With a few users you notice nothing. With a crowd, the weak spots show up in searches, pages and payments.
+  cards:
+    - rows:
+        - { name: Page 1, value: Fast, tone: ok }
+        - { name: Later pages, value: Slower and slower, tone: warn }
+      title: The further you page, the longer you wait
+      text: Statistics for 10,000+ students pull from several large tables. For each later page, the database counted again from the first row.
+      point: The teacher is waiting while the database counts rows.
+    - rows:
+        - { name: Result, value: Wait, tone: gray }
+        - { name: Essay text, value: Wait again, tone: gray }
+      title: One page waits for several sources
+      text: The page for a single essay gets its data from several places. Fetch them one after another, and all the waits add up.
+      point: No single source is slow. The line is.
+    - rows:
+        - { name: Payment, value: Received, tone: ok }
+        - { name: Reward, value: Never arrived, tone: warn }
+      title: The payment went through, the reward didn’t
+      text: Taking the payment and giving the reward are two steps. If the first works and the second fails, the user has paid and received nothing.
+      point: Even once is hard to explain to a user.
+    - rows:
+        - { name: New version, value: Released, tone: gray }
+        - { name: Is it running?, value: Not sure, tone: warn }
+      title: Every release is nerve-racking
+      text: When people release by hand, a long list of steps makes it easy to miss one. If the service doesn’t start, you find out from a user.
+      point: A release should not depend on luck.
+compare:
+  title: Do the work before anyone opens the page
+  text: Slow systems often have enough hardware. They are just doing the same work over and over.
+  common:
+    - Reports are calculated every time someone opens them
+    - The page fetches its data one item at a time
+    - Popular data comes from the database every time
+    - A failed reward waits until the user complains
+    - Releases are done by hand and checked if something breaks
+  ours:
+    - Statistics are ready in advance, and the report just reads them
+    - Data is fetched all at once and shown when it is complete
+    - Frequently used data sits in several layers of cache
+    - A failed reward is sent again until it arrives
+    - Builds and releases run automatically, then check that the service is healthy
+methods:
+  text: Two are about speed, one is about getting payments right, and one is about safe releases.
+  cards:
+    - rows:
+        - { name: Before you open it, value: Already worked out, tone: ok }
+        - { name: When you open it, value: Just read, tone: ok }
+      title: Reports are worked out in advance
+      text: Exam statistics are first added up into a summary table. The team then looked at how the database ran each query and fixed the ones doing unnecessary work.
+      point: By the time a teacher opens the report, the work is done.
+    - rows:
+        - { name: Essay text, value: Fetched together, tone: ok }
+        - { name: Result, value: Fetched together, tone: ok }
+      title: Everything is fetched at once
+      text: The essay page asks for all its data at the same time. Content people open often is kept in a cache, so the database is not asked every time.
+      point: You wait for the slowest source, not for all of them added up.
+    - rows:
+        - { name: First try, value: Failed, tone: warn }
+        - { name: Sent again, value: Delivered, tone: ok }
+      title: A failed reward is sent again
+      text: Payments come in through WeChat Pay, a mobile payment service in China. Rewards are sent in the background, and any that fail are retried until they match the payments.
+      point: If you paid for it, you get it.
+    - rows:
+        - { name: Automatic build, value: Done, tone: ok }
+        - { name: Health check, value: Passed, tone: ok }
+      title: Releases run themselves, then get checked
+      text: New code is built and deployed automatically. Once the new version starts, it has to go through a health check.
+      point: If a new version fails to start, the check catches it.
+flow:
+  title: Exam statistics, from start to finish
+  text: The teacher makes a few clicks. This is what happens behind them.
+  steps:
+    - title: Totals come first
+      text: The exam data is added up and saved in a summary table.
+    - title: The report opens
+      text: It reads the saved totals and calculates nothing on the spot.
+    - title: The teacher opens the next page
+      text: The rewritten query goes straight to the right rows.
+    - title: One essay opens
+      text: The text, the result and the rest are fetched together.
+    - title: It is opened again
+      text: Content people view often comes from the cache.
+questions:
+  - title: Your reports work most of the time, then won’t open at month end or during a big sale.
+    text: First find the slow queries. Then decide which numbers can be worked out in advance. You usually don’t need to rush out and buy more servers.
+  - title: You took the money, but the shipment or the points sometimes don’t match.
+    text: Record “paid” and “delivered” separately. Send whatever is missing again automatically, and make any mismatch easy to look up.
+  - title: Someone else built the system. It is slow, and everyone is afraid to touch it.
+    text: Pick one report that is clearly slow and change only that. Compare before and after, then decide what is next.
+delivered:
+  text: Development was led by core members of our team.
+  items:
+    - title: An essay scoring platform
+      text: Single essays and joint exam statistics live in the same place.
+    - title: Reports for large exams
+      text: Designed for exams with 10,000+ students, with the statistics added up in advance.
+    - title: Payments and rewards
+      text: Rewards go out automatically after a WeChat Pay payment, and failed ones are retried.
+    - title: Automatic releases
+      text: Build, deployment and health check run as one process.
+idea:
+  title: Today, an AI agent could draft the teacher’s comments
+  text: It reads the essay, drafts a comment and marks the sentence it is based on. The student sees nothing until the teacher has edited and confirmed it.
+  window: Essay comment
+  rows:
+    - { name: First draft, value: Written by AI, tone: ok }
+    - { name: Based on, value: Sentence marked in essay, tone: gray }
+    - { name: Sent to student, value: After teacher confirms, tone: warn }
+closing:
+  title: Do your reports slow down just when you need them?
+  text: Tell us which report is slow and when. We will tell you whether we think we can help.

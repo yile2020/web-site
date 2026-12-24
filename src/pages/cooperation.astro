@@ -1,4 +1,5 @@
 ---
+import { cooperation as text } from '#data/pages';
 import { getEntry, render } from 'astro:content';
 import Faq from '../components/Faq.astro';
 import Process from '../components/Process.astro';
@@ -12,16 +13,15 @@ const { Content } = await render(entry);
 ---
 <Inner {...entry.data} path="/cooperation/">
   <section class="wrap section first">
-    <SectionHead title="你现在是哪种情况" />
+    <SectionHead title={text.situations} />
     <Situations detailed />
     <p class="note">
-      从业务问题开始，一直做到系统真正用起来，这种合作在业内叫 FDE（Forward Deployed
-      Engineer，前线部署工程师）。我们借用的是这个思路，不等于派人长期驻场，远程还是上门按项目定。
+      {text.note}
     </p>
   </section>
   <section class="section tint">
     <div class="wrap">
-      <SectionHead title="五个步骤" text="每一步做什么、看什么结果，事先说清楚。" />
+      <SectionHead title={text.process.title} text={text.process.text} />
       <Process />
     </div>
   </section>
@@ -29,9 +29,9 @@ const { Content } = await render(entry);
     <div class="prose"><Content /></div>
   </section>
   <section class="wrap section last" id="faq">
-    <SectionHead title="常见问答" text="公司规则还没定的，标了「规则待确认」。" />
-    <Faq ids={['vague-idea', 'onsite', 'our-effort', 'pricing', 'source-code', 'changes', 'data-security', 'maintenance']} />
-    <p class="all"><a href={href('/faq/')}>看全部问答</a></p>
+    <SectionHead title={text.faq.title} text={text.faq.text} />
+    <Faq ids={text.faq.ids} />
+    <p class="all"><a href={href('/faq/')}>{text.faq.link}</a></p>
   </section>
 </Inner>
 

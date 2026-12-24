@@ -1,3 +1,4 @@
+import { fit } from '#data/scenes/document-entry';
 import { Kit, type Scene } from './kit';
 
 const T = [0, 5.4, 12, 18, 23.4, 27.8, 34];
@@ -27,7 +28,7 @@ export default function documentEntry(root: SVGSVGElement): Scene {
   // 二、多敲了一个 0，仓库搬出一大堆
   k.camera(500, 220, 1.32, two, 0.8).hide('pile', two, 0.3).pop('typing', two + 0.3, { from: 0.7 }).look('clerk', -1, -0.1, two + 0.3);
   k.to('caret', { opacity: 0, duration: 0.01, repeat: 5, repeatDelay: 0.24, yoyo: true }, two + 0.6);
-  k.pop('zero', two + 1.3, { from: 1.6, duration: 0.25 }).to('caret', { x: 30, duration: 0.05 }, two + 1.3).jolt('typing', two + 1.35, 1, 1.2).mood('clerk', 'smile', two + 1.7).nod('clerk', two + 1.8);
+  k.pop('zero', two + 1.3, { from: 1.6, duration: 0.25 }).to('caret', { x: fit.after, duration: 0.05 }, two + 1.3).jolt('typing', two + 1.35, 1, 1.2).mood('clerk', 'smile', two + 1.7).nod('clerk', two + 1.8);
   k.show('depot', two + 2.1, 0.1).camera(1030, 250, 1.06, two + 2.4, 1).hide('typing', two + 2.8);
   for (let i = 1; i <= 8; i++) {
     const at = two + 2.6 + i * 0.26;

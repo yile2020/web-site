@@ -1,45 +1,47 @@
 ---
 /** 五个合作步骤的拼格卡片，首页和合作方式页共用。小图都是示意 */
+import { process } from '#data/widgets';
+const { talk, trial, build, check, keep } = process;
 ---
 <ol class="process">
   <li class="card talk">
-    <h3>1. 初聊</h3>
-    <p>弄清问题，判断值不值得做。</p>
+    <h3>{talk.title}</h3>
+    <p>{talk.text}</p>
     <div class="art talk-art" aria-hidden="true">
-      <span>现在怎么做</span><span>卡在哪里</span><span>谁受影响</span><b>值不值得做</b>
+      {talk.art.map((text) => <span>{text}</span>)}<b>{talk.result}</b>
     </div>
   </li>
   <li class="card trial">
-    <h3>2. 小范围验证</h3>
-    <p>用真实数据试，看效果，再决定要不要往下做。</p>
+    <h3>{trial.title}</h3>
+    <p>{trial.text}</p>
     <div class="art trial-art" aria-hidden="true">
-      <p><i></i><span class="ok">答对</span></p>
-      <p><i class="mid"></i><span class="no">答错，看原因</span></p>
-      <p><i class="short"></i><span class="skip-tag">资料里没有</span></p>
+      <p><i></i><span class="ok">{trial.art[0]}</span></p>
+      <p><i class="mid"></i><span class="no">{trial.art[1]}</span></p>
+      <p><i class="short"></i><span class="skip-tag">{trial.art[2]}</span></p>
     </div>
   </li>
   <li class="card build">
-    <h3>3. 开发</h3>
-    <p>按约定范围做，随时能看进度。</p>
+    <h3>{build.title}</h3>
+    <p>{build.text}</p>
     <div class="art build-art" aria-hidden="true">
-      <span class="done">约定范围<i></i></span><span class="done">分段一可操作<i></i></span><span class="now">分段二进行中<i></i></span><span>整体测试</span>
+      <span class="done">{build.art[0]}<i></i></span><span class="done">{build.art[1]}<i></i></span><span class="now">{build.art[2]}<i></i></span><span>{build.art[3]}</span>
     </div>
   </li>
   <li class="card check">
-    <h3>4. 验收</h3>
-    <p>对照事先写好的标准逐条测。</p>
+    <h3>{check.title}</h3>
+    <p>{check.text}</p>
     <div class="art check-art" aria-hidden="true">
-      <p>用真实业务走一遍<span class="ok">通过</span></p>
-      <p>逐个核对权限<span class="ok">通过</span></p>
-      <p>实际恢复一次备份<span class="skip-tag">没测</span></p>
+      <p>{check.art[0]}<span class="ok">{check.passed}</span></p>
+      <p>{check.art[1]}<span class="ok">{check.passed}</span></p>
+      <p>{check.art[2]}<span class="skip-tag">{check.skipped}</span></p>
     </div>
   </li>
   <li class="card keep">
     <div>
-      <h3>5. 维护</h3>
-      <p>修问题、做更新、答疑。</p>
+      <h3>{keep.title}</h3>
+      <p>{keep.text}</p>
     </div>
-    <p class="todo"><span class="tag">待确认</span>维护期限、响应时间和费用</p>
+    <p class="todo">{keep.tag && <span class="tag">{keep.tag}</span>}{keep.todo}</p>
   </li>
 </ol>
 

@@ -2,7 +2,10 @@
 /**
  * 每页都有的「电话」「咨询」：电脑上浮在右侧中间，手机上固定在底部。让出的位置在 global.css 里。
  * 「电话」用手指点直接拨打；有鼠标时，移上去或点击会展开号码和「复制」，不弹拨号窗口。
+ * 英文站的客户在国外，「电话」换成「Email」，展开后电话排在邮箱下面。用哪个看 data/ui.ts 的 dock.first
  */
+import { dock, reachOrder } from '#data/ui';
+import { site } from '../../site.config';
 import { phone } from '../lib/phone';
 import { href } from '../lib/url';
 import Icon from './Icon.astro';
@@ -11,16 +14,20 @@ import Reach from './Reach.astro';
 // 在联系页上直接跳到表单，光标由 ContactForm.astro 移过去
 const contact = href('/contact/');
 const ask = Astro.url.pathname === contact ? '#write' : contact;
+const { email } = site.contact;
+const byPhone = dock.first === 'phone';
+const first = byPhone ? phone && { url: phone.url, hint: phone.text } : email && { url: `mailto:${email}`, hint: email };
+const icon = byPhone ? 'tel' : 'mail';
 ---
-<nav class="dock" aria-label="快速联系">
-  {phone && (
+<nav class="dock" aria-label={dock.label}>
+  {first && (
     <div class="call">
-      <a href={phone.url}><i><Icon name="tel" /></i>电话<span>{phone.text}</span></a>
-      <button type="button" aria-expanded="false" aria-controls="dock-phone"><i><Icon name="tel" /></i>电话</button>
-      <div class="panel" id="dock-phone" hidden><p>电话号码</p><Reach kind="phone" /></div>
+      <a href={first.url}><i><Icon name={icon} /></i>{dock.reach}<span>{first.hint}</span></a>
+      <button type="button" aria-expanded="false" aria-controls="dock-phone"><i><Icon name={icon} /></i>{dock.reach}</button>
+      <div class="panel" id="dock-phone" hidden><p>{dock.panel}</p>{byPhone ? <Reach kind="phone" /> : reachOrder.map((kind) => <Reach {kind} />)}</div>
     </div>
   )}
-  <a class="ask" href={ask}><i><Icon name="chat" /></i>咨询<span>写下需求</span></a>
+  <a class="ask" href={ask}><i><Icon name="chat" /></i>{dock.ask}<span>{dock.askHint}</span></a>
 </nav>
 
 <script>

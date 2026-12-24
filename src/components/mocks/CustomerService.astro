@@ -1,22 +1,23 @@
 ---
+import { service as t } from '#data/mocks';
 import Icon from '../Icon.astro';
 import Title from './Title.astro';
 ---
-<Title icon="user" text="客服提问"><span class="chip ok"><Icon name="spark" />AI 起草，人来确认</span></Title>
+<Title icon="user" text={t.title}><span class="chip ok"><Icon name="spark" />{t.state}</span></Title>
 <div class="chat">
   <div class="talk">
-    <div class="ask pop"><p>旧款的配件，新款能用吗？</p><span class="who"><Icon name="user" /></span></div>
+    <div class="ask pop"><p>{t.question}</p><span class="who"><Icon name="user" /></span></div>
     <div class="answer pop" style="--d:.42s">
       <span class="who ai"><Icon name="spark" /></span>
-      <div class="bubble"><small>AI 起草<span class="chip warn">待确认</span></small><p>可以用，更换前先<mark>核对接口尺寸</mark><sup>1</sup>。</p></div>
+      <div class="bubble"><small>{t.draft}<span class="chip warn">{t.wait}</span></small><p>{t.answer[0]}<mark>{t.answer[1]}</mark><sup>1</sup>{t.answer[2]}</p></div>
     </div>
-    <div class="acts pop" style="--d:1.45s"><span><Icon name="pen" />修改</span><span class="on"><Icon name="check" />确认发出</span></div>
+    <div class="acts pop" style="--d:1.45s"><span><Icon name="pen" />{t.edit}</span><span class="on"><Icon name="check" />{t.send}</span></div>
   </div>
   <div class="source">
-    <small><Icon name="file" />出处<sup>1</sup></small>
+    <small><Icon name="file" />{t.source}<sup>1</sup></small>
     <div class="page pop" style="--d:.7s;--from:translateX(14px)">
-      <b>产品手册</b><i class="bar" style="width:88%"></i><i class="bar" style="width:64%"></i>
-      <p>配件更换<i class="bar teal grow" style="width:92%;--d:1.2s"></i><i class="bar teal grow" style="width:70%;--d:1.32s"></i></p>
+      <b>{t.book}</b><i class="bar" style="width:88%"></i><i class="bar" style="width:64%"></i>
+      <p>{t.part}<i class="bar teal grow" style="width:92%;--d:1.2s"></i><i class="bar teal grow" style="width:70%;--d:1.32s"></i></p>
       <i class="bar" style="width:80%"></i><i class="bar" style="width:90%"></i><i class="bar" style="width:46%"></i>
     </div>
   </div>

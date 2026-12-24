@@ -1,7 +1,8 @@
 ---
 /** 隐私政策、版权声明这类纯文字页，正文在 src/content/pages/ 下 */
+import { common } from '#data/ui';
 import { getEntry, render } from 'astro:content';
-import { isoDate } from '../lib/schema';
+import { shownDate } from '../lib/schema';
 import Inner from './Inner.astro';
 interface Props { id: string }
 const { id } = Astro.props;
@@ -12,7 +13,7 @@ const { Content } = await render(entry);
   <div class="wrap section">
     <div class="prose">
       <Content />
-      <p>更新于 {isoDate(entry.data.updated)}</p>
+      <p>{common.updated} {shownDate(entry.data.updated)}</p>
     </div>
   </div>
 </Inner>

@@ -1,4 +1,5 @@
 ---
+import { projects as text, related } from '#data/pages';
 import { render, type CollectionEntry } from 'astro:content';
 import Split from '../../components/Split.astro';
 import Inner from '../../layouts/Inner.astro';
@@ -20,11 +21,11 @@ const path = `/projects/${id}/`;
   description={data.description}
   lead={data.summary}
   {path}
-  parents={[{ name: '项目案例', path: '/projects/' }]}
+  parents={[{ name: text.title, path: '/projects/' }]}
   schema={data.source ? [sourceCode({ ...data, path }, data.source)] : []}
 >
   <p class="tag" slot="tag">{data.label}</p>
-  <Split related={[{ heading: '相关的服务', links: await serviceLinks(data.services) }, { heading: '相关项目案例', links: await caseLinks('project', id) }]}>
+  <Split related={[{ heading: related.services, links: await serviceLinks(data.services) }, { heading: related.cases, links: await caseLinks('project', id) }]}>
     <div class="prose shots"><Content /></div>
   </Split>
 </Inner>

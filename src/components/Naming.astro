@@ -1,6 +1,7 @@
 ---
 /** 关于页「名字的意思」：左边启航、右边 Labs，中间是 logo 的双帆，下面几条航迹从帆底穿过去 */
-import mark from '../../logo/mark/svg/mark-color.svg';
+import { mark } from '#data/brand';
+import { lang } from '../../site.config';
 import Phrase from './Phrase.astro';
 interface Props { title: string; parts: { word: string; text: string }[]; line: [string, string]; text: string }
 const { title, parts: [left, right], line, text } = Astro.props;
@@ -16,7 +17,7 @@ const { title, parts: [left, right], line, text } = Astro.props;
       <img src={mark.src} width="200" height="197" alt="" loading="lazy" />
       <div class="right"><h3>{right.word}</h3><p>{right.text}</p></div>
     </div>
-    <p class="line"><Phrase text={line[0]} /><em>{line[1]}</em></p>
+    <p class="line"><Phrase text={line[0]} />{lang !== 'zh' && ' '}<em>{line[1]}</em></p>
     <p class="text">{text}</p>
   </div>
 </section>

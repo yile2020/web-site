@@ -1,16 +1,17 @@
 ---
 /** 进度：一条航线几个站，双帆停在现在的位置。done 是走完了几步；一步没走时停在起点 */
-import mark from '../../../logo/mark/svg/mark-color.svg';
+import { labs } from '#data/pages';
+import { mark } from '#data/brand';
 import type { CollectionEntry } from 'astro:content';
 interface Props { steps: string[]; done: number; status: CollectionEntry<'labs'>['data']['status'] }
 const { steps, done, status } = Astro.props;
 ---
 <ol>
-  <li class:list={['start', { here: done === 0 }]}>{done === 0 ? <Fragment><img src={mark.src} width="44" height="44" alt="" /><b>{status}</b><small>现在在这里</small></Fragment> : <b>筹备</b>}</li>
+  <li class:list={['start', { here: done === 0 }]}>{done === 0 ? <Fragment><img src={mark.src} width="44" height="44" alt="" /><b>{status}</b><small>{labs.here}</small></Fragment> : <b>{labs.start}</b>}</li>
   {steps.map((step, i) => (
     <li class:list={{ done: i < done, here: done > 0 && i === done - 1 }}>
       {done > 0 && i === done - 1 && <img src={mark.src} width="44" height="44" alt="" />}
-      <b>{step}</b><small>{i < done ? (i === done - 1 ? '现在在这里' : '做完了') : '还没开始'}</small>
+      <b>{step}</b><small>{i < done ? (i === done - 1 ? labs.here : labs.done) : labs.todo}</small>
     </li>
   ))}
 </ol>

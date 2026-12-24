@@ -1,5 +1,6 @@
 ---
 /** 服务卡片，首页和服务列表页共用 */
+import { services as text } from '#data/pages';
 import Phrase from './Phrase.astro';
 import { getServices } from '../lib/content';
 import { href } from '../lib/url';
@@ -12,7 +13,7 @@ const services = await getServices();
       <span class="no">{String(i + 1).padStart(2, '0')}</span>
       <h3><a class="cover" href={href(`/services/${id}/`)}><Phrase text={data.title} /></a></h3>
       <p>{data.summary}</p>
-      <span class="more arrow" aria-hidden="true">看怎么做</span>
+      <span class="more arrow" aria-hidden="true">{text.more}</span>
       <svg viewBox="0 0 200 150" fill="none" stroke="#00AFA0" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
         {id === 'ai' && (
           <>

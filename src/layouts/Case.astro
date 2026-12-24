@@ -1,5 +1,7 @@
 ---
 /** 项目案例的详情页，五篇共用。文字在 src/content/cases/，这里只管版式 */
+import { caseText, projects, related } from '#data/pages';
+import { common } from '#data/ui';
 import { getEntry, type CollectionEntry } from 'astro:content';
 import { site } from '../../site.config';
 import Button from '../components/Button.astro';
@@ -18,12 +20,12 @@ interface Props { entry: CollectionEntry<'cases'> }
 const { id, data } = Astro.props.entry;
 const { title, description, heading, lead, hard, compare, methods, flow, questions, delivered, idea, closing } = data;
 const path = `/projects/${id}/`;
-const crumbs = [{ name: '首页', path: '/' }, { name: '项目案例', path: '/projects/' }, { name: title, path }];
+const crumbs = [{ name: common.home, path: '/' }, { name: projects.title, path: '/projects/' }, { name: title, path }];
 const project = data.project && await getEntry(data.project);
-const related = [
-  { heading: '相关的服务', links: await serviceLinks(data.services) },
-  { heading: '相关场景', links: await scenarioLinks(data.scenarios) },
-  ...(project ? [{ heading: '开源项目', links: [{ name: project.data.title, path: `/projects/${project.id}/` }] }] : []),
+const groups = [
+  { heading: related.services, links: await serviceLinks(data.services) },
+  { heading: related.scenarios, links: await scenarioLinks(data.scenarios) },
+  ...(project ? [{ heading: related.source, links: [{ name: project.data.title, path: `/projects/${project.id}/` }] }] : []),
 ];
 ---
 <Base
@@ -41,15 +43,15 @@ const related = [
           <h1><Phrase text={heading} /></h1>
           <p>{lead}</p>
           <div class="actions">
-            <Button href={href('/contact/')}>说说你的需求</Button>
+            <Button href={href('/contact/')}>{common.tell}</Button>
             {project?.data.source
-              ? <Button href={project.data.source.repo} variant="plain">看源码</Button>
-              : <Button href={href('/projects/')} variant="plain">看其他案例</Button>}
+              ? <Button href={project.data.source.repo} variant="plain">{caseText.code}</Button>
+              : <Button href={href('/projects/')} variant="plain">{caseText.others}</Button>}
           </div>
         </div>
         <figure>
           <CaseScreen {id} />
-          <figcaption>本页界面均为示意，不是系统截图</figcaption>
+          <figcaption>{caseText.screens}</figcaption>
         </figure>
       </div>
     </div>
@@ -64,14 +66,14 @@ const related = [
     <div class="wrap">
       <SectionHead title={compare.title} text={compare.text} />
       <div class="compare">
-        <div class="common"><h3>常见的做法</h3><ul>{compare.common.map((text) => <li>{text}</li>)}</ul></div>
-        <div class="ours"><h3>这个项目的做法</h3><ul>{compare.ours.map((text) => <li>{text}</li>)}</ul></div>
+        <div class="common"><h3>{caseText.common}</h3><ul>{compare.common.map((text) => <li>{text}</li>)}</ul></div>
+        <div class="ours"><h3>{caseText.ours}</h3><ul>{compare.ours.map((text) => <li>{text}</li>)}</ul></div>
       </div>
     </div>
   </section>
 
   <section class="wrap section">
-    <SectionHead title="四个关键做法" text={methods.text} />
+    <SectionHead title={caseText.methods} text={methods.text} />
     <PointCards cards={methods.cards} />
   </section>
 
@@ -82,16 +84,16 @@ const related = [
 
   <section class="section tint">
     <div class="wrap">
-      <SectionHead title="你是不是也在想这些" text="如果有一条说中了，这套做法就值得参考。" />
+      <SectionHead title={caseText.asks.title} text={caseText.asks.text} />
       <ul class="asks">{questions.map(({ title, text }) => <li><h3>{title}</h3><p>{text}</p></li>)}</ul>
     </div>
   </section>
 
   <section class="wrap section">
-    <SectionHead title="交付了什么" text={delivered.text} />
+    <SectionHead title={caseText.delivered} text={delivered.text} />
     <ul class="delivered">{delivered.items.map(({ title, text }) => <li class="rise"><h3>{title}</h3><p>{text}</p></li>)}</ul>
     <div class="related">
-      {related.map(({ heading, links }) => (
+      {groups.map(({ heading, links }) => (
         <div>
           <h3>{heading}</h3>
           <ul>{links.map((link) => <li><a href={href(link.path)}>{link.name}</a></li>)}</ul>
@@ -106,9 +108,9 @@ const related = [
         <div class="idea">
           <h2><Phrase text={idea.title} /></h2>
           <p>{idea.text}</p>
-          <p class="note">这是我们的建议，不是这个项目里已有的功能。</p>
+          <p class="note">{caseText.idea.note}</p>
         </div>
-        <MiniWindow title={idea.window} badge="设想" tone="gray" rows={idea.rows} big />
+        <MiniWindow title={idea.window} badge={caseText.idea.badge} tone="gray" rows={idea.rows} big />
       </div>
     </section>
   )}
@@ -117,7 +119,7 @@ const related = [
     <div class="wrap">
       <h2><Phrase text={closing.title} /></h2>
       <p>{closing.text}</p>
-      <Button href={href('/contact/')}>说说你的需求</Button>
+      <Button href={href('/contact/')}>{common.tell}</Button>
     </div>
   </section>
 </Base>

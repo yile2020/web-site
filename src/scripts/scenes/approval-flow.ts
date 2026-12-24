@@ -1,3 +1,4 @@
+import { fit } from '#data/scenes/approval-flow';
 import { Kit, type Scene } from './kit';
 
 const T = [0, 5.8, 12, 17.6, 22.6, 28, 34.4];
@@ -44,13 +45,13 @@ export default function approvalFlow(root: SVGSVGElement): Scene {
 
   // 四、单子上了轨道，到岔口自己拐
   k.hide('rule', four, 0.25).set('app', { x: 76, autoAlpha: 1 }, four + 0.2).mood('app', 'smile', four + 0.2).look('app', 1, 0, four + 0.3).arm('app', 'r', 6, -8, four + 0.2, 0.01).show('rail', four + 0.2).show('team', four + 0.3);
-  k.set('lamp', { opacity: 0.25 }, four).set('card', { x: 130, y: 330, scale: 0.6 }, four + 0.6).arm('app', 'r', 104, 6, four + 0.6, 0.3).show('card', four + 0.7, 0.15).to('card', { x: 160, y: 262, scale: 1, duration: 0.4, ease: 'back.out(1.5)' }, four + 0.7).arm('app', 'r', 6, -8, four + 1.2);
+  k.set('lamp', { opacity: 0.25 }, four).set('card', { x: 130, y: 330, scale: 0.6 }, four + 0.6).arm('app', 'r', 104, 6, four + 0.6, 0.3).show('card', four + 0.7, 0.15).to('card', { x: fit.start, y: 262, scale: 1, duration: 0.4, ease: 'back.out(1.5)' }, four + 0.7).arm('app', 'r', 6, -8, four + 1.2);
   k.to('card', { x: 274, duration: 0.8, ease: 'power1.inOut' }, four + 1.3).pop('mid', four + 2.1).to('lamp', { opacity: 1, scale: 1.3, duration: 0.18, yoyo: true, repeat: 3 }, four + 2.1).set('lamp', { opacity: 1 }, four + 2.9);
   k.show('lit2', four + 2.5, 0.3).to('card', { x: 470, duration: 1, ease: 'power2.inOut' }, four + 2.8).look('h2', -1, 0, four + 3.2).mood('app', 'grin', four + 3.8).hide('mid', four + 3.6);
   k.to('card', { y: 254, duration: 0.12, yoyo: true, repeat: 1 }, four + 3.85);
 
   // 五、大额的给老板，人在机场也能批
-  k.hide(['card', 'lit2'], five - 0.1, 0.2).set('card', { x: 160 }, five + 0.15).show('card', five + 0.16, 0.1).to('card', { x: 274, duration: 0.4, ease: 'power1.inOut' }, five + 0.2).pop('big', five + 0.35).show('lit3', five + 0.5, 0.2);
+  k.hide(['card', 'lit2'], five - 0.1, 0.2).set('card', { x: fit.start }, five + 0.15).show('card', five + 0.16, 0.1).to('card', { x: 274, duration: 0.4, ease: 'power1.inOut' }, five + 0.2).pop('big', five + 0.35).show('lit3', five + 0.5, 0.2);
   k.to('card', { x: 390, duration: 0.35, ease: 'power1.in' }, five + 0.75).to('card', { y: 340, duration: 0.35, ease: 'power1.in' }, five + 0.75).to('card', { x: 480, duration: 0.35, ease: 'power1.out' }, five + 1.1).to('card', { y: 404, duration: 0.35, ease: 'power1.out' }, five + 1.1);
   k.show('air', five + 1.3, 0.1).hide(['rail', 'team', 'card', 'big', 'lit3', 'app'], five + 1.9, 0.2).camera(1040, 250, 1.04, five + 1.4, 0.9).look('h3', -1, 0, five + 1.1);
   k.set('plane', { x: 850, y: 150 }, five + 1.3).to('plane', { x: 1420, y: 20, duration: 3.8, ease: 'power1.in' }, five + 1.6);

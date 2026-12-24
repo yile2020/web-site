@@ -1,4 +1,5 @@
 ---
+import { scenarios as text } from '#data/pages';
 import ScenarioCard from '../../components/ScenarioCard.astro';
 import Inner from '../../layouts/Inner.astro';
 import { getScenarios } from '../../lib/content';
@@ -6,16 +7,16 @@ import { getScenarios } from '../../lib/content';
 const scenarios = await getScenarios();
 ---
 <Inner
-  title="场景方案"
-  pageTitle="场景方案：客服、单据、审批、库存等常见困境怎么解决"
-  heading="几个常见问题，会怎么解决"
-  description="客户常碰到的九个困境和解决办法：客服问答、单据识别、合同审核、审批、库存、报表、设备数据、系统打通、老系统替换。写清做法、分工和验收。"
-  lead="这些是客户常碰到的困境，和我们的解决办法。客户系统不便公开，画面为演示。"
+  title={text.title}
+  pageTitle={text.pageTitle}
+  heading={text.heading}
+  description={text.description}
+  lead={text.lead}
   path="/scenarios/"
   snug
 >
   <div class="wrap section list">
-    <h2 class="sr-only">客户常碰到的困境</h2>
+    <h2 class="sr-only">{text.list}</h2>
     {scenarios.map((scenario) => <ScenarioCard {scenario} detailed />)}
   </div>
 </Inner>

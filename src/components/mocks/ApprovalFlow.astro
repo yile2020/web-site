@@ -1,21 +1,22 @@
 ---
+import { approval as t } from '#data/mocks';
 import { icons, type IconName } from '../../lib/icons';
 import Icon from '../Icon.astro';
 import Title from './Title.astro';
 
-const steps: { x: number; icon: IconName; name: string; status: string; state?: 'done' | 'now'; delay: string }[] = [
-  { x: 48, icon: 'user', name: '提交', status: '已提交', state: 'done', delay: '0s' },
-  { x: 182, icon: 'check', name: '主管', status: '已同意', state: 'done', delay: '.42s' },
-  { x: 360, icon: 'user', name: '财务', status: '处理中', state: 'now', delay: '1.25s' },
-  { x: 482, icon: 'file', name: '归档', status: '等待', delay: '1.5s' },
+const steps: { x: number; icon: IconName; text: string[]; state?: 'done' | 'now'; delay: string }[] = [
+  { x: 48, icon: 'user', text: t.steps[0]!, state: 'done', delay: '0s' },
+  { x: 182, icon: 'check', text: t.steps[1]!, state: 'done', delay: '.42s' },
+  { x: 360, icon: 'user', text: t.steps[2]!, state: 'now', delay: '1.25s' },
+  { x: 482, icon: 'file', text: t.steps[3]!, delay: '1.5s' },
 ];
 ---
 <div class="approval">
-  <Title icon="flow" text="审批单"><span class="chip ok"><Icon name="clock" />审批中</span></Title>
+  <Title icon="flow" text={t.title}><span class="chip ok"><Icon name="clock" />{t.state}</span></Title>
   <div class="form">
-    <p><small>申请人</small><i class="bar dark" style="width:54px"></i></p>
-    <p><small>事项</small><i class="bar dark" style="width:96px"></i></p>
-    <p class="file"><small>附件</small><Icon name="file" /><i class="bar dark" style="width:58px"></i></p>
+    <p><small>{t.form[0]}</small><i class="bar dark" style="width:54px"></i></p>
+    <p><small>{t.form[1]}</small><i class="bar dark" style="width:96px"></i></p>
+    <p class="file"><small>{t.form[2]}</small><Icon name="file" /><i class="bar dark" style="width:58px"></i></p>
   </div>
   <svg class="flow" viewBox="0 0 530 136">
     <path class="line done grow" style="--d:.25s;--t:.6s" d="M67 72h184" />
@@ -24,10 +25,10 @@ const steps: { x: number; icon: IconName; name: string; status: string; state?: 
     <g class="branch fade" style="--d:1.05s">
       <path d="M267 56V30q0-8 8-8h18M347 22h4q9 0 9 9v20" />
       <rect x="293" y="10" width="54" height="24" rx="12" />
-      <text x="320" y="26.5">加一级</text>
+      <text x="320" y="26.5">{t.extra}</text>
     </g>
-    <g class="condition pop" style="--d:.76s;--from:scale(.6)"><path d="M267 56l16 16-16 16-16-16z" /><text x="267" y="111">看条件</text></g>
-    {steps.map(({ x, icon, name, status, state, delay }) => (
+    <g class="condition pop" style="--d:.76s;--from:scale(.6)"><path d="M267 56l16 16-16 16-16-16z" /><text x="267" y="111">{t.condition}</text></g>
+    {steps.map(({ x, icon, text: [name, status], state, delay }) => (
       <g class:list={['step', 'pop', state]} style={`--d:${delay};--from:scale(.7)`}>
         {state === 'now' && <circle class="pulse" cx={x} cy="72" r="19" />}
         <circle cx={x} cy="72" r="19" />
@@ -37,7 +38,7 @@ const steps: { x: number; icon: IconName; name: string; status: string; state?: 
       </g>
     ))}
   </svg>
-  <div class="foot pop" style="--d:1.75s"><p><Icon name="clock" />停在财务，超时会提醒</p><div class="acts"><span>退回</span><span class="on">同意</span></div></div>
+  <div class="foot pop" style="--d:1.75s"><p><Icon name="clock" />{t.foot}</p><div class="acts"><span>{t.back}</span><span class="on">{t.agree}</span></div></div>
 </div>
 
 <style>

@@ -1,6 +1,8 @@
 ---
 import { getEntry } from 'astro:content';
-import { questions } from '../data/questions';
+import { questions } from '#data/questions';
+import { questionDeck as t } from '#data/widgets';
+import { lang } from '../../site.config';
 import { href } from '../lib/url';
 import QuestionWidget from './QuestionWidget.astro';
 import SectionHead from './SectionHead.astro';
@@ -12,7 +14,7 @@ const twoDigits = (n: number) => String(n).padStart(2, '0');
 async function source(path: string) {
   const [, collection, id] = path.split('/');
   if (collection === 'guides' || collection === 'scenarios') return (await getEntry(collection, id!))!.data.title;
-  return '常见问答';
+  return t.faq;
 }
 const cards = await Promise.all(questions.map(async (question) => ({ ...question, source: await source(question.path) })));
 
@@ -27,22 +29,22 @@ const dots = questions.map((_, i) => point(i / last).split(' '));
       <path d="M0 520C380 520 700 400 1000 130" stroke-opacity=".28" vector-effect="non-scaling-stroke" />
       <path d="M0 548C400 548 720 440 1000 190" stroke-opacity=".13" vector-effect="non-scaling-stroke" />
     </svg>
-    <div class="wrap"><SectionHead title="你可能也在想这些" text="挑一个点开，每张都有对应的回答。" /></div>
+    <div class="wrap"><SectionHead title={t.title} text={t.text} /></div>
     <ul class="track">
       {cards.map(({ id, topic, text, answer, path, source }, i) => (
         <li>
           <p class="meta"><span>{topic}</span><span>{twoDigits(i + 1)}</span></p>
-          <h3><a class="cover" href={href(path)}>{text[0]}<br />{text[1]}</a></h3>
+          <h3><a class="cover" href={href(path)}>{text[0]}{lang !== 'zh' && ' '}<br />{text[1]}</a></h3>
           <p class="answer">{answer}</p>
           <QuestionWidget {id} />
-          <p class="foot"><small>{source}</small><span class="arrow" aria-hidden="true">看回答</span></p>
+          <p class="foot"><small>{source}</small><span class="arrow" aria-hidden="true">{t.go}</span></p>
           <span class="shade"></span>
         </li>
       ))}
     </ul>
     {/* 没有脚本时按钮没用，由脚本打开 */}
     <div class="controls" hidden>
-      <button type="button" class="prev" aria-label="上一个问题">←</button>
+      <button type="button" class="prev" aria-label={t.prev}>←</button>
       <div class="rail" aria-hidden="true">
         <svg viewBox="-6 0 452 58" fill="none">
           <path d={rail} stroke="#33506a" stroke-width="2" />
@@ -57,13 +59,15 @@ const dots = questions.map((_, i) => point(i / last).split(' '));
         <div class="boat"><svg viewBox="0 0 60 60"><path d="M34 4C50 14 56 27 55 40Q46 46 34 47Z" fill="#fff" /><path d="M27 17C17 26 10 36 7 46Q17 49 27 47Z" fill="#22DDCB" /></svg></div>
       </div>
       <p aria-hidden="true"><b class="current">01</b> / {twoDigits(questions.length)}</p>
-      <button type="button" class="next" aria-label="下一个问题">→</button>
+      <button type="button" class="next" aria-label={t.next}>→</button>
       <p class="status sr-only" role="status"></p>
     </div>
   </div>
 </section>
 
 <script>
+  import { deckStatus } from '#data/widgets';
+
   // 两种形态。默认是左右滑动，靠 CSS 滚动吸附，这里只管按钮和页码。
   // 屏幕够大时加上 pin：整块停住，页面往下滚，卡片沿一条上扬的弧线转过来。滚动始终是浏览器自己的，这里只按滚到哪里摆卡片
   const section = document.querySelector<HTMLElement>('.questions')!;
@@ -122,7 +126,7 @@ const dots = questions.map((_, i) => point(i / last).split(' '));
     if (!cards[to]) return;
     if (pinned) heading = to;
     go(to);
-    status.textContent = `第 ${to + 1} 个，共 ${cards.length} 个：${cards[to].querySelector('h3')!.textContent}`;
+    status.textContent = deckStatus(to + 1, cards.length, cards[to].querySelector('h3')!.textContent);
     // 读屏念完就清掉，免得之后滚到别的卡，这里还是旧的
     clearTimeout(saying);
     saying = window.setTimeout(() => (status.textContent = ''), 3000);

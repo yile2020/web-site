@@ -1,17 +1,21 @@
 ---
+import { nav } from '#data/nav';
+import { notFound as text } from '#data/pages';
 import Backdrop from '../components/Backdrop.astro';
 import Button from '../components/Button.astro';
 import Base from '../layouts/Base.astro';
-import { nav } from '../data/nav';
-import { href } from '../lib/url';
+import { other } from '../../site.config';
+import { href, holdsOther } from '../lib/url';
 ---
-<Base title="页面不存在 - 宇宙启航" description="你打开的地址不存在，可以回到首页或从栏目里重新找。">
+<Base title={text.title} description={text.description}>
+  {/* 托管方只认根目录的 404.html。打错的是另一种语言的地址时，转到那种语言的 404 页 */}
+  {holdsOther && <script is:inline define:vars={{ base: other.base }}>if (location.pathname.startsWith(base)) location.replace(`${base}404.html`);</script>}
   <div class="missing">
   <Backdrop />
   <div class="wrap section">
-    <h1>这个页面不存在</h1>
-    <p>地址可能写错了，或者页面已经移走。可以从下面重新找。</p>
-    <Button href={href('/')}>回到首页</Button>
+    <h1>{text.h1}</h1>
+    <p>{text.text}</p>
+    <Button href={href('/')}>{text.home}</Button>
     <ul>
       {nav.map((item) => <li><a href={href(item.path)}>{item.name}</a></li>)}
     </ul>

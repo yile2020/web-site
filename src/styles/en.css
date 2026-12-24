@@ -1,0 +1,57 @@
+/* 英文的字体和排版。中文在 zh.css，构建时按语言只取一份 */
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("../assets/fonts/instrument-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+/* 字体没下载完时先用 Arial，把它调到差不多宽，换字体时版面不跳 */
+@font-face { font-family: "Instrument Fallback"; src: local("Arial"); size-adjust: 99%; ascent-override: 98%; descent-override: 25%; }
+
+body { font: 400 17px/1.6 "Instrument Sans", "Instrument Fallback", system-ui, sans-serif; }
+h1, h2, h3 { line-height: 1.14; letter-spacing: -.02em; overflow-wrap: break-word; }
+h3 { line-height: 1.25; letter-spacing: -.01em; }
+button, input, textarea { letter-spacing: normal; }
+.prose { max-width: 38em; }
+.prose h2 { font-size: 28px; }
+.prose li + li { margin-top: .5em; }
+.tag { font-weight: 500; }
+
+/*
+ * 同样的版面，英文的词更长，下面几处单独让一让。:root:lang(en) 是为了盖过组件自己的样式。
+ */
+:root:lang(en) {
+  /* 首页大标题：两行各占一行，帆放在词的后面，不压住字母 */
+  & .hero h1:has(.second) { font-size: clamp(38px, 6vw, 80px); line-height: 1.14; }
+  & .hero .second { margin-top: .08em; }
+  & .hero .first svg { left: calc(100% + .02em); top: -.12em; width: .6em; }
+  @media (max-width: 519.98px) { & .hero .first svg { display: none; } }
+
+  /* 页头：手机上字标长，收小一点给语言切换和菜单让位 */
+  @media (max-width: 519.98px) { & .brand img { width: auto; height: 32px; } }
+
+  /* 演示里的步骤标记：Check 比「查」宽 */
+  & .agent-demo .demo-talk-log i { width: 56px; }
+  @media (max-width: 599.98px) { & .agent-demo :is(th, td) { padding-left: 7px; font-size: 13px; } & .agent-demo th:first-child { width: 22%; } & .agent-demo th:last-child { width: 31%; } }
+
+  /* 示意图 */
+  & .entry .paper b { font-size: 12px; letter-spacing: .06em; text-align: left; text-indent: 0; }
+  @media (max-width: 519.98px) { & .entry .paper b { width: 6em; line-height: 1.25; } }
+  & .review .page p:not(.missing) { padding-left: 76px; }
+
+  /* 开源项目的两个按钮不在按钮里换行 */
+  & .side .actions { display: flex; flex-wrap: wrap; }
+  & .side .actions .btn { white-space: nowrap; }
+
+  /* 关于页：两句话长一些，给航迹让开；公司信息的名称列宽一点 */
+  & .pair:has(> .trail) p { max-width: 21em; }
+  @media (min-width: 760px) { & .pair .trail { bottom: -64px; } }
+  & .company dl div { grid-template-columns: 6.4em 1fr; }
+
+  /* 公司全称和英文旁注左对齐，读成一项 */
+  & section.deep dl dd { text-align: left; }
+  @media (max-width: 939.98px) { & section.deep dl { width: fit-content; max-width: 100%; margin-inline: auto; } & section.deep dl div { justify-content: flex-start; } & section.deep dl dt { width: 5.4em; text-align: left; } }
+
+  /* 手机上副标题比中文多一两行，航迹压低，不从字里穿过去 */
+  @media (max-width: 599.98px) { & .backdrop { --trail-height: 96px; } }
+}

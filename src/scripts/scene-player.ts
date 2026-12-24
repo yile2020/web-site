@@ -1,5 +1,6 @@
 /** 场景页讲解动画的播放：进到屏幕里自动放一遍，离开就停，点句子跳到那一幕。
     用户自己暂停过，就不再自动放；设了减少动态效果，只切到每一幕放完的画面 */
+import { playerButton } from '#data/ui';
 import type { Scene } from './scenes/kit.ts';
 
 const scenes = import.meta.glob<{ default: (root: SVGSVGElement) => Scene }>(['./scenes/*.ts', '!./scenes/kit.ts']);
@@ -76,7 +77,7 @@ function setup(section: HTMLElement) {
     const playing = !timeline.paused() && !ended;
     section.classList.toggle('playing', playing);
     section.classList.toggle('ended', ended);
-    play.lastElementChild!.textContent = playing ? '暂停' : ended ? '再看一遍' : '播放';
+    play.lastElementChild!.textContent = playing ? playerButton.pause : ended ? playerButton.again : playerButton.play;
   }
 
   function start(from?: number) {

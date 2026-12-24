@@ -1,14 +1,15 @@
 ---
 /** 一张表：抬头加几行「名称 值」。原点在中心。每一行能单独标亮（.hi1、.hi2…）、单独出现（.row1、.row2…），值是 .v1、.v2…。
     warn 是第几行贴黄条，黄条的部件名是「名字-note」 */
+import { measure, shared } from '#data/scenes/shared';
 import { ink } from './parts';
 import Logo from './Logo.astro';
 interface Props { id: string; x: number; y: number; width?: number; title: string; rows: [string, string][]; tone?: 'white' | 'cream'; warn?: number; note?: string; hidden?: boolean }
-const { id, x, y, width = 250, title, rows, tone = 'white', warn, note = '对不上', hidden = true } = Astro.props;
+const { id, x, y, width = 250, title, rows, tone = 'white', warn, note = shared.mismatch, hidden = true } = Astro.props;
 const height = 58 + rows.length * 44;
 const left = -width / 2;
 const top = -height / 2;
-const noteWidth = [...note].length * 27 + 26;
+const noteWidth = (measure?.(note, 27) ?? [...note].length * 27) + 26;
 ---
 <g data-p={id} transform={`translate(${x} ${y})`} visibility={hidden ? 'hidden' : undefined}>
   <rect x={left + 5} y={top + 9} width={width} height={height} rx="14" fill={ink} opacity=".12" />

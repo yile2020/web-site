@@ -1,4 +1,5 @@
 ---
+import { scenarios } from '#data/pages';
 import type { CollectionEntry } from 'astro:content';
 import { href } from '../lib/url';
 import Phrase from './Phrase.astro';
@@ -14,11 +15,11 @@ const { scenario, detailed = false, large = false } = Astro.props;
 const { id, data } = scenario;
 const hasMock = id in mocks;
 const rows = [
-  ['问题', data.problem],
-  ['做法', data.approach],
-  ['交付', data.deliverables],
-  ['验收', data.acceptance],
-];
+  data.problem,
+  data.approach,
+  data.deliverables,
+  data.acceptance,
+].map((text, i) => [scenarios.rows[i], text]);
 ---
 <article class:list={['card', { large, wide: detailed || large }]}>
   <div class="top">

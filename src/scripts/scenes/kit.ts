@@ -29,7 +29,7 @@ export class Kit {
   all(target: string): SVGElement[] {
     const [name, ...rest] = target.split(' ');
     const part = this.root.querySelector<SVGElement>(`[data-p="${name}"]`);
-    if (!part) throw new Error(`动画里没有 ${name}`);
+    if (!part) throw new Error(`No part called ${name} in this scene`);
     return rest.length > 0 ? [...part.querySelectorAll<SVGElement>(rest.join(' '))] : [part];
   }
   private many = (targets: string | string[]) => [targets].flat().flatMap((target) => this.all(target));

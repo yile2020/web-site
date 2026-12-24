@@ -105,3 +105,20 @@ export const refused = {
   ending: { title: '好，什么都没有改', text: '系统里的数据和刚才一样。你不点确认，它就不会动。' },
 };
 export const unchanged = '还没有改动';
+
+/** 演示里固定的几句，首屏和脚本共用 */
+export const demoText = {
+  user: '小陈',
+  says: '你说',
+  plan: '将要做的事',
+  no: '先不做',
+  yes: '确认执行',
+  changed: '刚刚改了 1 处',
+  confirmed: '本人已确认',
+  choose: '选一张',
+  /** 读屏念的时候，几项之间的分隔 */
+  comma: '，',
+  colon: '：',
+  semicolon: '；',
+  stop: '。',
+};

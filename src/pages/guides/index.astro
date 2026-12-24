@@ -1,4 +1,5 @@
 ---
+import { guides as text } from '#data/pages';
 import Inner from '../../layouts/Inner.astro';
 import { getGuides } from '../../lib/content';
 import { href } from '../../lib/url';
@@ -6,11 +7,11 @@ import { href } from '../../lib/url';
 const guides = await getGuides();
 ---
 <Inner
-  title="指南"
-  pageTitle="指南：做软件和 AI 项目之前要知道的事"
-  heading="做项目之前，先看这几篇"
-  description="给准备做 AI 应用或定制软件的企业看的八篇指南：选题、验证、需求、预算、选外包、源码约定、数据外发和验收，事实都附出处。"
-  lead="开头先给结论，引用的事实附出处。不找我们做，也用得上。"
+  title={text.title}
+  pageTitle={text.pageTitle}
+  heading={text.heading}
+  description={text.description}
+  lead={text.lead}
   path="/guides/"
 >
   <div class="wrap section">
@@ -19,7 +20,7 @@ const guides = await getGuides();
         <li class="card">
           <h2><a class="cover" href={href(`/guides/${id}/`)}>{data.title}</a></h2>
           <p>{data.conclusion}</p>
-          <span class="arrow" aria-hidden="true">看全文</span>
+          <span class="arrow" aria-hidden="true">{text.read}</span>
         </li>
       ))}
     </ul>

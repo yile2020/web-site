@@ -1,14 +1,18 @@
 import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { lang, site } from '../site.config';
 
-const files = (dir: string, pattern: string | string[]) => glob({ base: `./src/content/${dir}`, pattern });
+const files = (dir: string, pattern: string | string[]) => glob({ base: `./${site.content}/${dir}`, pattern });
 const md = (dir: string) => files(dir, '*.md');
+
+/** 字数上限，英文同样的意思要更多字母 */
+const upTo = (zh: number, en: number) => z.string().max(lang === 'zh' ? zh : en);
 
 const base = z.object({
   title: z.string(),
   /** 搜索结果里的摘要，每页必须不同 */
-  description: z.string().min(30).max(120),
+  description: upTo(120, 200).min(30),
   updated: z.coerce.date(),
 });
 
@@ -29,9 +33,9 @@ const scenarios = defineCollection({
   schema: base.extend({
     order: z.number(),
     /** 卡片上的小标签：哪个岗位或哪件事 */
-    dept: z.string().max(6),
+    dept: upTo(6, 20),
     /** 详情页导语下的「常见于：……」：哪类公司、哪个岗位、什么时候会碰到。不写行业数据 */
-    who: z.string().max(26),
+    who: upTo(26, 90),
     /** 对应的服务，可以有几项 */
     services: z.array(reference('services')).min(1),
     problem: z.string(),
@@ -130,7 +134,7 @@ const cases = defineCollection({
 
 /** 实验室：我们自己在试的东西，不是客户项目，也不是现成产品。
     还没做的只能写成打算，不写日期、准确率、效果数字和客户 */
-export const labStatus = ['筹备中', '实验中', '已有结果', '已停止'] as const;
+export const labStatus = lang === 'zh' ? (['筹备中', '实验中', '已有结果', '已停止'] as const) : (['Planned', 'Running', 'Results in', 'Stopped'] as const);
 const labs = defineCollection({
   loader: md('labs'),
   schema: base.extend({
@@ -158,7 +162,7 @@ const labs = defineCollection({
     progress: z.object({ steps: z.array(z.string()).min(2), done: z.number().int().min(0), note: z.string() }),
     /** 结尾的联系区 */
     ask: item,
-  }).refine(({ status, progress }) => progress.done <= progress.steps.length && (status !== '筹备中' || progress.done === 0), '进度和状态对不上：筹备中的还没走完任何一步'),
+  }).refine(({ status, progress }) => progress.done <= progress.steps.length && (status !== labStatus[0] || progress.done === 0), '进度和状态对不上：筹备中的还没走完任何一步'),
 });
 
 /** 「关于」页。版式在 pages/about.astro，正文只放技术能力那几段 */
@@ -175,7 +179,7 @@ const about = defineCollection({
     naming: z.object({ title: z.string(), parts: z.array(z.object({ word: z.string(), text: z.string() })).length(2), line: z.tuple([z.string(), z.string()]), text: z.string() }),
     /** 可以先核对的几样；标题里的 {{cases}}、{{scenarios}} 会换成实际篇数 */
     proof: item.extend({ cards: z.array(item.extend({ kind: z.string(), path: z.string() })) }),
-    /** 每一步谁负责什么；「待确认」会加粗 */
+    /** 每一步谁负责什么；中文的「待确认」会加粗 */
     roles: item.extend({ steps: z.array(z.object({ title: z.string(), us: z.string(), you: z.string() })) }),
     /** 怎么做事；有 rows 的带小示意图 */
     ways: item.extend({ cards: z.array(item.extend({ rows: z.array(row).optional() })), more: item }),
@@ -196,7 +200,9 @@ const pages = defineCollection({
 });
 
 /** 问答页按这个顺序分组 */
-export const faqGroups = ['开始之前', '费用与合同', '开发与验收', '数据与安全', '上线以后'] as const;
+export const faqGroups = lang === 'zh'
+  ? (['开始之前', '费用与合同', '开发与验收', '数据与安全', '上线以后'] as const)
+  : (['Before we start', 'Working from abroad', 'Cost and contract', 'Building and testing', 'Data and security', 'After launch'] as const);
 
 const faq = defineCollection({
   loader: md('faq'),

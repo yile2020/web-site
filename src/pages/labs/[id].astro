@@ -1,5 +1,7 @@
 ---
 /** 实验详情。文字都在 src/content/labs/，正文放在进度后面 */
+import { labs as words } from '#data/pages';
+import { common, player } from '#data/ui';
 import { render, type CollectionEntry } from 'astro:content';
 import ContactBand from '../../components/ContactBand.astro';
 import Voyage from '../../components/labs/Voyage.astro';
@@ -7,7 +9,8 @@ import MiniWindow from '../../components/MiniWindow.astro';
 import Scene from '../../components/scene/Scene.astro';
 import Inner from '../../layouts/Inner.astro';
 import { getLabs } from '../../lib/content';
-import { isoDate } from '../../lib/schema';
+import { isoDate, shownDate } from '../../lib/schema';
+import { lang } from '../../../site.config';
 
 export async function getStaticPaths() {
   return (await getLabs()).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
@@ -18,9 +21,9 @@ const { entry } = Astro.props;
 const { title, description, updated, status, lead, what, why, story, questions, method, progress, ask } = entry.data;
 const { Content } = await render(entry);
 ---
-<Inner {title} {description} {lead} path={`/labs/${entry.id}/`} parents={[{ name: '实验室', path: '/labs/' }]} contact={false} snug>
+<Inner {title} {description} {lead} path={`/labs/${entry.id}/`} parents={[{ name: words.title, path: '/labs/' }]} contact={false} snug>
   <p class="tag" slot="tag">{status}</p>
-  <p class="date" slot="under">{progress.note}更新于 <time datetime={isoDate(updated)}>{isoDate(updated)}</time></p>
+  <p class="date" slot="under">{progress.note}{lang !== 'zh' && ' '}{common.updated} <time datetime={isoDate(updated)}>{shownDate(updated)}</time></p>
 
   <section class="section">
     <div class="wrap idea">
@@ -37,22 +40,22 @@ const { Content } = await render(entry);
     </div>
   </section>
 
-  {story && <Scene id={entry.id} heading={story.heading} label={`动画：${story.picture}`} groups={story.groups} note={story.note} tall />}
+  {story && <Scene id={entry.id} heading={story.heading} label={player.label(story.picture)} groups={story.groups} note={story.note} tall />}
 
   <section class="section tint">
     <div class="wrap halves">
-      <h2>想弄明白的{questions.length === 3 ? '三个' : ''}问题</h2>
+      <h2>{words.questions(questions.length)}</h2>
       <ul class="questions">{questions.map((question) => <li>{question}</li>)}</ul>
     </div>
   </section>
 
   <section class="section">
     <div class="wrap halves">
-      <h2>怎么试</h2>
+      <h2>{words.method}</h2>
       <ol class="method">{method.map(({ title, text }) => <li><h3>{title}</h3><p>{text}</p></li>)}</ol>
     </div>
     <div class="wrap way">
-      <h2>到哪一步了</h2>
+      <h2>{words.progress}</h2>
       <Voyage steps={progress.steps} done={progress.done} {status} />
     </div>
   </section>

@@ -1,4 +1,4 @@
-import { site } from '../../site.config.ts';
+import { lang, site } from '../../site.config.ts';
 import { phone } from './phone.ts';
 import { absoluteUrl } from './url.ts';
 
@@ -12,8 +12,9 @@ export function organization(): Node {
   return {
     '@type': 'Organization',
     '@id': organizationId,
-    name: site.legalName,
-    alternateName: [site.name, site.englishName],
+    name: lang === 'zh' ? site.legalName : site.name,
+    ...(lang !== 'zh' && { legalName: site.legalName }),
+    alternateName: lang === 'zh' ? [site.name, site.englishName] : [site.legalNote],
     url: absoluteUrl('/'),
     logo: absoluteUrl('/app-icon-512.png'),
     description: site.description,
@@ -61,7 +62,7 @@ export function article(data: {
     headline: data.title,
     description: data.description,
     image: absoluteUrl('/share-1200x630.png'),
-    inLanguage: 'zh-CN',
+    inLanguage: site.tag,
     datePublished: isoDate(data.published),
     dateModified: isoDate(data.updated),
     mainEntityOfPage: absoluteUrl(data.path),
@@ -85,3 +86,6 @@ export function breadcrumbs(crumbs: Crumb[]): Node {
 export function isoDate(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
+
+/** 页面上显示的日期：中文 2026-12-24，英文 December 24, 2026 */
+export const shownDate = (date: Date) => (lang === 'zh' ? isoDate(date) : date.toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' }));

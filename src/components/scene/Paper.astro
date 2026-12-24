@@ -1,9 +1,13 @@
 ---
 /** 纸质资料，原点在中心，118 × 96。kind 决定纸上画什么，旧的盖一条「旧」章 */
+import { measure, shared } from '#data/scenes/shared';
 import { ink } from './parts';
 interface Props { id: string; x: number; y: number; rotate?: number; title: string; kind: 'book' | 'price' | 'chat'; old?: boolean; hidden?: boolean }
 const { id, x, y, rotate = 0, title, kind, old, hidden = true } = Astro.props;
-const size = title.length > 3 ? 26 : 28;
+/** 题目长的字小一点，也不用给折角让位置 */
+const long = title.length > 3;
+const size = long ? 26 : 28;
+const stamp = measure ? measure(shared.old, 26) / 2 + 9 : null;
 ---
 <g data-p={id} transform={`translate(${x} ${y}) rotate(${rotate})`} visibility={hidden ? 'hidden' : undefined}>
   <rect x="-57" y="-44" width="118" height="96" rx="8" fill={ink} opacity=".12" />
@@ -12,9 +16,9 @@ const size = title.length > 3 ? 26 : 28;
       <text y="-10" text-anchor="middle" font-size={size} font-weight="600" fill="#fff">{title}</text><path d="M-30 10H30" stroke="#fff" stroke-opacity=".55" stroke-width="5" stroke-linecap="round" /></Fragment>
   ) : (
     <Fragment><path d="M-59-40Q-59-48-51-48H41L59-30V40Q59 48 51 48H-51Q-59 48-59 40Z" fill={old ? '#f3e6c8' : '#fff'} /><path d="M41-48L59-30H45Q41-30 41-34Z" fill={old ? '#d9c79c' : '#c9dcdf'} />
-      <text x={title.length > 3 ? 0 : -6} y="-10" text-anchor="middle" font-size={size} font-weight="600" fill={old ? '#7b6a45' : ink}>{title}</text>
+      <text x={long ? 0 : -6} y="-10" text-anchor="middle" font-size={size} font-weight="600" fill={old ? '#7b6a45' : ink}>{title}</text>
       {kind === 'price' && <g stroke={old ? '#cbb98d' : '#bcd3d6'} stroke-width="5" stroke-linecap="round"><path d="M-46 4H-6M-46 19H-14M-46 34H-8" /><path d="M22 4H46M28 19H46M18 34H46" stroke={old ? '#b9a26b' : '#00afa0'} /></g>}
       {kind === 'chat' && <g><rect x="-47" y="0" width="52" height="16" rx="8" fill="#d3e3e6" /><rect x="-3" y="22" width="50" height="16" rx="8" fill="#7fd1ca" /></g>}</Fragment>
   )}
-  {old && <g transform="translate(30 20) rotate(-14)"><circle r="21" fill="#fff" fill-opacity=".7" stroke="#c4622d" stroke-width="3.500" /><text y="9.500" text-anchor="middle" font-size="27" font-weight="700" fill="#b04f1d">旧</text></g>}
+  {old && <g transform="translate(30 20) rotate(-14)">{stamp ? <rect x={-stamp} y="-18" width={stamp * 2} height="36" rx="8" fill="#fff" fill-opacity=".8" stroke="#c4622d" stroke-width="3.500" /> : <circle r="21" fill="#fff" fill-opacity=".7" stroke="#c4622d" stroke-width="3.500" />}<text y="9.500" text-anchor="middle" font-size={stamp ? 26 : 27} font-weight="700" fill="#b04f1d">{shared.old}</text></g>}
 </g>

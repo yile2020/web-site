@@ -1,6 +1,6 @@
 ---
 /** 问题卡里的小组件，把对应文章里的要点画出来。内容要和文章一致，改文章时一起改 */
-import type { IconName } from '../lib/icons';
+import { widgets } from '#data/widgets';
 import Icon from './Icon.astro';
 
 interface Props {
@@ -8,47 +8,18 @@ interface Props {
 }
 const { id } = Astro.props;
 
-const pick = [
-  ['多久做一次', '每天很多次', '一个月一两次'],
-  ['有没有正确答案', '懂行的人一看就知道', '每个人说法不同'],
-  ['答错了会怎样', '有人核对，改掉就行', '没有人把关'],
-  ['资料齐不齐', '有现成的文件', '全在某个人脑子里'],
-];
-/** key 是四项容易写漏或写虚的 */
-const list = [
-  { name: '目的' }, { name: '谁在用', key: true }, { name: '现在的流程', key: true }, { name: '这一版必须有的', key: true }, { name: '以后再说的' },
-  { name: '要对接的系统' }, { name: '数据' }, { name: '权限' }, { name: '怎样算做完', key: true }, { name: '时间和预算' },
-];
+const { pick, talk, list, range, cost, legacy, rights, accept } = widgets;
 const ranges = [[20, 70, 97], [50, 79, 96], [100, 83, 94], [300, 86, 93]] as const;
 /** 横轴从 60% 到 100% */
 const axis = (percent: number) => (percent - 60) * 2.5;
-const costs = [
-  ['开发', '权限、操作记录、导出、打印'],
-  ['数据整理', '自己的人要花时间核对'],
-  ['系统对接', '原厂商可能要收接口费'],
-  ['上线培训', '新旧并行时，要做两份活'],
-  ['以后每年', '只看头一年，忘了后面几年'],
-];
-const rights: [IconName, string, string][] = [
-  ['code', '源码交付', '你手里有没有代码'],
-  ['shield', '著作权', '谁能决定复制、修改、授权'],
-  ['pen', '使用许可', '能不能自己改、请别人改'],
-  ['table', '数据', '停用时能不能导出来'],
-];
-const accept = [
-  ['功能', '用真实业务走完整个流程'],
-  ['性能', '按实际人数和数据量测'],
-  ['安全与备份', '实际做一次备份恢复'],
-  ['交接', '合同约定交付源码的，照着文档重新部署一次'],
-];
 ---
 <div class="widget">
   <div class:list={['box', id]}>
     {id === 'pick' && (
       <table>
-        <thead><tr><td></td><th scope="col">适合先做</th><th scope="col" class="later">先放一放</th></tr></thead>
+        <thead><tr><td></td><th scope="col">{pick.head[0]}</th><th scope="col" class="later">{pick.head[1]}</th></tr></thead>
         <tbody>
-          {pick.map(([name, yes, no], i) => (
+          {pick.rows.map(([name, yes, no], i) => (
             <tr><th scope="row">{name}</th><td class="yes"><span class="pop" style={`--i:${i}`}><Icon name="check" /></span>{yes}</td><td class="later">{no}</td></tr>
           ))}
         </tbody>
@@ -56,12 +27,12 @@ const accept = [
     )}
     {id === 'talk' && (
       <>
-        <div class="input"><p>现在怎么做<i style="width:78%"></i></p><p class="typing">哪里费时间<i style="width:56%"></i><span></span></p></div>
-        <p class="note">聊完会直接告诉你</p>
+        <div class="input"><p>{talk.now}<i style="width:78%"></i></p><p class="typing">{talk.slow}<i style="width:56%"></i><span></span></p></div>
+        <p class="note">{talk.note}</p>
         <ul>
-          <li class="yes pop" style="--i:0"><Icon name="check" />值得做，往下理</li>
-          <li class="pop" style="--i:1"><Icon name="box" />买现成产品更合适</li>
-          <li class="pop" style="--i:2"><Icon name="clock" />现在还不值得做</li>
+          <li class="yes pop" style="--i:0"><Icon name="check" />{talk.answers[0]}</li>
+          <li class="pop" style="--i:1"><Icon name="box" />{talk.answers[1]}</li>
+          <li class="pop" style="--i:2"><Icon name="clock" />{talk.answers[2]}</li>
         </ul>
       </>
     )}
@@ -70,10 +41,10 @@ const accept = [
     )}
     {id === 'range' && (
       <>
-        <p class="note">都测出 90% 时，真实水平大约在哪个范围</p>
+        <p class="note">{range.note}</p>
         <ul>
           {ranges.map(([count, low, high], i) => (
-            <li><span>{count} 条</span><span class="axis"><i class="grow" style={`--i:${i};left:${axis(low)}%;width:${axis(high) - axis(low)}%`}></i></span><b>{low}% 到 {high}%</b></li>
+            <li><span>{range.count(count)}</span><span class="axis"><i class="grow" style={`--i:${i};left:${axis(low)}%;width:${axis(high) - axis(low)}%`}></i></span><b>{range.span(low, high)}</b></li>
           ))}
         </ul>
         <p class="ticks" aria-hidden="true"><span class="axis">{[60, 90, 100].map((percent) => <span style={`left:${axis(percent)}%`}>{percent}%</span>)}</span></p>
@@ -81,26 +52,26 @@ const accept = [
     )}
     {id === 'cost' && (
       <table>
-        <thead><tr><th scope="col">这一块</th><th scope="col">容易漏掉的</th></tr></thead>
-        <tbody>{costs.map(([name, missed], i) => <tr><th scope="row"><i class="grow" style={`--i:${i}`}></i>{name}</th><td>{missed}</td></tr>)}</tbody>
+        <thead><tr><th scope="col">{cost.head[0]}</th><th scope="col">{cost.head[1]}</th></tr></thead>
+        <tbody>{cost.rows.map(([name, missed], i) => <tr><th scope="row"><i class="grow" style={`--i:${i}`}></i>{name}</th><td>{missed}</td></tr>)}</tbody>
       </table>
     )}
     {id === 'legacy' && (
       <>
-        <ol>{['摸清现状', '备份，真恢复一遍', '先打通数据', '一块一块换'].map((step, i) => <li><span class="number pop" style={`--i:${i}`} aria-hidden="true">{i + 1}</span>{step}</li>)}</ol>
+        <ol>{legacy.steps.map((step, i) => <li><span class="number pop" style={`--i:${i}`} aria-hidden="true">{i + 1}</span>{step}</li>)}</ol>
         <ul>
-          <li class="done pop" style="--i:4"><Icon name="check" />对接<span class="sr-only">，已打通</span></li>
-          <li class="done pop" style="--i:5"><Icon name="check" />查询<span class="sr-only">，已换</span></li>
-          <li class="now">报表<span class="sr-only">，正在换</span></li>
-          <li>开单<span class="sr-only">，还没换</span></li>
+          <li class="done pop" style="--i:4"><Icon name="check" />{legacy.parts[0]![0]}<span class="sr-only">{legacy.parts[0]![1]}</span></li>
+          <li class="done pop" style="--i:5"><Icon name="check" />{legacy.parts[1]![0]}<span class="sr-only">{legacy.parts[1]![1]}</span></li>
+          <li class="now">{legacy.parts[2]![0]}<span class="sr-only">{legacy.parts[2]![1]}</span></li>
+          <li>{legacy.parts[3]![0]}<span class="sr-only">{legacy.parts[3]![1]}</span></li>
         </ul>
-        <p class="note"><span>先换边上的</span><span>核心的往后放，新旧并行核对</span></p>
+        <p class="note"><span>{legacy.note[0]}</span><span>{legacy.note[1]}</span></p>
       </>
     )}
     {id === 'rights' && (
       <>
-        <dl>{rights.map(([icon, name, question], i) => <div><span class="pop" style={`--i:${i}`}><Icon name={icon} /></span><dt>{name}</dt><dd>{question}</dd></div>)}</dl>
-        <p class="warn"><Icon name="alert" />没写明确的，按规定著作权归开发的一方</p>
+        <dl>{rights.rows.map(([icon, name, question], i) => <div><span class="pop" style={`--i:${i}`}><Icon name={icon} /></span><dt>{name}</dt><dd>{question}</dd></div>)}</dl>
+        <p class="warn"><Icon name="alert" />{rights.warn}</p>
       </>
     )}
     {id === 'accept' && (

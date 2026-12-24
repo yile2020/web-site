@@ -1,7 +1,9 @@
 ---
 /** 关于页的版式。文字在 src/content/pages/about.md */
+import { about as words } from '#data/pages';
+import { common, reachNames, reachOrder } from '#data/ui';
 import { getCollection, getEntry, render } from 'astro:content';
-import logo from '../../logo/horizontal/svg/horizontal-color.svg';
+import { logo } from '#data/brand';
 import { site } from '../../site.config';
 import Button from '../components/Button.astro';
 import ContactBand from '../components/ContactBand.astro';
@@ -20,20 +22,18 @@ const { title, pageTitle, description, heading, intro, company, naming, proof, r
 const { Content } = await render(entry);
 const services = await Promise.all(abilities.services.map(async ({ service, text }) => ({ ...(await getEntry(service)), text })));
 
-/** 十以内写成汉字 */
-const count = (n: number) => '零一二三四五六七八九十'[n] ?? ` ${n} `;
+const { count, facts: names } = words;
 const counts = { cases: count((await getCollection('cases')).length), scenarios: count((await getCollection('scenarios')).length) };
-const fill = (text: string) => text.replace(/\{\{(cases|scenarios)\}\}/g, (_, name: keyof typeof counts) => counts[name]).trim();
+const fill = (title: string) => title.replace(/\{\{(cases|scenarios)\}\}/g, (_, name: keyof typeof counts) => counts[name]).trim();
 
 const facts = [
-  { name: '公司全称', value: site.legalName },
-  { name: '简称', value: site.name },
-  { name: '英文名', value: site.englishName },
-  { name: '所在城市', value: company.city },
-  { name: '业务范围', value: company.scope },
+  { name: names.legalName, value: site.legalName, note: site.legalNote },
+  { name: names.name, value: site.name },
+  ...(site.name === site.englishName ? [] : [{ name: names.englishName, value: site.englishName }]),
+  { name: names.city, value: company.city },
+  { name: names.scope, value: company.scope },
 ];
-const reaches = [{ name: '电话', kind: 'phone' }, { name: '邮箱', kind: 'email' }] as const;
-const crumbs = [{ name: '首页', path: '/' }, { name: title, path: '/about/' }];
+const crumbs = [{ name: common.home, path: '/' }, { name: title, path: '/about/' }];
 ---
 <Base title={`${pageTitle} - ${site.name}`} {description} path="/about/" schema={[organization(), breadcrumbs(crumbs)]}>
   <div class="opening">
@@ -44,16 +44,16 @@ const crumbs = [{ name: '首页', path: '/' }, { name: title, path: '/about/' }]
           <h1><Phrase text={heading} /></h1>
           {intro.map((text) => <p>{text}</p>)}
           <div class="actions">
-            <Button href={href('/contact/')}>说说你的需求</Button>
-            <Button href={href('/projects/')} variant="plain">看项目案例</Button>
+            <Button href={href('/contact/')}>{common.tell}</Button>
+            <Button href={href('/projects/')} variant="plain">{words.projects}</Button>
           </div>
         </div>
         <section class="company">
-          <h2 class="sr-only">公司信息</h2>
+          <h2 class="sr-only">{words.company}</h2>
           <img src={logo.src} width={Math.round((44 * logo.width) / logo.height)} height="44" alt="" />
           <dl>
-            {facts.map(({ name, value }) => <div><dt>{name}</dt><dd>{value}</dd></div>)}
-            {reaches.map(({ name, kind }) => site.contact[kind] && <div><dt>{name}</dt><dd><Reach {kind} /></dd></div>)}
+            {facts.map(({ name, value, note }) => <div><dt>{name}</dt><dd>{value}{note && <small>{note}</small>}</dd></div>)}
+            {reachOrder.map((kind) => site.contact[kind] && <div><dt>{reachNames[kind]}</dt><dd><Reach {kind} /></dd></div>)}
           </dl>
           <p>{company.note}</p>
         </section>
@@ -75,13 +75,13 @@ const crumbs = [{ name: '首页', path: '/' }, { name: title, path: '/about/' }]
   <section class="section tint">
     <div class="wrap">
       <SectionHead title={roles.title} text={roles.text} />
-      <div class="names" aria-hidden="true"><span>我们负责</span><span>需要你</span></div>
+      <div class="names" aria-hidden="true"><span>{words.us}</span><span>{words.you}</span></div>
       <ol>
         {roles.steps.map(({ title, us, you }) => (
           <li>
             <h3>{title}</h3>
-            <p><b>我们负责</b>{us}</p>
-            <p><b>需要你</b>{you.split(/(待确认)/).map((part) => part === '待确认' ? <strong>{part}</strong> : part)}</p>
+            <p><b>{words.us}</b>{us}</p>
+            <p><b>{words.you}</b>{you.split(/(待确认)/).map((part) => part === '待确认' ? <strong>{part}</strong> : part)}</p>
           </li>
         ))}
       </ol>
@@ -133,6 +133,7 @@ const crumbs = [{ name: '首页', path: '/' }, { name: title, path: '/about/' }]
   .company dl div { display: grid; grid-template-columns: 5.2em 1fr; gap: 12px; padding-block: 11px; border-top: 1px solid #e6eef0; }
   .company dt { color: var(--muted); }
   .company dd { min-width: 0; font-weight: 500; }
+  .company small { display: block; color: var(--muted); font-size: 14px; font-weight: 400; }
   .company p { margin-top: 8px; padding-top: 14px; border-top: 1px solid #e6eef0; font-size: 14px; }
 
   .proof { display: grid; gap: 18px; }

@@ -36,3 +36,11 @@ SOFTWARE.
 ## GSAP
 
 首页动画用 [GSAP](https://gsap.com)，版权归 GreenSock / Webflow 所有，按 [GSAP 标准许可（Standard "no charge" license）](https://gsap.com/standard-license)使用。它可以免费商用，但不是 MIT。
+
+## Instrument Sans
+
+英文站的字体，来自 [Instrument Sans](https://github.com/Instrument/instrument-sans)，Copyright 2022 The Instrument Sans Project Authors，按 SIL Open Font License 1.1 使用，可以商用。许可全文在 `src/assets/fonts/instrument-sans-OFL.txt`。
+
+## Chakra Petch
+
+中英文 logo 里的拉丁字形来自 [Chakra Petch](https://github.com/cadsondemak/Chakra-Petch)，Copyright 2018 The Chakra Petch Project Authors，SIL Open Font License 1.1。logo 里已经转成路径，仓库里不放字体文件。

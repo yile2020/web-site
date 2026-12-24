@@ -1,0 +1,128 @@
+title: Residential community platform
+pageTitle: "Community platform: phone, store admin, video wall"
+description: "A community platform with a mini program for residents, an admin site for stores and a 3D video wall for managers. Covers slow phones, stretched pictures and permissions on each button."
+published: 2026-12-23
+updated: 2026-12-24
+order: 5
+services: [app, software]
+scenarios: [approval-flow]
+cover:
+  lines: [One community, three screens]
+  dark: true
+  text: Residents use their phones, stores use an admin site and managers watch a video wall in 3D. The project fixed lag on phones and a picture that stretched on different screens.
+  keywords: [Mini program, Store admin site, 3D video wall]
+heading: One community platform, from phone to video wall
+lead: "Three groups of people use this platform. Residents have a mini program, a small app common in China that opens inside a larger one. Stores have an admin site. Managers have a video wall that shows the community in 3D. Each screen had its own problems to solve. Core members of our team led the development."
+hard:
+  title: Three groups, three screens, three sets of problems
+  text: Get only one of them right, and the other two groups will still complain.
+  cards:
+    - rows:
+        - { name: Mini program, value: Residents are here, tone: ok }
+        - { name: Online store, value: A separate website, tone: gray }
+      title: The app and the store are two different things
+      text: The mini program and the online store were built separately. When a resident taps from one to the other, their information has to go with them.
+      point: One break in the middle, and they leave.
+    - rows:
+        - { name: First launch, value: Downloads everything, tone: warn }
+        - { name: Product list, value: Draws every item, tone: warn }
+      title: More content makes the phone lag
+      text: Each new feature made the download bigger. Long lists and images also loaded all at once, until scrolling got stuck.
+      point: Residents won’t blame their phone. They will blame your app.
+    - rows:
+        - { name: This screen, value: Looks right, tone: ok }
+        - { name: Another screen, value: Out of shape, tone: warn }
+      title: Move to another video wall and the picture warps
+      text: Video walls come in different resolutions. A picture set up on one can look squashed on the next, or show black bars.
+      point: Visitors often see this screen. It has to look right.
+    - rows:
+        - { name: Regular staff, value: Can see it, tone: warn }
+        - { name: Critical action, value: Can click it too, tone: warn }
+      title: Buttons are there for people who shouldn’t use them
+      text: Controlling who can open a page is not enough. On the same page, some people should only look and others may edit.
+      point: Lock the buttons, not just the front door.
+compare:
+  title: Start from the person, not the technology
+  text: Ask where they are standing, what screen they are using and what can go wrong for them.
+  common:
+    - The mini program and the store go their own ways
+    - Everything loads the moment you open it
+    - The video wall is built for one resolution
+    - Permissions stop at the page
+    - Old code stays as it is while it still runs
+  ours:
+    - The two are connected, and information passes between them
+    - What you need loads first, and the rest loads as you scroll
+    - The video wall adapts to different resolutions
+    - Permissions cover every button
+    - The store admin site moves to newer code in stages, so it is easier to change later
+methods:
+  text: They cover all three groups, the residents, the stores and the managers.
+  cards:
+    - rows:
+        - { name: Mini program, value: Sends the information, tone: ok }
+        - { name: Store page, value: Picks up from there, tone: ok }
+      title: The mini program and the store work together
+      text: The store’s web page opens inside the mini program and the two pass messages back and forth. Residents never have to leave.
+      point: To the resident, it is all one app.
+    - rows:
+        - { name: On screen, value: Loaded, tone: ok }
+        - { name: Further down, value: Not loaded yet, tone: gray }
+      title: Load only what people are looking at
+      text: The mini program is split into packages that download when needed. Long lists draw only the items on screen, and images load as you reach them.
+      point: The phone does a little at a time, so it stops lagging.
+    - rows:
+        - { name: Small screen, value: Looks right, tone: ok }
+        - { name: Extra-wide screen, value: Looks right, tone: ok }
+      title: The 3D picture keeps its shape
+      text: The video wall shows the community in 3D and is adapted to different resolutions.
+      point: A new screen does not mean building it again.
+    - rows:
+        - { name: View, value: Allowed, tone: ok }
+        - { name: Edit, value: No permission, tone: gray }
+      title: Permissions go down to the button
+      text: Each button has its own permission. People without it don’t see the button, so they can’t click it by mistake.
+      point: People see only the buttons they are allowed to use.
+flow:
+  title: A resident opens a product, from start to finish
+  text: Here is what happens after the first tap.
+  steps:
+    - title: The store opens
+      text: The phone downloads only the package the store needs.
+    - title: Information moves over
+      text: The mini program passes the store page what it needs to know.
+    - title: The list appears
+      text: Only the items on screen are drawn.
+    - title: The resident scrolls
+      text: Images load as they come into view.
+    - title: They carry on
+      text: All of it happens inside the mini program.
+questions:
+  - title: More people use your app now, and some say it is slow.
+    text: Check how big the download is, how many list items are drawn at once and whether all the images load together. The cause is usually one of the three.
+  - title: Your video wall looks fine in the office and warped on site.
+    text: Before any work starts, ask for the size and resolution of the screens on site. Then adapt the picture to each one.
+  - title: Your system only knows “can open” and “can’t open”.
+    text: Start with the few buttons that matter most, such as edit, export and delete.
+delivered:
+  text: Development was led by core members of our team.
+  items:
+    - title: A mini program for residents
+      text: It is connected to the online store, and the lag from long lists and images was dealt with.
+    - title: An admin site for stores
+      text: Its old code was replaced in stages, so adding features is easier.
+    - title: A 3D video wall
+      text: It adapts to different resolutions.
+    - title: Button-level permissions
+      text: On the same page, different people can do different things.
+idea:
+  title: Today, an AI agent could take the repair requests
+  text: A resident writes “the hallway light is out”. The agent asks where, then drafts a repair request. The property manager confirms before anyone is sent, and the resident is told how it is going.
+  window: Hallway light is out
+  rows:
+    - { name: Location, value: Confirmed, tone: ok }
+    - { name: Repair request, value: Drafted by AI, tone: ok }
+    - { name: Send someone, value: After manager confirms, tone: warn }
+closing:
+  title: How many kinds of people use your system?
+  text: Tell us who they are, what device they use and what they complain about. We will tell you what we would fix first.

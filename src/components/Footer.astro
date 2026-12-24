@@ -1,7 +1,8 @@
 ---
-import logo from '../../logo/horizontal/svg/horizontal-on-dark.svg';
+import { logoOnDark as logo } from '#data/brand';
 import { site } from '../../site.config';
-import { footer } from '../data/footer';
+import { footer } from '#data/footer';
+import { footerText, reachOrder } from '#data/ui';
 import { href } from '../lib/url';
 import Reach from './Reach.astro';
 ---
@@ -9,10 +10,9 @@ import Reach from './Reach.astro';
   <div class="wrap">
     <div class="cols">
       <div class="brand">
-        <img src={logo.src} width={Math.round((40 * logo.width) / logo.height)} height="40" alt="宇宙启航" loading="lazy" />
-        <p>在深圳做 AI 应用、软件定制、系统集成和数据处理。</p>
-        <Reach kind="phone" />
-        <Reach kind="email" />
+        <img src={logo.src} width={Math.round((40 * logo.width) / logo.height)} height="40" alt={footerText.logoAlt} loading="lazy" />
+        <p>{footerText.about}</p>
+        {reachOrder.map((kind) => <Reach {kind} />)}
       </div>
       {footer.map(({ title, path, links }) => (
         <nav aria-label={title}>
@@ -22,9 +22,9 @@ import Reach from './Reach.astro';
       ))}
     </div>
     <p class="legal">
-      <span>© 2026 {site.legalName}　保留所有权利</span>
-      <a href={href('/copyright/')}>版权声明</a>
-      <a href={href('/privacy/')}>隐私政策</a>
+      <span>© 2026 {site.legalName}{site.legalNote ? ` ${site.legalNote} ` : '　'}{footerText.rights}</span>
+      <a href={href('/copyright/')}>{footerText.copyright}</a>
+      <a href={href('/privacy/')}>{footerText.privacy}</a>
       {site.icp && <a href="https://beian.miit.gov.cn/">{site.icp}</a>}
     </p>
   </div>

@@ -1,4 +1,6 @@
 ---
+import { home } from '#data/home';
+import { common } from '#data/ui';
 import AgentFlow from '../components/AgentFlow.astro';
 import Backdrop from '../components/Backdrop.astro';
 import Button from '../components/Button.astro';
@@ -13,17 +15,18 @@ import SectionHead from '../components/SectionHead.astro';
 import ServiceCards from '../components/ServiceCards.astro';
 import Situations from '../components/Situations.astro';
 import Base from '../layouts/Base.astro';
+import { lang } from '../../site.config';
 import { getScenarios } from '../lib/content';
 import { organization } from '../lib/schema';
 import { href } from '../lib/url';
 
 // 第一个占整行，后面每行两个
 const scenarios = (await getScenarios()).slice(0, 5);
-const words = ['AI 应用', '软件定制', '系统集成', '数据处理'];
+const { h1, words } = home;
 ---
 <Base
-  title="宇宙启航 - 深圳 AI 应用、软件定制、系统集成与数据处理"
-  description="深圳市宇宙启航科技有限公司（简称宇宙启航）做 AI 应用、软件定制、系统集成和数据处理。需求明确就按需求开发，还没想清楚就从梳理问题开始。"
+  title={home.title}
+  description={home.description}
   path="/"
   schema={[organization()]}
 >
@@ -31,22 +34,22 @@ const words = ['AI 应用', '软件定制', '系统集成', '数据处理'];
     <Backdrop flowing />
     <div class="wrap">
       <h1>
-        <span class="first">把业务问题，<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M34 4C50 14 56 27 55 40Q46 46 34 47Z" fill="#007A70"></path><path d="M27 17C17 26 10 36 7 46Q17 49 27 47Z" fill="#22DDCB"></path></svg></span><span class="second"><span>做成真正</span><span>用起来的系统</span></span>
+        <span class="first">{h1.first}<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M34 4C50 14 56 27 55 40Q46 46 34 47Z" fill="#007A70"></path><path d="M27 17C17 26 10 36 7 46Q17 49 27 47Z" fill="#22DDCB"></path></svg></span><span class="second"><span>{h1.second[0]}</span>{lang !== 'zh' && ' '}<span>{h1.second[1]}</span></span>
       </h1>
       <ul class="words">{words.map((word, i) => <li style={`--i:${i}`}>{word}</li>)}</ul>
-      <p class="lead">AI 应用、软件定制、系统集成、数据处理都能做。需求明确就按需求开发，还没想清楚就从梳理问题开始一起做。</p>
+      <p class="lead">{home.lead}</p>
       <div class="actions">
-        <Button href={href('/contact/')}>说说你的需求</Button>
-        <Button href="#services" variant="plain">看看能做什么</Button>
+        <Button href={href('/contact/')}>{common.tell}</Button>
+        <Button href="#services" variant="plain">{home.look}</Button>
       </div>
     </div>
   </div>
 
   <section class="section" id="services">
     <div class="wrap">
-      <SectionHead title="我们能做什么" text="从一个业务问题，到一套有人在用的系统。" />
+      <SectionHead title={home.services.title} text={home.services.text} />
       <ServiceCards />
-      <p class="after">能做的不限于这些。拿不准的，<a href={href('/contact/')}>欢迎先聊</a>。</p>
+      <p class="after">{home.services.after[0]}<a href={href('/contact/')}>{home.services.after[1]}</a>{home.services.after[2]}</p>
     </div>
   </section>
 
@@ -57,16 +60,16 @@ const words = ['AI 应用', '软件定制', '系统集成', '数据处理'];
   <section class="section source">
     <div class="wrap">
       <OpenSource />
-      <p class="after">由我们团队核心成员主导开发的，还有几个：<a class="arrow" href={href('/projects/')}>看项目案例</a></p>
+      <p class="after">{home.cases.text}<a class="arrow" href={href('/projects/')}>{home.cases.link}</a></p>
       <LabsEntry />
     </div>
   </section>
 
   <section class="section scenarios">
     <div class="wrap">
-      <SectionHead title="几个常见问题，会怎么解决" text="客户常碰到的困境，和我们的解决办法。客户系统不便公开，画面为演示。" />
+      <SectionHead title={home.scenarios.title} text={home.scenarios.text} />
       <div class="scenario-grid">{scenarios.map((scenario, i) => <ScenarioCard {scenario} large={i === 0} />)}</div>
-      <p class="after"><a class="arrow" href={href('/scenarios/')}>看每个方案怎么做、怎么验收</a></p>
+      <p class="after"><a class="arrow" href={href('/scenarios/')}>{home.scenarios.link}</a></p>
     </div>
   </section>
 
@@ -74,24 +77,24 @@ const words = ['AI 应用', '软件定制', '系统集成', '数据处理'];
 
   <section class="section tint">
     <div class="wrap">
-      <SectionHead title="你现在是哪种情况" text="起点不同，合作方式也不同。远程还是上门，按项目定。" />
+      <SectionHead title={home.situations.title} text={home.situations.text} />
       <Situations />
-      <p class="after"><a class="arrow" href={href('/cooperation/')}>看每种情况怎么合作</a></p>
+      <p class="after"><a class="arrow" href={href('/cooperation/')}>{home.situations.link}</a></p>
     </div>
   </section>
 
   <section class="section">
     <div class="wrap">
-      <SectionHead title="怎么合作" text="每一步做什么、看什么结果，事先说清楚。" />
+      <SectionHead title={home.process.title} text={home.process.text} />
       <Process />
     </div>
   </section>
 
   <section class="section faq">
     <div class="wrap">
-      <SectionHead title="常见问答" text="公司规则还没定的，标了「规则待确认」。" />
+      <SectionHead title={home.faq.title} text={home.faq.text} />
       <Faq homeOnly />
-      <p class="after"><a class="arrow" href={href('/faq/')}>看全部问答</a></p>
+      <p class="after"><a class="arrow" href={href('/faq/')}>{home.faq.link}</a></p>
     </div>
   </section>
 

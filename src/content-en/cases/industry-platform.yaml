@@ -1,0 +1,127 @@
+title: Circular economy platform
+pageTitle: "One front door for 8 business systems"
+description: "Eight business systems for the circular economy, including warehouse, customers and production, behind one entrance. Shared parts are built once and each system stays separate."
+published: 2026-12-23
+updated: 2026-12-24
+order: 4
+services: [integration, software, legacy]
+scenarios: [multi-system, legacy-system, inventory]
+cover:
+  lines: [Eight systems, one front door]
+  text: Warehouse, customers, production and five more business systems now sit behind one entrance. Common parts are built once, so a fix in one place reaches all of them.
+  keywords: [Micro-frontends, Shared components, Warehouse, Production]
+heading: Eight business systems now share one front door
+lead: This platform serves the circular economy, the business of reusing and recycling materials. Eight systems, including warehouse, customers and production, share one entrance. Each is still developed separately, and the parts they have in common are built once. Core members of our team led the development.
+hard:
+  title: Every system you add makes the others harder to run
+  text: Each one is manageable alone. The trouble starts when people need all of them.
+  cards:
+    - rows:
+        - { name: Check stock, value: System A, tone: gray }
+        - { name: Check a customer, value: System B, tone: gray }
+      title: One job takes several systems
+      text: The warehouse has one web address, customers another, production a third. Staff jump between them, and new people first have to learn where everything is.
+      point: Systems are split by department. The work is not.
+    - rows:
+        - { name: Warehouse picker, value: Built once, tone: gray }
+        - { name: Customer picker, value: Built again, tone: gray }
+      title: The same part gets built again and again
+      text: Every system needs tables, filters and pickers. When each team makes its own, they all look different, and one change has to be made in many places.
+      point: You pay for the copies twice, once to build them and again to maintain them.
+    - rows:
+        - { name: To change, value: One small thing }
+        - { name: Might break, value: The whole page, tone: warn }
+      title: One huge component everyone is afraid to touch
+      text: All the business logic is piled into one place. Change a field, and you can’t tell what else will move.
+      point: It can be changed. Nobody can say what happens next.
+    - rows:
+        - { name: This page needs, value: A few parts, tone: ok }
+        - { name: It downloads, value: The full set, tone: warn }
+      title: The first page takes too long to open
+      text: A page uses only a few components but downloads the whole library, so the first screen is slow to appear.
+      point: People are waiting for things they will never use.
+compare:
+  title: One entrance, and the systems stay separate
+  text: You don’t have to merge eight systems into a giant one to make them feel like one.
+  common:
+    - Every system has its own web address
+    - Each team writes its own common parts
+    - Business logic is piled into one big component
+    - The full component library downloads at once
+    - Know-how lives in the heads of long-time staff
+  ours:
+    - One entrance, then you choose a system
+    - 15+ business components shared by all eight systems
+    - Logic is split by business task, with the general parts pulled out
+    - Only the parts a page uses are loaded
+    - 20+ written guides that new people can follow
+methods:
+  text: First make one entrance. Then bring the repeated work into one place.
+  cards:
+    - rows:
+        - { name: Entrance, value: "1", tone: ok }
+        - { name: Systems inside, value: "8", tone: ok }
+      title: One entrance holds eight systems
+      text: Each system plugs into the same platform, an approach developers call micro-frontends. The code is managed in one place, but the systems stay apart.
+      point: Users see one platform. Each team looks after its own part.
+    - rows:
+        - { name: Fix it once, value: Shared component, tone: ok }
+        - { name: Who gets it, value: All 8 systems, tone: ok }
+      title: Common parts are built once
+      text: More than 15 core business components were pulled out for everyone to use. They look the same everywhere, and a bug no longer has to be fixed eight times.
+      point: You write less code now and maintain less of it later.
+    - rows:
+        - { name: Before, value: One big component, tone: gray }
+        - { name: Now, value: Split by business task, tone: ok }
+      title: The big component was split up
+      text: The tangled logic was separated by business task. General parts were set aside so other pages can use them too.
+      point: To change one part, you only read that part.
+    - rows:
+        - { name: Parts in use, value: Loaded, tone: ok }
+        - { name: Everything else, value: Not downloaded, tone: gray }
+      title: Pages download only what they use
+      text: Interface components are now loaded as needed and the unused ones are gone. That fixed the slow first screen.
+      point: There is less to wait for.
+flow:
+  title: Using two systems, from start to finish
+  text: "The example: check the warehouse, then a customer."
+  steps:
+    - title: Open the platform
+      text: There is only one entrance.
+    - title: Choose the warehouse
+      text: The platform loads that system and no other.
+    - title: The page appears
+      text: Only the components it uses are downloaded.
+    - title: Switch to customers
+      text: You stay on the same platform.
+    - title: It works the same way
+      text: Both use the same components, so there is nothing new to learn.
+questions:
+  - title: Your staff jump between several systems all day.
+    text: Build one entrance and connect them to it first. The systems themselves can stay as they are, and you change them one at a time.
+  - title: Your systems look as if different companies made them.
+    text: Start with the tables, filters and pickers everyone uses. You will see the difference quickly.
+  - title: Your old system gets slower with every change, and you don’t want to rewrite it all.
+    text: Take it apart one business task at a time. Split one off, test it, then move to the next. The business keeps running.
+delivered:
+  text: Development was led by core members of our team.
+  items:
+    - title: One business platform
+      text: Eight systems, including warehouse, customers and production, open from the same entrance.
+    - title: A shared component library
+      text: 15+ core business components that every system can use as they are.
+    - title: A lighter first screen
+      text: Components load as needed, and the unused ones were removed.
+    - title: 20+ technical guides
+      text: They are published as a documentation site, so new people can find answers themselves.
+idea:
+  title: Today, an AI agent could check all the systems for you
+  text: An employee asks where a customer’s order is. The agent uses that person’s own access to check customers, production and the warehouse, then gives the answer and its sources. If that person can’t open a system, the agent says so.
+  window: Where is this order?
+  rows:
+    - { name: Customer system, value: Checked, tone: ok }
+    - { name: Production system, value: Checked, tone: ok }
+    - { name: Warehouse system, value: "No access, not checked", tone: warn }
+closing:
+  title: Too many systems? You may not have to start over
+  text: List the systems you have and the two your people switch between most. We will tell you where we would start.

@@ -1,28 +1,23 @@
 ---
 /** 每篇案例的界面示意，列表页的封面和详情页的首屏都用。用 HTML 和 SVG 画，不是系统截图。
     按案例文件名对应，加案例时在这里补一张 */
-import type { Row } from '../content.config';
+import { caseScreens } from '#data/widgets';
 import MiniRows from './MiniRows.astro';
 import MiniWindow from './MiniWindow.astro';
 
 interface Props { id: string; cover?: boolean }
 const { id, cover = false } = Astro.props;
 const big = !cover;
+const { agent, power, essay, platform, community } = caseScreens;
 
-const agentRows: Row[] = [
-  { name: '要做的事', value: '更换部门负责人' },
-  { name: '将要改什么', value: '测试部：王工 → 李工' },
-  { name: '以谁的身份', value: '当前登录的人' },
-  { name: '确认链接', value: '5 分钟内有效，只能用一次' },
-];
 ---
 {id === 'ai-agent' && (
-  <MiniWindow title="AI 准备修改数据" badge="等你确认" tone="warn" rows={agentRows} buttons={['确认执行']} big>
-    <small slot="hint">不确认就不会执行</small>
+  <MiniWindow title={agent.title} badge={agent.badge} tone="warn" rows={agent.rows} buttons={[agent.button]} big>
+    <small slot="hint">{agent.hint}</small>
   </MiniWindow>
 )}
 {id === 'power-market' && (
-  <MiniWindow title="变电站接线图" badge={cover ? '可编辑' : '大模型已排好'} buttons={cover ? undefined : ['重新排', '手动调整']} {big}>
+  <MiniWindow title={power.title} badge={cover ? power.cover : power.badge} buttons={cover ? undefined : power.buttons} {big}>
     <svg viewBox="0 0 240 150" fill="none" stroke="#0a2540" stroke-width="1.6" aria-hidden="true">
       <path d="M10 28h220M10 88h220" stroke="#00afa0" stroke-width="4" />
       <path d="M45 28v14M45 58v30M120 28v14M120 58v30M195 28v14M195 58v30M80 88v20M160 88v20M80 130v14M160 130v14" />
@@ -34,22 +29,22 @@ const agentRows: Row[] = [
   </MiniWindow>
 )}
 {id === 'essay' && (
-  <MiniWindow title={cover ? '作文测评' : '联考统计'} badge={cover ? '已完成' : '已提前汇总'} buttons={cover ? undefined : ['看单篇', '看全体']} {big}>
-    {cover ? <p class="lines"><i style="width:92%"></i><i style="width:78%" class="key"></i><i style="width:86%"></i><i style="width:60%"></i></p> : <MiniRows rows={[{ name: '参加人数', value: '上万人' }]} />}
-    <ul class="bars">{[['内容', 62], ['结构', 48], ['语言', 55]].map(([name, width]) => <li>{name}<i style={`width:${width}%`}></i></li>)}</ul>
+  <MiniWindow title={cover ? essay.cover[0] : essay.title} badge={cover ? essay.cover[1] : essay.badge} buttons={cover ? undefined : essay.buttons} {big}>
+    {cover ? <p class="lines"><i style="width:92%"></i><i style="width:78%" class="key"></i><i style="width:86%"></i><i style="width:60%"></i></p> : <MiniRows rows={[essay.people]} />}
+    <ul class="bars">{essay.bars.map((name, i) => <li>{name}<i style={`width:${[62, 48, 55][i]}%`}></i></li>)}</ul>
   </MiniWindow>
 )}
 {id === 'industry-platform' && (
-  <MiniWindow title="业务平台" badge="8 个系统" tone="gray" {big}>
+  <MiniWindow title={platform.title} badge={platform.badge} tone="gray" {big}>
     <ul class:list={['systems', { narrow: cover }]}>
-      {['仓储', '客户', '生产'].map((name, i) => <li class:list={['mini-button', { on: i === 0 }]}>{name}</li>)}
+      {platform.systems.map((name, i) => <li class:list={['mini-button', { on: i === 0 }]}>{name}</li>)}
       {Array.from({ length: 5 }, () => <li class="mini-button" aria-hidden="true"><i></i></li>)}
     </ul>
-    {!cover && <MiniRows rows={[{ name: '当前打开', value: '仓储' }, { name: '共用组件', value: '15 个以上', tone: 'ok' }]} />}
+    {!cover && <MiniRows rows={[platform.open, { ...platform.shared, tone: 'ok' }]} />}
   </MiniWindow>
 )}
 {id === 'smart-community' && (
-  <MiniWindow title="社区总览" badge="三维" {big}>
+  <MiniWindow title={community.title} badge={community.badge} {big}>
     <svg viewBox="0 0 240 150" aria-hidden="true">
       <path d="M20 118l100-44 100 44-100 32z" fill="#e3f3f1" />
       <g stroke="#fff" stroke-width=".8">

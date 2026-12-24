@@ -1,4 +1,5 @@
 ---
+import { projects as text } from '#data/pages';
 import Button from '../../components/Button.astro';
 import CaseScreen from '../../components/CaseScreen.astro';
 import Inner from '../../layouts/Inner.astro';
@@ -9,10 +10,10 @@ const cases = await getCases();
 const projects = await getProjects();
 ---
 <Inner
-  title="项目案例"
-  pageTitle="项目案例：智能体、电力、教育、产业平台、智慧社区"
-  description="五个由宇宙启航团队核心成员主导开发的项目案例：智能体进后台、电力仿真接线图、作文测评、8 个系统统一入口、智慧社区。讲清哪里难、怎么解决、交付了什么。"
-  lead="由我们团队核心成员主导开发。每个案例都讲清楚：原来哪里难，怎么解决，交付了什么。"
+  title={text.title}
+  pageTitle={text.pageTitle}
+  description={text.description}
+  lead={text.lead}
   path="/projects/"
   contact={false}
 >
@@ -32,7 +33,7 @@ const projects = await getProjects();
         </li>
       ))}
     </ul>
-    <p class="note">封面为界面示意，不是系统截图</p>
+    <p class="note">{text.covers}</p>
 
     {projects.map(({ id, data }) => (
       <div class="card open">
@@ -41,16 +42,16 @@ const projects = await getProjects();
           <h2><a class="cover" href={href(`/projects/${id}/`)}>{data.title}</a></h2>
           <p>{data.summary}</p>
         </div>
-        <span class="arrow" aria-hidden="true">看做到了哪一步</span>
+        <span class="arrow" aria-hidden="true">{text.source}</span>
       </div>
     ))}
   </div>
 
   <section class="section closing">
     <div class="wrap">
-      <h2>没找到和你一样的？</h2>
-      <p>行业不同没关系。说说你现在怎么做、哪里费时间，我们告诉你哪些做法能用上。</p>
-      <Button href={href('/contact/')}>说说你的情况</Button>
+      <h2>{text.closing.title}</h2>
+      <p>{text.closing.text}</p>
+      <Button href={href('/contact/')}>{text.closing.button}</Button>
     </div>
   </section>
 </Inner>

@@ -1,0 +1,117 @@
+title: Power market simulation
+pageTitle: "Power market simulation: AI drafts grid diagrams"
+description: "A power market simulation platform where a large language model drafts the substation diagram by the industry’s rules, engineers edit it, and results go straight into charts."
+published: 2026-12-23
+updated: 2026-12-24
+order: 2
+services: [ai, data]
+scenarios: [report-automation]
+cover:
+  lines: [Grid diagrams, drafted by AI]
+  text: Simulation results become substation diagrams that engineers can read and edit. A large language model does the first layout by the industry’s rules, and the diagram stays smooth with hundreds of nodes.
+  keywords: [AI layout, Diagram editor, Data dashboard]
+heading: AI drafts the substation diagram, engineers finish it
+lead: A simulation gives you numbers. Engineers need a picture. This platform turns the results into substation wiring diagrams with hundreds of nodes. A large language model lays them out by the rules of the power industry, and people adjust from there. Core members of our team led the development.
+hard:
+  title: A correct diagram can still be hard to read
+  text: The platform had to show calculation results, wiring diagrams and market bids side by side. Four things made that difficult.
+  cards:
+    - rows:
+        - { name: Crossed lines, value: None, tone: ok }
+        - { name: Looks hand-drawn, value: No, tone: warn }
+      title: The automatic layout looks wrong
+      text: General layout software knows nothing about electricity. It doesn’t know that a busbar, the thick line that equipment connects to, should be horizontal, or which equipment goes above it.
+      point: Nothing is incorrect, but the engineer has to hunt for everything.
+    - rows:
+        - { name: Nodes per diagram, value: 500 to 600 }
+        - { name: Move one device, value: Redraws everything, tone: warn }
+      title: Large diagrams lag when you drag
+      text: A main wiring diagram has 500 to 600 nodes. If every small move redraws all of it, the screen can’t keep up with your hand.
+      point: A diagram you can see but not move is no use.
+    - rows:
+        - { name: Power flow, value: One format, tone: gray }
+        - { name: Security analysis, value: Another format, tone: gray }
+      title: You can’t read the results as they come out
+      text: The calculation engine produces raw data. It has to be cleaned and put on the same time intervals before it can go into a chart or a table.
+      point: If nobody does that step, the results just sit in a file.
+    - rows:
+        - { name: Open tables, value: More and more }
+        - { name: Browser memory, value: Keeps climbing, tone: warn }
+      title: The more tables you open, the slower it gets
+      text: Market bids run to more than 10,000 rows. Switch between a few big tables and memory only goes up, so the page keeps slowing down.
+      point: The amount of data is fine. The tables you left were never cleaned up.
+compare:
+  title: Give the model the rules, then let it draw
+  text: The model does not replace the engineer. It does the first draft.
+  common:
+    - General software does a layout, then people move things one by one
+    - One change redraws the whole diagram
+    - Results are exported and opened in another tool
+    - Every table you switch to takes up more memory
+  ours:
+    - The model follows the industry’s rules, and people only adjust
+    - Only what changed is updated, and what is off screen waits
+    - Results are cleaned, put on the same time intervals and sent straight to charts and tables
+    - Table state is kept in one place, so you pick up where you left off
+methods:
+  text: The model is only one of the four. The other three matter just as much.
+  cards:
+    - rows:
+        - { name: Busbar, value: Always horizontal, tone: ok }
+        - { name: 11 device types, value: Set above/below order, tone: ok }
+      title: Rules first, then the model
+      text: Busbars stay horizontal, and 11 types of equipment have set positions relative to each other. The model is told these rules before it lays anything out.
+      point: The draft follows the conventions engineers expect.
+    - rows:
+        - { name: The model, value: First draft, tone: ok }
+        - { name: The engineer, value: Final version, tone: ok }
+      title: You can keep editing the draft
+      text: The layout is not a fixed picture. The editor supports 11 types of equipment, and you fix what looks wrong right on the diagram.
+      point: AI starts it. A person finishes it.
+    - rows:
+        - { name: Changed, value: Updated, tone: ok }
+        - { name: Off screen, value: Not drawn yet, tone: gray }
+      title: Only draw what you can see
+      text: When something changes, only that part is updated. Equipment outside the screen is drawn when you move to it.
+      point: Moving one device no longer redraws everything.
+    - rows:
+        - { name: Each role, value: Sees its own functions, tone: ok }
+        - { name: The server, value: Checks every request, tone: ok }
+      title: The server decides who can see and edit
+      text: Access to results, market rules and bids depends on your role. The check happens on the server, in one place.
+      point: If the screen won’t show it to you, the server won’t send it to you either.
+flow:
+  title: From raw result to clear picture
+  text: Five steps, starting with the calculation engine and ending with the engineer.
+  steps:
+    - title: The engine finishes
+      text: It produces raw results for power flow and for static security analysis, which checks whether the grid copes if one part fails.
+    - title: The data is cleaned
+      text: It is put on the same time intervals and into a usable format.
+    - title: The model draws
+      text: It lays out the wiring diagram by the industry’s rules.
+    - title: An engineer adjusts
+      text: Anything in the wrong place is moved right on the diagram.
+    - title: Read it with the data
+      text: The diagram and the dashboard sit together, so you can compare.
+questions:
+  - title: Someone on your team arranges drawings, flowcharts or network maps by hand.
+    text: Write down how your industry draws them. The model does a first version by those rules, and people fix only what is wrong.
+  - title: You have specialist calculation software, but have to export the results to look at them.
+    text: Keep the engine you have. Add a layer around it that cleans up the results and displays them.
+  - title: You want to use a large language model, but worry it will make things up.
+    text: Start with a job that has clear rules, where mistakes are easy to see and quick to fix. Laying out diagrams is one of those jobs.
+delivered:
+  text: Development was led by core members of our team.
+  items:
+    - title: An editable wiring diagram
+      text: It covers 11 types of equipment. The model does the first draft, and people edit it on the diagram.
+    - title: A connection to the calculation engine
+      text: The server prepares the power flow and static security results before the page shows them.
+    - title: A market data dashboard
+      text: Tables hold more than 10,000 rows of bids, and switching between them no longer slows the page down.
+    - title: Configurable rules and permissions
+      text: Market rules can be set in the system, and each role has its own view and its own actions.
+closing:
+  title: AI could do the first draft of your drawings too
+  text: Tell us how you draw them now and which step takes the time. We will tell you whether a language model suits the job.

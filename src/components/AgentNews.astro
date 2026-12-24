@@ -1,34 +1,13 @@
 ---
-/** 智能体服务页：今年的三件事。日期和说法都按来源页核对过，改动时要重新打开原文对一遍 */
+/** 智能体服务页：今年的几件事，内容在 data/widgets.ts */
+import { agentNews } from '#data/widgets';
 import SectionHead from './SectionHead.astro';
 
-const news = [
-  {
-    date: '2026-05-08', day: '2026 年 5 月 8 日',
-    title: '国家给智能体立了规矩',
-    text: '国家网信办、国家发展改革委、工业和信息化部联合印发实施意见，要求确保用户对智能体自主决策「享有知情权和最终决策权」，智能体执行操作「不得超出用户授权范围」。',
-    label: '我们的做法', point: '用登录人的权限做事，改数据由本人确认，全程留记录。',
-    link: { name: '《智能体规范应用与创新发展实施意见》全文', url: 'https://www.cac.gov.cn/2026-05/08/c_1779979789523320.htm' },
-  },
-  {
-    date: '2026-07-28', day: '2026 年 7 月 28 日',
-    title: '连接系统的协议出了新版',
-    text: 'MCP 是让 AI 连接其他系统的公开协议。新版取消了会话，每次请求都能单独处理，并加强了授权。',
-    label: '对你的好处', point: '业务系统按公开协议接一次，以后换模型、换 AI 工具，不用从头再接。',
-    link: { name: 'MCP 官方说明（英文）', url: 'https://blog.modelcontextprotocol.io/posts/2026-07-28/' },
-  },
-  {
-    date: '2026-10-22', day: '2026 年 10 月 22 日',
-    title: '「技能」成了公共标准',
-    text: 'Agent Skills 把一件事的做法写成文件，让智能体照着做。这个标准已交给 Linux 基金会旗下的 Agentic AI 基金会管理。',
-    label: '对你的好处', point: '老员工的办事步骤可以写成技能，归公司所有，不绑定某一家 AI。',
-    link: { name: '基金会公告（英文）', url: 'https://aaif.io/blog/agent-skills-sharing-team-expertise-across-ai-agents' },
-  },
-];
+const { title, text, news } = agentNews;
 ---
 <section class="section tint">
   <div class="wrap">
-    <SectionHead title="今年，智能体有了规矩和标准" text="这三件事，决定了现在做智能体该怎么做。" />
+    <SectionHead {title} {text} />
     <ul class="news">
       {news.map(({ date, day, title, text, label, point, link }) => (
         <li class="rise">

@@ -1,4 +1,5 @@
 ---
+import { related, services as text } from '#data/pages';
 import { render, type CollectionEntry } from 'astro:content';
 import AgentJobs from '../../components/AgentJobs.astro';
 import AgentNews from '../../components/AgentNews.astro';
@@ -25,11 +26,11 @@ const links = (await getScenarios())
   description={data.description}
   lead={data.summary}
   {path}
-  parents={[{ name: '服务', path: '/services/' }]}
+  parents={[{ name: text.title, path: '/services/' }]}
   schema={[service(data.title, data.description, path)]}
 >
   {id === 'ai' && <AgentJobs />}
-  <Split related={[{ heading: '相关场景', links }, { heading: '相关项目案例', links: await caseLinks('services', id) }]}>
+  <Split related={[{ heading: related.scenarios, links }, { heading: related.cases, links: await caseLinks('services', id) }]}>
     <div class="prose"><Content /></div>
   </Split>
   {id === 'ai' && <AgentNews />}

@@ -1,4 +1,5 @@
 ---
+import { common } from '#data/ui';
 import { getCollection, render } from 'astro:content';
 interface Props {
   /** 只放首页的几条 */
@@ -17,7 +18,7 @@ const items = await Promise.all(entries.map(async (entry) => ({ id: entry.id, ..
 <div class="faq-list">
   {items.map(({ id, question, pending, Content }, i) => (
     <details {id} open={i === 0}>
-      <summary><h3>{question}</h3>{pending && <span class="tag">规则待确认</span>}</summary>
+      <summary><h3>{question}</h3>{pending && <span class="tag">{common.pending}</span>}</summary>
       <div class="prose"><Content /></div>
     </details>
   ))}

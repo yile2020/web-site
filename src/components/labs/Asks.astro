@@ -1,0 +1,21 @@
+---
+/** 你可能会问。中英文页共用，文字在 content/labs/ */
+import { labs as words } from '#data/pages';
+import type { CollectionEntry } from 'astro:content';
+import { href } from '../../lib/url';
+interface Props { asks: CollectionEntry<'labs'>['data']['asks'] }
+const { asks } = Astro.props;
+---
+<h2 id="asks-title">{words.asks}</h2>
+<ul>{asks.map(({ question, answer, link }) => <li><h3>{question}</h3><div><p>{answer}</p><a class="arrow" href={href(link.path)} data-moment={link.moment}>{link.text}</a></div></li>)}</ul>
+
+<style>
+  h2 { font-size: clamp(26px, 2.8vw, 36px); }
+  ul { margin-top: 24px; padding: 0; list-style: none; }
+  li { display: grid; gap: 6px 40px; padding-block: 22px 14px; border-top: 1px solid #cddcdf; }
+  li:last-child { border-bottom: 1px solid #cddcdf; }
+  h3 { font-size: clamp(19px, 2vw, 24px); }
+  p { max-width: 40em; font-size: 17px; line-height: 1.75; }
+  a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; text-decoration: none; }
+  @media (min-width: 900px) { li { grid-template-columns: 1fr 1.7fr; padding-block: 26px 16px; } }
+</style>

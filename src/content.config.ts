@@ -90,11 +90,11 @@ const projects = defineCollection({
   }),
 });
 
-/** 示意图里的一行：名称和值。tone 给值加底色：ok 正常，warn 有问题或要人处理，gray 其他；不写就是普通文字 */
+/** 小图里的一行：名称和值。tone 给值加底色：ok 正常，warn 有问题或要人处理，gray 其他；不写就是普通文字 */
 const row = z.object({ name: z.string(), value: z.string(), tone: z.enum(['ok', 'warn', 'gray']).optional() });
 export type Row = z.infer<typeof row>;
 const item = z.object({ title: z.string(), text: z.string() });
-/** 带小示意图的卡片，point 是末尾那句重点 */
+/** 带小图的卡片，point 是末尾那句重点 */
 const pointCard = item.extend({ rows: z.array(row).min(2), point: z.string() });
 
 /** 项目案例：由团队核心成员主导开发。五篇共用 layouts/Case.astro 的版式，这里只写文字。
@@ -139,23 +139,22 @@ const cases = defineCollection({
   }),
 });
 
-/** 实验室：我们自己在试的东西，不是客户项目，也不是现成产品。
-    还没做的只能写成打算，不写日期、准确率、效果数字和客户 */
-export const labStatus = lang === 'zh' ? (['筹备中', '实验中', '已有结果', '已停止'] as const) : (['Planned', 'Running', 'Results in', 'Stopped'] as const);
+/** 实验室：我们重点投入的产品和技术。不写日期、准确率、效果数字和客户 */
 const labs = defineCollection({
   loader: md('labs'),
   schema: base.extend({
     /** 浏览器标题，写客户会搜的词 */
     pageTitle: z.string().optional(),
     order: z.number(),
-    status: z.enum(labStatus),
     /** 详情页的导语，一句话说清是什么 */
     lead: z.string(),
     /** 列表页那块大的主展示和首页入口用的一句话 */
     summary: z.string(),
-    /** what、why、method 只有通用版式用，「业务本体」的中文页有自己的演示，不写 */
+    /** 列表卡片右边那几条 */
+    points: z.array(z.string()).min(1),
+    /** what、why 只有通用版式用，「业务本体」的中文页有自己的演示，不写 */
     what: item.optional(),
-    /** rows 是旁边的小示意图，point 是示意图下面那句 */
+    /** rows 是旁边小图里的几行，point 是图下面那句 */
     why: item.extend({ rows: z.array(row).min(2), point: z.string() }).optional(),
     /** 讲解动画，画面和动作按文件名对应，和场景页一样；不写就没有 */
     story: z.object({
@@ -165,14 +164,13 @@ const labs = defineCollection({
       note: z.string(),
       groups: z.array(z.object({ name: z.string(), steps: z.array(step).min(1) })).min(1),
     }).optional(),
-    /** 想弄明白的问题 */
-    questions: z.array(z.string()).min(1),
-    method: z.array(step).min(1).optional(),
-    /** done 是走完了几步 */
-    progress: z.object({ steps: z.array(z.string()).min(2), done: z.number().int().min(0), note: z.string() }),
+    /** 怎么用到你们公司：每步我们做什么、你们出什么 */
+    steps: z.array(z.object({ title: z.string(), we: z.string(), you: z.string() })).length(4),
+    /** 你可能会问。moment 是跳到主画面里的哪一刻 */
+    asks: z.array(z.object({ question: z.string(), answer: z.string(), link: z.object({ text: z.string(), path: z.string(), moment: z.string().optional() }) })).min(1),
     /** 结尾的联系区 */
-    ask: item,
-  }).refine(({ status, progress }) => progress.done <= progress.steps.length && (status !== labStatus[0] || progress.done === 0), '进度和状态对不上：筹备中的还没走完任何一步'),
+    ask: item.extend({ button: z.string() }),
+  }),
 });
 
 /** 「关于」页。版式在 pages/about.astro，正文只放技术能力那几段 */
@@ -191,7 +189,7 @@ const about = defineCollection({
     proof: item.extend({ cards: z.array(item.extend({ kind: z.string(), path: z.string() })) }),
     /** 每一步谁负责什么 */
     roles: item.extend({ steps: z.array(z.object({ title: z.string(), us: z.string(), you: z.string() })) }),
-    /** 怎么做事；有 rows 的带小示意图 */
+    /** 怎么做事；有 rows 的带小图 */
     ways: item.extend({ cards: z.array(item.extend({ rows: z.array(row).optional() })), more: item }),
     abilities: item.extend({ services: z.array(z.object({ service: reference('services'), text: z.string() })) }),
     limits: item.extend({ cards: z.array(item) }),

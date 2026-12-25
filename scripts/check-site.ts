@@ -19,23 +19,25 @@ let pageCount = 0;
 const organizationIds = new Set<unknown>();
 
 /** 每种语言不一样的规则 */
-const rules: Record<Lang, { banned: RegExp; direct: string; planned: string; claim: RegExp; home: { questions: { answer: string }[]; features: { title: string; text: string; caption: string }[] } }> = {
+const rules: Record<Lang, { banned: RegExp; plain: RegExp; except: string[]; direct: string; home: { questions: { answer: string }[]; features: { title: string; text: string; caption: string }[] } }> = {
   zh: {
     // 「最终决策权」是国家网信办文件里的原话；「请核对」是草稿标记，「正在整理」是旧说法
     // 场景页讲的是客户真会碰到的困境，不能说成示例
     banned: /最(?!终决策权)|请核对|方案示例|不是客户案例|举例说明|正在整理|第一|领先|国家级|多年经验|(?<!宇宙)启航科技/,
     direct: '发到我们的飞书群',
-    // 还在筹备的实验，不能写得像已经做完
-    planned: '筹备中',
-    claim: /已经?(?:做好|做完|上线|开源|完成|验证)|敬请期待|准确率|客户在用|提升了?\d|\d+%/,
+    // 演示只说一句「产品演示，使用演示数据。」，不自己否定自己。「实验室」是栏目名
+    plain: /编的|编造|虚构|假的|示意|实验(?!室)|筹备|还没开始|想弄明白|没有连 ?AI|没有调用真实|不是现成产品|没做成/,
+    // 讲 AI 本身会编答案，不是说我们的画面
+    except: ['它能减少编造，但不能杜绝'],
     home: { questions, features: projectFeatures },
   },
   en: {
     // 空话、没定的承诺，和不能说的合规声明。文件名里的 best 是一个开源项目的名字
     banned: /\bbest\b(?!-)|world-class|cutting-edge|state-of-the-art|seamless|empower|\bleverag|streamlin|\brobust\b|revolutioni|end-to-end|holistic|years of experience|GDPR[- ]complian|native (?:English )?speakers?|free of charge|[¥￥]|\bRMB\b|\bCNY\b/i,
     direct: 'straight to Feishu',
-    planned: 'Planned',
-    claim: /we have (?:built|finished|launched|proved)|coming soon|accuracy|customers use|\d+%/i,
+    plain: /\bmade[- ]up\b|\billustrations?\b|\bnot started\b|\bexperiments?\b|\bon our own time\b|\bnot client projects\b|\bfinished products\b|\bcall a real AI\b|\bfictional\b/i,
+    // 前两句讲 AI 会编答案，后一句是客户的数据不方便给时，用替代的数据
+    except: ['It reduces made-up answers.', 'It made up a believable answer', 'we will see whether made-up data is enough to work with'],
     home: { questions: questionsEn, features: projectFeaturesEn },
   },
 };
@@ -238,12 +240,6 @@ async function checkSite(lang: Lang) {
   const listed = `"name":${JSON.stringify(site.name)},"legalName":${JSON.stringify(site.legalName)},"alternateName":${JSON.stringify([lang === 'zh' ? site.englishName : site.legalNote])}`;
   if (!text(about).includes(site.englishName.replace(/\s+/g, '')) || !about.includes(listed)) errors.push(`${at('/about/')} 或 JSON-LD 里缺少名字`);
 
-  for (const url of pages.filter((page) => page.startsWith(at('/labs/')))) {
-    const main = words(all((await load(url)).body, /<main[^>]*>([\s\S]*?)<\/main>/g).join('')).replace(/\s+/g, lang === 'zh' ? '' : ' ');
-    const claim = main.includes(rule.planned) && main.match(rule.claim);
-    if (claim) errors.push(`${url} 还在筹备，却写了「${claim[0]}」`);
-  }
-
   if (live) {
     const missing = at(`/missing-${Date.now()}/`);
     const { status } = await load(missing);
@@ -267,6 +263,10 @@ async function checkSite(lang: Lang) {
   for (const [file, body] of files) {
     const old = body.match(oldAddress);
     if (old) errors.push(`${file} 里还有旧地址 ${old[0]}`);
+    // 网页连同替代文字、描述、结构化数据，和脚本里等着显示的字，都不能有自我否定的说法
+    if (!/\.(?:html|js|json|txt|xml|webmanifest)$/.test(new URL(file, root).pathname)) continue;
+    const said = rule.except.reduce((left, allowed) => left.replaceAll(allowed, ''), unescape(body));
+    for (const sentence of new Set(said.match(new RegExp(`[^<>"'\`{}\\n。！？]*(?:${rule.plain.source})[^<>"'\`{}\\n。！？]*`, `g${rule.plain.flags}`)))) errors.push(`${file} 里不该这样说：${sentence.trim().slice(0, 160)}`);
   }
 
   // 英文站的网页、动画脚本、读屏文字里都不能漏中文

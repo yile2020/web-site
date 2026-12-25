@@ -26,7 +26,7 @@ export function createTour<S, A extends { do: string }, L extends string, T>({ b
   const play = (state: S, i: number, time = '') => beats[i]!.do.reduce((now, step) => act(now, stamp(step, time)), state);
   /** 按下按钮以前先做的那几步 */
   const ready = (state: S, i: number) => (beats[i]!.wait ? beats[i]!.do.slice(0, -1).reduce(act, state) : state);
-  /** 从头按脚本走到第 i 拍以后的样子；-1 是还没开始 */
+  /** 从头按脚本走到第 i 拍以后的样子；-1 是刚打开 */
   function canonical(tables: T, i: number, time = '') {
     let state = begin(tables);
     for (let k = 0; k <= i; k += 1) state = play(state, k, time);

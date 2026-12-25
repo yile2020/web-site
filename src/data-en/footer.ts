@@ -41,7 +41,7 @@ export const footer: typeof zh.footer = [
     links: [
       { name: 'Projects', path: '/projects/' },
       { name: 'How we work', path: '/cooperation/' },
-      { name: 'Experiments', path: '/labs/' },
+      { name: 'Labs', path: '/labs/' },
       { name: 'FAQ', path: '/faq/' },
       { name: 'About', path: '/about/' },
       { name: 'Contact', path: '/contact/' },

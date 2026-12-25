@@ -7,7 +7,7 @@ import DocumentEntry from './mocks/DocumentEntry.astro';
 import Inventory from './mocks/Inventory.astro';
 
 /** 场景方案的界面演示，用 HTML 和 CSS 画。不放客户名和业务数据；用到的页面要写明「客户系统不便公开，画面为演示。」
-    文字和说明在 data/mocks.ts，按场景文件名对应；没列在那里的场景不显示示意图 */
+    文字和说明在 data/mocks.ts，按场景文件名对应；没列在那里的场景不显示小图 */
 export const mocks = alt;
 
 interface Props { id: string }
@@ -81,7 +81,7 @@ const { id } = Astro.props;
   svg { width: 100%; }
 </style>
 
-{/* 九张示意图共用的外框、标题栏、标签、灰条和按钮，以及首页播放动画用的几个类。
+{/* 九张小图共用的外框、标题栏、标签、灰条和按钮，以及首页播放动画用的几个类。
     画法按 .mock 的宽度变，不看屏幕宽度，同一张图放在首页、列表页和详情页都合适 */}
 <style is:global>
   .mock { width: 100%; overflow: hidden; container-type: inline-size; border: 1px solid #d3e1e3; border-radius: 14px; background: #fff; box-shadow: 0 1px 2px rgb(10 37 64 / 5%), 0 18px 40px -18px rgb(10 37 64 / 22%); font-size: 13px; line-height: 1.55; }

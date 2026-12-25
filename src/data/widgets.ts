@@ -1,4 +1,4 @@
-/** 首页和服务页里各块示意图、演示的文字 */
+/** 首页和服务页里各块小图、演示的文字 */
 import type { IconName } from '../lib/icons';
 
 /** 首页智能体演示的外框。对话内容在 agent-demo.ts */
@@ -15,7 +15,7 @@ export const agentFlow = {
   columns: ['单号', '物料', '数量', '申请人', '状态'],
   log: '操作记录',
   logNote: '谁做的，结果怎样',
-  note: '这是演示：用的是示例数据，按事先写好的步骤走，没有调用真实的 AI，也不会保存你的操作。',
+  note: '产品演示，使用演示数据。',
   ask: '换成我的业务，能做什么',
   real: '看真实项目怎么做',
 };
@@ -84,7 +84,7 @@ export const openSource = {
   apps: { title: '三端一个仓库', text: '网页、桌面和手机端放在同一个代码仓库。', names: ['网页', '桌面', '手机'] },
 };
 
-/** 每篇案例的界面示意，见 components/CaseScreen.astro */
+/** 每篇案例的演示画面，见 components/CaseScreen.astro */
 export const caseScreens = {
   agent: {
     title: 'AI 准备修改数据', badge: '等你确认', button: '确认执行', hint: '不确认就不会执行',

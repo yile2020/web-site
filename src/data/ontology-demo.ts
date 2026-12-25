@@ -356,11 +356,6 @@ export const trust = {
   ] as { title: string; text: string; moment: 'unknown' | 'confirm' | 'blocked' | 'who'; link: string }[],
 };
 
-export const page = {
-  about: '到哪一步了',
-  asks: '想弄明白的问题',
-};
-
 /** 首页那一块 */
 export const homeBlock = {
   title: 'AI 模型可以换，懂业务的图归你们',

@@ -1,0 +1,48 @@
+---
+/** 怎么用到你们公司：四步连成一条航线，每步写清两边各做什么。中英文页共用，文字在 content/labs/ */
+import { labs as words } from '#data/pages';
+import { mark } from '#data/brand';
+import type { CollectionEntry } from 'astro:content';
+import { href } from '../../lib/url';
+interface Props { steps: CollectionEntry<'labs'>['data']['steps'] }
+const { steps } = Astro.props;
+---
+<h2 id="steps-title">{words.steps}</h2>
+<ol>
+  {steps.map(({ title, we, you }, i) => (
+    <li>
+      {i === 0 && <img src={mark.src} width="40" height="40" alt="" loading="lazy" />}
+      <h3>{title}</h3>
+      <dl><div><dt>{words.we}</dt><dd>{we}</dd></div><div><dt>{words.you}</dt><dd>{you}</dd></div></dl>
+    </li>
+  ))}
+</ol>
+<a class="arrow" href={href('/cooperation/')}>{words.way}</a>
+
+<style>
+  h2 { font-size: clamp(26px, 2.8vw, 36px); }
+  ol { display: grid; margin-top: 32px; padding: 0; list-style: none; }
+  li { position: relative; padding: 0 0 36px 58px; }
+  li:last-child { padding-bottom: 0; }
+  /* 站点和航线，双帆停在头一站 */
+  li::before { content: ''; position: absolute; left: 12px; top: 7px; width: 16px; height: 16px; border: 3px solid var(--teal-text); border-radius: 50%; background: #fff; }
+  li:first-child::before { visibility: hidden; }
+  li:not(:last-child)::after { content: ''; position: absolute; left: 19px; top: 30px; bottom: 0; border-left: 2px dashed #9dbfc4; }
+  li:first-child::after { top: 48px; }
+  img { position: absolute; left: 0; top: -4px; }
+  h3 { font-size: 20px; line-height: 1.45; }
+  dl { display: grid; gap: 12px; margin: 12px 0 0; }
+  dt { color: var(--teal-text); font-size: 15px; font-weight: 600; }
+  dd { margin: 2px 0 0; font-size: 16px; line-height: 1.7; }
+  div + div dt { color: #7a4b00; }
+  a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 24px; font-weight: 500; text-decoration: none; }
+  @media (min-width: 960px) {
+    ol { grid-template-columns: repeat(4, 1fr); grid-template-rows: auto auto; gap: 0 36px; }
+    li, li:last-child { display: grid; grid-template-rows: subgrid; grid-row: span 2; padding: 60px 0 0; }
+    li::before { left: 0; top: 18px; }
+    li:not(:last-child)::after { left: 26px; right: -26px; top: 25px !important; bottom: auto; border: 0; border-top: 2px dashed #9dbfc4; }
+    li:first-child::after { left: 54px; }
+    img { top: 4px; }
+    dl { align-content: start; gap: 16px; }
+  }
+</style>

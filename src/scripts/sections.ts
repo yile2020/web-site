@@ -43,7 +43,7 @@ export function animateSections() {
       });
     }
 
-    // 示意图露出大半时播一次，鼠标移到卡片上再播一次。动画写在 Mock.astro 里
+    // 小图露出大半时播一次，鼠标移到卡片上再播一次。动画写在 Mock.astro 里
     const listeners = new AbortController();
     const mocks = all('.scenario-grid .mock');
     // 快到时才停到起始状态，滚过去了就停掉。五张同时在播的话，手机快速滚动会变慢

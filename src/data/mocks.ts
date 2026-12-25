@@ -1,5 +1,5 @@
-/** 场景卡片示意图里的字，画面在 components/Mock.astro 和 components/mocks/。
-    alt 是给读屏的说明；没列在 alt 里的场景不显示示意图 */
+/** 场景卡片小图里的字，画面在 components/Mock.astro 和 components/mocks/。
+    alt 是给读屏的说明；没列在 alt 里的场景不显示小图 */
 export const alt: Record<string, string> = {
   'customer-service': '界面演示：客服收到提问，AI 起草回答并标出处，由人修改或确认后发出',
   'document-entry': '界面演示：左边是单据原件，右边是读出的字段，存疑的一项标为待核对',

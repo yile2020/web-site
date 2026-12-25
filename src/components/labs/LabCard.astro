@@ -1,5 +1,5 @@
 ---
-/** 列表页的一个实验：上面是关系图做的封面，下面左边讲是什么，右边是想弄明白的问题 */
+/** 列表页的一样东西：上面是关系图做的封面，下面左边讲是什么，右边是能试的几条 */
 import { labs as words } from '#data/pages';
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 import type { CollectionEntry } from 'astro:content';
@@ -8,7 +8,7 @@ import Phrase from '../Phrase.astro';
 
 interface Props { lab: CollectionEntry<'labs'> }
 const { id, data } = Astro.props.lab;
-/** 封面用讲解动画的画面，只留图；没有动画的实验就没有封面 */
+/** 封面用讲解动画的画面，只留图；没有动画的就没有封面 */
 const drawings = import.meta.glob<{ default: AstroComponentFactory }>('../scene/scenes/*.astro', { eager: true });
 const Drawing = data.story && drawings[`../scene/scenes/${id.replace(/(^|-)(\w)/g, (_, dash, letter) => letter.toUpperCase())}.astro`]?.default;
 ---
@@ -21,13 +21,12 @@ const Drawing = data.story && drawings[`../scene/scenes/${id.replace(/(^|-)(\w)/
   )}
   <div class="text">
     <div>
-      <p class="tag">{data.status}</p>
       <h3><a class="cover" href={href(`/labs/${id}/`)}><Phrase text={data.title} /></a></h3>
       <p class="summary">{data.summary}</p>
     </div>
     <div class="ask">
-      <h4>{words.asks}</h4>
-      <ul>{data.questions.map((question) => <li>{question}</li>)}</ul>
+      <h4>{words.points}</h4>
+      <ul>{data.points.map((point) => <li>{point}</li>)}</ul>
       <span class="arrow" aria-hidden="true">{words.more}</span>
     </div>
   </div>
@@ -41,7 +40,7 @@ const Drawing = data.story && drawings[`../scene/scenes/${id.replace(/(^|-)(\w)/
   svg { width: 100%; height: auto; font-family: inherit; }
   .wide { display: none; }
   .text { display: grid; gap: 32px; padding: 28px 24px 32px; }
-  h3 { margin-top: 14px; font-size: clamp(26px, 3vw, 40px); }
+  h3 { font-size: clamp(26px, 3vw, 40px); }
   .summary { margin-top: 14px; color: var(--muted); font-size: 17px; }
   h4 { margin: 0; color: var(--teal-text); font-size: 16px; font-weight: 600; }
   ul { margin-top: 6px; padding: 0; list-style: none; }

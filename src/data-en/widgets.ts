@@ -13,7 +13,7 @@ export const agentFlow: typeof zh.agentFlow = {
   columns: ['Order', 'Item', 'Qty', 'Buyer', 'Status'],
   log: 'Activity log',
   logNote: 'Who did what, and the result',
-  note: 'This is a scripted demo with sample data. It does not call a real AI, and nothing you do is saved.',
+  note: 'Product demo with sample data.',
   ask: 'What could it do for us?',
   real: 'See a real project',
 };

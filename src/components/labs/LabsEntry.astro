@@ -1,5 +1,5 @@
 ---
-/** 首页开源项目后面的一条轻入口，内容取列表里的头一个实验 */
+/** 首页开源项目后面的一条轻入口，内容取列表里的头一样 */
 import { labs } from '#data/pages';
 import { mark } from '#data/brand';
 import { getLabs } from '../../lib/content';
@@ -10,7 +10,7 @@ const { entry } = labs;
 {lab && (
   <aside>
     <img src={mark.src} width="40" height="40" alt="" loading="lazy" />
-    <p><a class="cover" href={href('/labs/')}><b>{entry.name}</b>{entry.text}</a><small>{entry.status(lab.data.title, lab.data.status)}</small></p>
+    <p><a class="cover" href={href('/labs/')}><b>{entry.name}</b>{entry.text}</a><small>{lab.data.title}</small></p>
     <span class="arrow" aria-hidden="true">{entry.go}</span>
   </aside>
 )}

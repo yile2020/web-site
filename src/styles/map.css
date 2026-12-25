@@ -1,4 +1,4 @@
-/* 工作台的窗口和业务地图，实验页和首页共用。里面的 HTML 由 lib/ontology/view.ts 写出 */
+/* 工作台的窗口和业务地图，本体页和首页共用。里面的 HTML 由 lib/ontology/view.ts 写出 */
 .frame { position: relative; overflow: hidden; border: 1px solid #c6d6d9; border-radius: 18px; background: #fff; box-shadow: 0 24px 60px -30px rgb(10 37 64 / 38%); font-size: 13px; line-height: 1.5; text-align: left; }
 :where(.frame) :where(button, input) { font: inherit; }
 :where(.frame) :where(h4, p, dl, dd, ol, ul, table, fieldset) { margin: 0; padding: 0; }

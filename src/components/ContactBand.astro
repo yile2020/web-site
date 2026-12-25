@@ -4,8 +4,8 @@ import { site } from '../../site.config';
 import { href } from '../lib/url';
 import Button from './Button.astro';
 import Reach from './Reach.astro';
-interface Props { title?: string; text?: string }
-const { title = band.title, text = band.text } = Astro.props;
+interface Props { title?: string; text?: string; button?: string }
+const { title = band.title, text = band.text, button = band.button } = Astro.props;
 /** 还没有的不显示 */
 const { contact } = site;
 ---
@@ -13,7 +13,7 @@ const { contact } = site;
   <div class="wrap">
     <h2>{title}</h2>
     <p class="lead">{text}</p>
-    <Button href={href('/contact/')} variant="bright">{band.button}</Button>
+    <Button href={href('/contact/')} variant="bright">{button}</Button>
     <dl>
       <div><dt>{band.company}</dt><dd>{site.legalName}{site.legalNote && <small>{site.legalNote}</small>}</dd></div>
       {(['email', 'phone'] as const).map((kind) => contact[kind] && <div><dt>{reachNames[kind]}</dt><dd><Reach {kind} /></dd></div>)}

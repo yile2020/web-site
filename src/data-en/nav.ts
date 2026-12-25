@@ -11,5 +11,5 @@ export const columns: NavItem[] = [
 
 const contact: NavItem = { name: 'Contact', path: '/contact/' };
 
-export const more: NavItem[] = [{ name: 'FAQ', path: '/faq/' }, { name: 'Experiments', path: '/labs/' }, contact];
+export const more: NavItem[] = [{ name: 'FAQ', path: '/faq/' }, { name: 'Labs', path: '/labs/' }, contact];
 export const nav: NavItem[] = [...columns, contact];

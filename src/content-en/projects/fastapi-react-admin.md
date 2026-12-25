@@ -15,7 +15,7 @@ updated: 2026-12-24
 You can look at it before you read on:
 
 - [Source code](https://github.com/yile2020/fastapi-react-admin), under the MIT license. It had 247 stars on GitHub on December 23, 2026
-- [Live demo](https://fra.wubunan.com/sign-in). Sign in as `admin` with the password `123456`. Anyone can sign in, and the data may be changed or wiped at any moment, so don’t enter anything real
+- [Live demo](https://fra.qihanglabs.com/sign-in). Sign in as `admin` with the password `123456`. Anyone can sign in, and the data may be changed or wiped at any moment, so don’t enter anything real
 - [Documentation](https://yile2020.github.io/fastapi-react-admin/en/), covering deployment, development and each feature
 - [Browser test report](https://yile2020.github.io/fastapi-react-admin/e2e/) (test names are in Chinese), updated after every run on the main branch
 

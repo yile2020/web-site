@@ -82,7 +82,7 @@ export const labs: typeof zh.labs = {
   pageTitle: 'Labs: the products and technology we focus on',
   heading: 'The products and technology we focus on',
   description: 'The products and technology Qihang Labs focuses on. Right now that is ontology: what only your most experienced people can explain goes onto one map, and AI follows it. Try the demo, or use it in your company.',
-  lead: 'Right now that is ontology. What only your most experienced people can explain goes onto one map, piece by piece, and AI follows it when it answers and acts. Try it here, or use it in your company.',
+  lead: 'Right now that is ontology. What only your most experienced people can explain goes onto one map, and AI follows it. Try it here, or use it in your company.',
   list: 'Products and technology',
   points: 'Try it yourself',
   more: 'See how it gets better with use',

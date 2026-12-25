@@ -77,7 +77,7 @@ button, input, textarea { letter-spacing: normal; }
   @media (max-width: 939.98px) { & section.deep dl { width: fit-content; max-width: 100%; margin-inline: auto; } & section.deep dl div { justify-content: flex-start; } & section.deep dl dt { width: 5.4em; text-align: left; } }
 
   /* 手机上副标题比中文多一两行，航迹压低，不从字里穿过去 */
-  @media (max-width: 599.98px) { & .backdrop { --trail-height: 96px; } }
+  @media (max-width: 599.98px) { & .backdrop { --trail-height: 96px; } & .head.snug { padding-bottom: 76px; } }
 
   /* 业务本体的工作台：英文词长，窄画布上周围的小标签不画图标，互相不压、不出边 */
   @container (max-width: 700px) { & .frame .aside.maker .ic { display: none; } }

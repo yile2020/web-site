@@ -1,0 +1,91 @@
+---
+/** 不是加个聊天框：一条「预留」的说明，用在四处。改这一处，四处现算现变 */
+import { shared as t, tables } from '#data/ontology-demo';
+import { ask } from '../../lib/ontology/rules';
+
+const left = Number(ask('free', tables, { same: {}, held: 'promised' }).value);
+const { places } = t;
+---
+<section class="section" id="shared" aria-labelledby="shared-title">
+  <div class="wrap shared">
+    <div class="head"><h2 id="shared-title">{t.heading}</h2><p>{t.intro}</p></div>
+    <div class="map">
+      <div class="source">
+        <p>{t.source}</p>
+        <fieldset>
+          <legend><b>{t.term}</b><span class="hint">{t.pick}</span></legend>
+          {t.options.map(({ value, name }, i) => <label class:list={{ first: i === 0 }}><input type="radio" name="shared" value={value} checked={i === 0} />{name}</label>)}
+        </fieldset>
+      </div>
+      <ul>
+        <li><h3>{places.look.name}</h3><p data-place="look">{places.look.text(left)}</p></li>
+        <li><h3>{places.board.name}</h3><p data-place="board">{places.board.text(left, tables.stock.have)}</p><span class="meter" aria-hidden="true"><i style={`--part:${left / tables.stock.have}`}></i></span></li>
+        <li><h3>{places.alert.name}</h3><p data-place="alert">{places.alert.text(left < 10)}</p></li>
+        <li><h3>{places.act.name}</h3><p data-place="act">{places.act.text(left)}</p></li>
+      </ul>
+    </div>
+    <p class="sr-only" role="status"></p>
+  </div>
+</section>
+
+<script>
+  import { shared as t, tables } from '#data/ontology-demo';
+  import { ask, type Held } from '../../lib/ontology/rules';
+
+  const root = document.querySelector<HTMLElement>('#shared')!;
+  root.addEventListener('change', ({ target }) => {
+    const held = (target as HTMLInputElement).value as Held;
+    const left = Number(ask('free', tables, { same: {}, held }).value);
+    const { places } = t;
+    const write = (name: string, text: string) => { root.querySelector(`[data-place=${name}]`)!.textContent = text; };
+    write('look', places.look.text(left));
+    write('board', places.board.text(left, tables.stock.have));
+    write('alert', places.alert.text(left < 10));
+    write('act', places.act.text(left));
+    root.querySelector<HTMLElement>('.meter i')!.style.setProperty('--part', String(left / tables.stock.have));
+    root.querySelector('[role=status]')!.textContent = t.changed(left);
+    // 四处一起闪一下，看得出是这一处带动的
+    const list = root.querySelector('ul')!;
+    list.classList.remove('hit');
+    void list.offsetWidth;
+    list.classList.add('hit');
+  });
+</script>
+
+<style>
+  .head { max-width: 46em; }
+  h2 { font-size: clamp(26px, 2.8vw, 36px); }
+  .head p { margin-top: 10px; font-size: 17px; }
+  .map { display: grid; gap: 36px; margin-top: 32px; }
+  .source { align-self: center; padding: 22px; border-radius: var(--radius); background: var(--deep); color: #fff; }
+  .source > p { color: var(--on-deep); font-size: 15px; }
+  fieldset { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
+  legend { width: 100%; padding: 0 0 12px; }
+  legend b { display: block; font-size: 28px; font-weight: 600; }
+  .hint { color: var(--on-deep); font-size: 15px; }
+  label { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 14px; border: 1px solid #3a5670; border-radius: 12px; line-height: 1.5; cursor: pointer; transition: border-color .2s, background-color .2s; }
+  label:has(:checked) { border-color: var(--teal-bright); background: #0d3148; }
+  label:has(:focus-visible) { outline: 3px solid var(--teal-bright); outline-offset: 2px; }
+  input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--teal-bright); outline: none; }
+  /* 没有脚本时改不了，只留现在用的这一条 */
+  :global(html:not(.js)) :is(.hint, input, label:not(.first)) { display: none; }
+
+  ul { position: relative; display: grid; gap: 12px; padding: 0; list-style: none; }
+  li { position: relative; padding: 16px 20px; border: 1px solid var(--line); border-radius: 18px; background: #fff; }
+  h3 { color: var(--muted); font-size: 15px; font-weight: 400; }
+  li p { font-size: 19px; font-weight: 600; }
+  .meter { display: block; height: 10px; margin-top: 8px; overflow: hidden; border-radius: 5px; background: #e2ecee; }
+  .meter i { display: block; height: 100%; border-radius: 5px; background: var(--teal-text); transform: scaleX(var(--part)); transform-origin: 0 50%; transition: transform .4s; }
+  @media (prefers-reduced-motion: no-preference) { .hit li { animation: hit .9s; } }
+  @keyframes hit { 0%, 45% { border-color: var(--teal-text); background: #dcf1ee; } }
+
+  @media (min-width: 900px) {
+    .map { grid-template-columns: 380px 1fr; gap: 88px; margin-top: 44px; }
+    .source { position: relative; padding: 30px; }
+    li { min-height: 92px; }
+    /* 一条说明分到四处的线 */
+    li::before { content: ''; position: absolute; right: 100%; top: 50%; width: 44px; border-top: 2px solid #9fcfca; }
+    ul::before { content: ''; position: absolute; left: -45px; top: 46px; bottom: 46px; border-left: 2px solid #9fcfca; }
+    .source::after { content: ''; position: absolute; left: 100%; top: 50%; width: 44px; border-top: 2px solid #9fcfca; }
+  }
+</style>

@@ -1,0 +1,56 @@
+---
+/** 少一样会怎样：同一句话，换三种情况。只用单选框和 CSS，没有脚本也能换 */
+import { missing as t, questions, tables } from '#data/ontology-demo';
+import { say } from '../../lib/ontology/card';
+import { built } from '../../lib/ontology/flow';
+import { trail } from '../../lib/ontology/picture';
+import { ask } from '../../lib/ontology/rules';
+
+const answer = ask('when', tables, built(tables, [0, 0, 0]));
+const things = Object.keys(t.things) as (keyof typeof t.things)[];
+---
+<section class="section tint" id="missing" aria-labelledby="missing-title">
+  <div class="wrap">
+    <h2 id="missing-title">{t.heading}</h2>
+    <p class="intro">{t.intro}<b>{questions.when}</b></p>
+    <div class="cases">
+      {t.cases.map(({ name }, i) => <Fragment><input type="radio" name="missing" id={`missing-${i}`} checked={i === 0} class="sr-only" /><label for={`missing-${i}`}>{name}</label></Fragment>)}
+      <div class="panels" aria-live="polite">
+        {t.cases.map(({ has, result, text }) => (
+          <div class="panel">
+            <ul>{things.map((id) => <li class:list={{ off: !has.includes(id) }}><b>{(has.includes(id) ? t.things : t.without)[id]}</b><span>{t.roles[id]}</span></li>)}</ul>
+            <div class="result"><h3>{result}</h3><p>{text || `${say(answer)}它是沿着图找到的：${trail(answer.path)}。`}</p></div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  h2 { font-size: clamp(26px, 2.8vw, 36px); }
+  .intro { margin-top: 10px; font-size: 18px; }
+  .intro b { font-weight: 600; }
+  .cases { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 28px; }
+  label { display: grid; place-items: center; min-height: 52px; padding: 8px 6px; border-bottom: 3px solid #cddcdf; color: var(--muted); font-size: 16px; line-height: 1.4; text-align: center; cursor: pointer; transition: color .2s, border-color .2s; }
+  label:hover { color: var(--ink); }
+  input:checked + label { border-color: var(--teal-text); color: var(--ink); font-weight: 600; }
+  input:focus-visible + label { outline: 3px solid var(--teal-text); outline-offset: 2px; border-radius: 4px; }
+  .panels { grid-column: 1 / -1; display: grid; }
+  /* 三块叠在一起，换的时候高度不跳 */
+  .panel { grid-area: 1 / 1; display: grid; gap: 22px; align-content: start; padding-top: 28px; visibility: hidden; }
+  #missing-0:checked ~ .panels > :nth-child(1), #missing-1:checked ~ .panels > :nth-child(2), #missing-2:checked ~ .panels > :nth-child(3) { visibility: visible; }
+  ul { display: grid; gap: 10px; padding: 0; list-style: none; }
+  li { padding: 14px 18px; border: 1px solid #a9d5d1; border-radius: 16px; background: #fff; line-height: 1.6; }
+  li b { display: block; font-size: 18px; font-weight: 600; }
+  li span { color: var(--muted); font-size: 15px; }
+  .off { border: 1px dashed #9fb2bd; background: none; }
+  .off b { color: var(--muted); font-weight: 400; }
+  .off span { text-decoration: line-through; }
+  h3 { font-size: clamp(22px, 2.4vw, 30px); }
+  .result p { max-width: 36em; margin-top: 8px; font-size: 17px; }
+  @media (min-width: 900px) {
+    label { font-size: 18px; }
+    .panel { grid-template-columns: 1fr 1.25fr; gap: 64px; align-items: center; padding-top: 40px; }
+  }
+</style>

@@ -45,6 +45,8 @@ export default defineConfig({
     resolve: {
       alias: [
         { find: /^#data\/(.*)$/, replacement: `${import.meta.dirname}/src/${lang === 'zh' ? 'data' : `data-${lang}`}/$1.ts` },
+        // 「业务本体」的旗舰页和首页那一块先只有中文；英文做好后删掉这一行和 flagship-en/
+        { find: /^#flagship\/(.*)$/, replacement: `${import.meta.dirname}/src/components/${lang === 'zh' ? 'flagship' : 'flagship-en'}/$1` },
         { find: '#lang.css', replacement: `${import.meta.dirname}/src/styles/${lang}.css` },
       ],
     },

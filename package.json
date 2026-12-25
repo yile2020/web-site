@@ -8,6 +8,7 @@
   },
   "imports": {
     "#data/*": "./src/data/*.ts",
+    "#flagship/*": "./src/components/flagship/*",
     "#lang.css": "./src/styles/zh.css"
   },
   "scripts": {
@@ -16,6 +17,7 @@
     "build": "node scripts/build.ts",
     "preview": "astro preview",
     "typecheck": "astro check",
+    "test": "node --test 'src/**/*.test.ts'",
     "check": "node scripts/check-site.ts",
     "share": "node scripts/share-images.ts"
   },

@@ -1,0 +1,25 @@
+---
+/** 凭什么敢用。前三条各跳到演示里对应的那一刻，见 scripts/ontology/turn.ts */
+import { trust as t } from '#data/ontology-demo';
+---
+<section class="section" aria-labelledby="trust-title">
+  <div class="wrap">
+    <h2 id="trust-title">{t.heading}</h2>
+    <ul>
+      {t.items.map(({ title, text, moment, link }) => (
+        <li><h3>{title}</h3><p>{text}</p>{moment && <a class="arrow" href="#turn" data-moment={moment}>{link}</a>}</li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  h2 { font-size: clamp(26px, 2.8vw, 36px); }
+  ul { margin-top: 24px; padding: 0; list-style: none; }
+  li { display: grid; gap: 2px 40px; padding-block: 20px; border-top: 1px solid #cddcdf; }
+  li:last-child { border-bottom: 1px solid #cddcdf; }
+  h3 { font-size: clamp(19px, 2vw, 24px); }
+  p { color: var(--muted); font-size: 17px; }
+  a { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; text-decoration: none; }
+  @media (min-width: 900px) { li { grid-template-columns: 1.1fr 1.3fr 200px; align-items: center; padding-block: 24px; } a { justify-self: end; } }
+</style>

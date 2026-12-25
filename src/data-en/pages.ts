@@ -93,6 +93,7 @@ export const labs: typeof zh.labs = {
   start: 'Planning',
   here: 'We are here',
   done: 'Done',
+  reached: 'Done. We are here',
   todo: 'Not started',
 };
 

@@ -145,15 +145,18 @@ export const labStatus = lang === 'zh' ? (['筹备中', '实验中', '已有结�
 const labs = defineCollection({
   loader: md('labs'),
   schema: base.extend({
+    /** 浏览器标题，写客户会搜的词 */
+    pageTitle: z.string().optional(),
     order: z.number(),
     status: z.enum(labStatus),
     /** 详情页的导语，一句话说清是什么 */
     lead: z.string(),
     /** 列表页那块大的主展示和首页入口用的一句话 */
     summary: z.string(),
-    what: item,
+    /** what、why、method 只有通用版式用，「业务本体」的中文页有自己的演示，不写 */
+    what: item.optional(),
     /** rows 是旁边的小示意图，point 是示意图下面那句 */
-    why: item.extend({ rows: z.array(row).min(2), point: z.string() }),
+    why: item.extend({ rows: z.array(row).min(2), point: z.string() }).optional(),
     /** 讲解动画，画面和动作按文件名对应，和场景页一样；不写就没有 */
     story: z.object({
       heading: z.string(),
@@ -164,7 +167,7 @@ const labs = defineCollection({
     }).optional(),
     /** 想弄明白的问题 */
     questions: z.array(z.string()).min(1),
-    method: z.array(step).min(1),
+    method: z.array(step).min(1).optional(),
     /** done 是走完了几步 */
     progress: z.object({ steps: z.array(z.string()).min(2), done: z.number().int().min(0), note: z.string() }),
     /** 结尾的联系区 */

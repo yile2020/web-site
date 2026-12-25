@@ -1,0 +1,98 @@
+---
+/** 首页的飞轮：图一圈圈长出来，可以暂停。没有脚本、或减少动态效果时，直接是完整的图 */
+import { homeBlock as t, tables } from '#data/ontology-demo';
+import { built } from '../../lib/ontology/flow';
+import { exam, score } from '../../lib/ontology/rules';
+import { picture } from '../../lib/ontology/picture';
+import { href } from '../../lib/url';
+import Button from '../Button.astro';
+import Phrase from '../Phrase.astro';
+import Graph from './Graph.astro';
+
+const right = (n: number) => score(exam(tables, built(tables, [0, 0, 0], n)));
+---
+<section class="section wheel-block" aria-labelledby="wheel-title">
+  <div class="wrap">
+    <div class="wheel" data-stage="3">
+      <div class="words">
+        <p class="status">{t.status}</p>
+        <h2 id="wheel-title"><Phrase text={t.title} /></h2>
+        <p class="text">{t.text}</p>
+        <Button href={href('/labs/ontology/#turn')} variant="bright">{t.button}</Button>
+      </div>
+      <div class="view">
+        <div class="paper"><Graph layout="compact" picture={picture(tables, built(tables, [0, 0, 0]))} /></div>
+        <div class="line">
+          <ol aria-hidden="true">{t.stages.map((stage, i) => <li>{stage}{t.score(right(i))}</li>)}</ol>
+          <button type="button">{t.pause}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { homeBlock as t } from '#data/ontology-demo';
+
+  const wheel = document.querySelector<HTMLElement>('.wheel')!;
+  const button = wheel.querySelector('button')!;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let timer = 0;
+  let seen = false;
+  let stopped = false;
+
+  const play = () => {
+    clearInterval(timer);
+    const on = seen && !stopped && !calm.matches && !document.hidden;
+    if (on) timer = window.setInterval(() => { wheel.dataset.stage = String((Number(wheel.dataset.stage) + 1) % 4); }, 2400);
+    if (calm.matches) wheel.dataset.stage = '3';
+  };
+  button.addEventListener('click', () => {
+    stopped = !stopped;
+    button.textContent = stopped ? t.play : t.pause;
+    play();
+  });
+  new IntersectionObserver(([entry]) => {
+    // 头一次看到时从开始的样子长起
+    if (entry!.isIntersecting && !seen && !stopped && !calm.matches) wheel.dataset.stage = '0';
+    seen = entry!.isIntersecting;
+    play();
+  }, { threshold: 0.4 }).observe(wheel);
+  calm.addEventListener('change', play);
+  document.addEventListener('visibilitychange', play);
+</script>
+
+<style>
+  .wheel { display: grid; gap: 32px; overflow: hidden; padding: 32px 20px 20px; border-radius: 32px; background: var(--deep); color: #fff; }
+  .status { width: fit-content; margin-bottom: 14px; padding: 2px 12px; border: 1px solid #3a5670; border-radius: 999px; color: var(--on-deep); font-size: 14px; }
+  h2 { font-size: clamp(27px, 3vw, 40px); }
+  .text { margin: 14px 0 28px; text-wrap: balance; color: var(--on-deep); font-size: 17px; word-break: keep-all; }
+  .wheel :focus-visible { outline-color: var(--teal-bright); }
+  /* 手机上图撑到边，里面的字才不小于 12px */
+  .view { min-width: 0; margin-inline: -16px; }
+  .line { padding-inline: 16px; }
+  .paper { padding: 10px 4px; border-radius: 20px; background: linear-gradient(#f3faf9, #dceeec); }
+  .line { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
+  ol { display: grid; flex: 1; padding: 0; list-style: none; }
+  li { grid-area: 1 / 1; opacity: 0; font-size: 15px; line-height: 1.5; }
+  button { flex: none; min-width: 64px; min-height: 44px; border: 0; background: none; color: var(--on-deep); font: inherit; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+  button:hover { color: #fff; }
+  [data-stage='0'] li:nth-child(1), [data-stage='1'] li:nth-child(2), [data-stage='2'] li:nth-child(3), [data-stage='3'] li:nth-child(4) { opacity: 1; transition: opacity .3s; }
+
+  .paper :global(.spot) { transition: opacity .5s; }
+  .paper :global(.chip) { transform-box: fill-box; transform-origin: 50% 50%; transition: transform .5s cubic-bezier(.3, 1.4, .5, 1); }
+  [data-stage='0'] :global(.spot), [data-stage='1'] :global(.spot:not([data-id='note'])), [data-stage='2'] :global([data-id='action']) { opacity: 0; }
+  [data-stage='0'] :global(.spot .chip), [data-stage='1'] :global(.spot:not([data-id='note']) .chip), [data-stage='2'] :global([data-id='action'] .chip) { transform: scale(.7); }
+  [data-stage='0'] :global([data-extra]) { transition: opacity .5s; }
+  [data-stage='0'] :global([data-id='stock'] [data-extra]) { opacity: 0; }
+
+  @media (prefers-reduced-motion: reduce) { .line button { display: none; } }
+  :global(html:not(.js)) .line button { display: none; }
+  @media (min-width: 900px) {
+    .wheel { grid-template-columns: 1fr 1.3fr; gap: 36px; align-items: center; padding: 36px 32px 28px 36px; }
+    .view { margin: 0; }
+    .line { padding: 0; }
+    .paper { padding: 24px 28px; }
+  }
+  @media (min-width: 1200px) { .wheel { grid-template-columns: 1fr 1.15fr; gap: 56px; padding: 48px 48px 40px 56px; } }
+</style>

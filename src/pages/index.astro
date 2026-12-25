@@ -1,4 +1,5 @@
 ---
+import HomeBlock from '#flagship/HomeBlock.astro';
 import { home } from '#data/home';
 import { common } from '#data/ui';
 import AgentFlow from '../components/AgentFlow.astro';
@@ -15,7 +16,7 @@ import SectionHead from '../components/SectionHead.astro';
 import ServiceCards from '../components/ServiceCards.astro';
 import Situations from '../components/Situations.astro';
 import Base from '../layouts/Base.astro';
-import { site } from '../../site.config';
+import { lang, site } from '../../site.config';
 import { getScenarios } from '../lib/content';
 import { organization, website } from '../lib/schema';
 import { href } from '../lib/url';
@@ -64,11 +65,13 @@ const cut = h1.first.lastIndexOf(' ') + 1;
     <div class="wrap"><AgentFlow /></div>
   </section>
 
+  <HomeBlock />
+
   <section class="section source">
     <div class="wrap">
       <OpenSource />
       <p class="after">{home.cases.text}<a class="arrow" href={href('/projects/')}>{home.cases.link}</a></p>
-      <LabsEntry />
+      {lang !== 'zh' && <LabsEntry />}
     </div>
   </section>
 

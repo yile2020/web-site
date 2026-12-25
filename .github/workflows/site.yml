@@ -26,6 +26,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
+      - run: npm test
       # 地址只在发布时传入：PR 的日志谁都能看，不让它出现在那里
       - run: npm run build
         env:

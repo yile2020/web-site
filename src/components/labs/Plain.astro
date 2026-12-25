@@ -1,0 +1,94 @@
+---
+/** 实验详情的通用版式。文字都在 src/content/labs/，正文放在进度后面 */
+import { labs as words } from '#data/pages';
+import { common, player } from '#data/ui';
+import { render, type CollectionEntry } from 'astro:content';
+import ContactBand from '../ContactBand.astro';
+import Voyage from './Voyage.astro';
+import MiniWindow from '../MiniWindow.astro';
+import Scene from '../scene/Scene.astro';
+import Inner from '../../layouts/Inner.astro';
+import { isoDate, shownDate } from '../../lib/schema';
+import { lang } from '../../../site.config';
+
+interface Props { entry: CollectionEntry<'labs'> }
+const { entry } = Astro.props;
+const { title, description, updated, status, lead, what, why, story, questions, method, progress, ask } = entry.data;
+const { Content } = await render(entry);
+---
+<Inner {title} {description} {lead} path={`/labs/${entry.id}/`} parents={[{ name: words.title, path: '/labs/' }]} contact={false} snug>
+  <p class="tag" slot="tag">{status}</p>
+  <p class="date" slot="under">{progress.note}{lang !== 'zh' && ' '}{common.updated} <time datetime={isoDate(updated)}>{shownDate(updated)}</time></p>
+
+  {what && why && <section class="section">
+    <div class="wrap idea">
+      <div>
+        <h2>{what.title}</h2>
+        <p>{what.text}</p>
+        <h2>{why.title}</h2>
+        <p>{why.text}</p>
+      </div>
+      <figure>
+        <MiniWindow rows={why.rows} />
+        <figcaption>{why.point}</figcaption>
+      </figure>
+    </div>
+  </section>}
+
+  {story && <Scene id={entry.id} heading={story.heading} label={player.label(story.picture)} groups={story.groups} note={story.note} tall />}
+
+  <section class="section tint">
+    <div class="wrap halves">
+      <h2>{words.questions(questions.length)}</h2>
+      <ul class="questions">{questions.map((question) => <li>{question}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="section">
+    {method && <div class="wrap halves">
+      <h2>{words.method}</h2>
+      <ol class="method">{method.map(({ title, text }) => <li><h3>{title}</h3><p>{text}</p></li>)}</ol>
+    </div>}
+    <div class="wrap way">
+      <h2>{words.progress}</h2>
+      <Voyage steps={progress.steps} done={progress.done} {status} />
+    </div>
+  </section>
+
+  <section class="section tint">
+    <div class="wrap"><div class="prose"><Content /></div></div>
+  </section>
+  <ContactBand title={ask.title} text={ask.text} />
+</Inner>
+
+<style>
+  .tag { margin-bottom: 14px; }
+  .date { margin-top: 10px; font-size: 15px; }
+  h2 { font-size: clamp(26px, 2.8vw, 36px); }
+  ul, ol { padding: 0; list-style: none; }
+
+  .idea { display: grid; gap: 40px; align-items: center; }
+  .idea p { max-width: 34em; margin-top: 12px; font-size: 18px; }
+  .idea p + h2 { margin-top: 36px; }
+  figure { margin: 0; padding: clamp(22px, 4vw, 44px); border-radius: var(--radius); background: linear-gradient(135deg, #e9f6f4, #cfeae7); }
+  figcaption { margin-top: 18px; color: #00594f; font-size: 18px; font-weight: 600; text-align: center; }
+
+  .halves { display: grid; gap: 20px; align-items: start; }
+  .questions li { padding-block: 20px; border-top: 1px solid #cddcdf; font-size: clamp(19px, 2vw, 24px); font-weight: 500; line-height: 1.6; }
+  .questions li:last-child { border-bottom: 1px solid #cddcdf; }
+  .method li { position: relative; padding: 0 0 26px 34px; }
+  .method li:last-child { padding-bottom: 0; }
+  .method li::before { content: ''; position: absolute; left: 0; top: 9px; width: 14px; height: 14px; border: 3px solid var(--teal-text); border-radius: 50%; background: #fff; }
+  .method li:not(:last-child)::after { content: ''; position: absolute; left: 6px; top: 27px; bottom: -5px; border-left: 2px solid #b5dcd8; }
+  .method p { margin-top: 2px; color: var(--muted); }
+  .way { margin-top: 72px; }
+  .way h2 { margin-bottom: 28px; }
+  .prose { max-width: 46em; }
+  .prose :global(h2) { font-size: clamp(26px, 2.8vw, 36px); }
+
+  @media (min-width: 1000px) {
+    .idea { grid-template-columns: 1.15fr 1fr; gap: 88px; }
+    .halves { grid-template-columns: 1fr 1.6fr; gap: 64px; }
+    .way { margin-top: 104px; }
+  }
+</style>

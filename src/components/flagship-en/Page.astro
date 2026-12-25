@@ -1,0 +1,7 @@
+---
+/** 英文的演示还没做，先用通用版式 */
+import type { CollectionEntry } from 'astro:content';
+import Plain from '../labs/Plain.astro';
+interface Props { entry: CollectionEntry<'labs'> }
+---
+<Plain entry={Astro.props.entry} />

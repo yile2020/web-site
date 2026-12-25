@@ -1,0 +1,248 @@
+---
+/** 演示「亲手转一圈」：左边是业务本体的图，右边一步一张卡片。
+    首屏写在 HTML 里；没有脚本时换成下面的文字和图，讲完三圈 */
+import { questions, rounds as words, tables, turn as t } from '#data/ontology-demo';
+import { bar, card, say, sheets } from '../../lib/ontology/card';
+import { begin, built, rounds, start } from '../../lib/ontology/flow';
+import { picture } from '../../lib/ontology/picture';
+import { ask, exam, score } from '../../lib/ontology/rules';
+import Graph from './Graph.astro';
+
+const state = begin();
+const first = picture(tables, start(tables));
+const full = built(tables, [0, 0, 0]);
+const tale = rounds.map(({ question }, i) => {
+  const [before, after] = [built(tables, [0, 0, 0], i), built(tables, [0, 0, 0], i + 1)];
+  const answer = ask(question, tables, after);
+  return { word: words[i]!, question: questions[question], before: say(ask(question, tables, before)), after: say(answer) + (answer.value === 'buyer' ? t.message(tables) : ''), scores: [score(exam(tables, before)), score(exam(tables, after))] as const, picture: picture(tables, after, {}, answer.path) };
+});
+---
+<section class="turn" id="turn" aria-labelledby="turn-title">
+  <div class="wrap">
+    <div class="intro"><h2 id="turn-title">{t.heading}</h2><p>{t.intro}</p></div>
+    <div class="box">
+      <div class="bar" role="group" aria-label={t.bar} set:html={bar(tables, state)} />
+      <div class="finale" hidden>
+        <div class="words"><h3 tabindex="-1"></h3><p class="why"></p><p class="keep">{t.finale.keep}</p></div>
+        <div class="pair">
+          <figure><Graph layout="mini" picture={first} silent /><figcaption><b>{t.finale.then}</b>{t.finale.thenText}</figcaption></figure>
+          <figure class="now"><Graph layout="mini" picture={picture(tables, full)} silent /><figcaption><b>{t.finale.now}</b><span class="now-text"></span></figcaption></figure>
+        </div>
+      </div>
+      <div class="play">
+        <div class="stage"><Graph layout="wide" picture={first} /><Graph layout="compact" picture={first} /></div>
+        <div class="card-slot" set:html={card(tables, state)} />
+      </div>
+      <p class="sr-only" role="status"></p>
+    </div>
+    <p class="note">{t.note}</p>
+    <details class="raw"><summary>{t.tables.title}</summary><p>{t.tables.text}</p><div class="sheets" set:html={sheets(tables)} /></details>
+    <noscript>
+      <p class="note">{t.still.intro}</p>
+      <ol class="tale">
+        {tale.map(({ word, question, before, after, scores, picture: drawn }, i) => (
+          <li>
+            <Graph layout="compact" picture={drawn} />
+            <div>
+              <h3>{t.round(i + 1)}：{word.adds}</h3>
+              <p><b>{question}</b></p>
+              <dl>
+                <div><dt>{t.still.before}</dt><dd>{before}</dd></div>
+                <div><dt>{t.still.add}</dt><dd>{word.choices[0]}</dd></div>
+                <div><dt>{t.still.after}</dt><dd>{after}</dd></div>
+              </dl>
+              <p>{t.still.score(...scores)}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p class="note">{t.finale.better}{t.finale.keep}{t.finale.rest}</p>
+    </noscript>
+  </div>
+</section>
+
+<script>
+  import { startTurn } from '../../scripts/ontology/turn';
+  startTurn(document.querySelector<HTMLElement>('#turn')!);
+</script>
+
+{/* 卡片由脚本重画，拿不到作用域标记，所以样式不加作用域，都收在 .turn 里 */}
+<style is:global>
+  .turn {
+    padding-bottom: 72px;
+    .intro { max-width: 46em; margin: 0 auto 24px; text-align: center; }
+    .intro p { margin-top: 6px; color: var(--muted); font-size: 17px; text-wrap: balance; }
+    .intro h2 { font-size: clamp(26px, 2.8vw, 36px); }
+    ol { padding: 0; list-style: none; }
+    h3:focus { outline: none; }
+
+    .box { scroll-margin-top: -20px; overflow: clip; border: 1px solid #cfe0e0; border-radius: var(--radius); background: #fff; box-shadow: 0 30px 70px -40px rgb(10 37 64 / 45%); }
+
+    /* 进度：三圈各是一个四段的环，现在这一圈的四步写在旁边 */
+    .bar { display: flex; align-items: center; gap: 12px; padding: 5px 14px; border-bottom: 1px solid var(--line); }
+    .laps, .steps { display: flex; align-items: center; }
+    .laps button, .steps button { display: flex; align-items: center; min-width: 44px; min-height: 44px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 15px; white-space: nowrap; cursor: pointer; }
+    .laps button { justify-content: center; gap: 8px; padding: 0 4px; line-height: 1.35; text-align: left; }
+    .laps svg { flex: none; width: 34px; height: 34px; transform: rotate(-90deg); }
+    .laps circle { fill: none; stroke: #d5e2e4; stroke-width: 6; }
+    .laps .full { stroke: var(--teal-text); }
+    .laps .here { stroke: #7fd0c8; }
+    .laps span { display: none; }
+    .laps small { display: block; font-size: 13px; }
+    .laps .now button { color: var(--ink); font-weight: 600; }
+    .laps li:not(.now) svg { width: 24px; height: 24px; }
+    .steps { display: none; }
+    .steps button { padding: 0 14px; border-radius: 10px; }
+    .steps li + li { position: relative; }
+    .steps li + li::before { content: ''; position: absolute; left: -5px; top: 50%; width: 10px; border-top: 2px solid #c4d6d9; }
+    .steps [aria-current] { background: #e4f4f2; color: #00554d; font-weight: 600; }
+    :is(.laps, .steps) button:disabled { cursor: default; }
+    :is(.laps, .steps) button:not(:disabled):hover { color: var(--teal-text); }
+    .place { flex: 1; color: var(--muted); font-size: 14px; line-height: 1.4; }
+    .place b { display: block; color: var(--ink); font-size: 16px; font-weight: 600; }
+    .score { display: grid; justify-items: end; gap: 3px; font-size: 14px; line-height: 1.4; white-space: nowrap; }
+    .score b { margin-left: 6px; color: var(--teal-text); font-size: 19px; font-variant-numeric: tabular-nums; }
+    .score > i { display: flex; gap: 3px; }
+    .score > i > i { width: 8px; height: 8px; border-radius: 2px; background: #d5e2e4; transition: background-color .4s; }
+    .score > i > .on { background: var(--teal-text); }
+
+    .play { display: grid; }
+    .stage { container-type: inline-size; padding: 8px 4px; background: linear-gradient(#f3faf9, #dceeec); }
+    .stage .graph { max-width: 500px; margin-inline: auto; }
+    .stage .graph.wide { display: none; max-width: none; }
+    @container (min-width: 730px) { .graph.wide { display: block !important; } .graph.compact { display: none; } }
+
+    .card-slot { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 14px 16px 6px; line-height: 1.65; }
+    .card-slot h3 { font-size: 20px; }
+    .say { display: flex; gap: 10px; align-items: flex-start; }
+    .say > span { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 600; }
+    .say.you { padding: 10px 14px 10px 10px; border-radius: 14px; background: var(--ink); color: #fff; font-size: 17px; font-weight: 600; line-height: 34px; }
+    .say.you > span { background: #1d4061; }
+    .say.ai { padding: 10px 14px 10px 10px; border: 1px solid #bfe0dc; border-radius: 14px; background: #f3fbfa; }
+    .say.ai > span { background: var(--teal-text); }
+    .say.ai > div { flex: 1; min-width: 0; }
+    .say small { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; }
+    .gap { padding: 10px 14px; border-radius: 14px; background: #fdf0d2; color: #6b4200; }
+    .gap b { margin-right: 10px; font-weight: 600; }
+    blockquote { margin: 8px 0 0; padding: 10px 12px; border-radius: 10px; background: #fff; font-size: 15px; }
+    .confirm { margin-top: 8px; color: var(--teal-text); font-weight: 600; }
+    .confirm:focus { outline: none; }
+    .confirm .btn { min-height: 44px; }
+
+    fieldset { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+    legend { margin-bottom: 8px; padding: 0; }
+    label:has([type=radio]) { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 14px; border: 1px solid #c9d7da; border-radius: 12px; cursor: pointer; transition: border-color .2s, background-color .2s; }
+    label:has([type=radio]):hover { border-color: var(--teal-text); }
+    label:has(:checked) { border-color: var(--teal-text); background: #e4f4f2; box-shadow: inset 0 0 0 1px var(--teal-text); }
+    label:has(:focus-visible) { outline: 3px solid var(--teal-text); outline-offset: 2px; }
+    [type=radio] { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--teal-text); outline: none; }
+    label span { line-height: 1.5; }
+    label small { display: block; color: var(--muted); font-size: 14px; }
+
+    .verdict { padding: 10px 14px; border-radius: 14px; background: #edf2f3; }
+    .verdict.good { background: #dcf1ee; }
+    .verdict.bad { background: #fbe9e5; color: #6f1f12; }
+    .again { margin-bottom: -4px; }
+    .again b { font-weight: 600; }
+    table { width: 100%; border-spacing: 0; table-layout: fixed; font-size: 14px; line-height: 1; text-align: center; }
+    caption { margin-bottom: 6px; color: var(--muted); font-size: 14px; line-height: 1.5; text-align: left; }
+    thead th { padding-bottom: 5px; color: var(--muted); font-weight: 400; }
+    :is(thead td, tbody th) { width: 44px; }
+    tbody th { font-size: 14px; font-weight: 400; text-align: left; }
+    tbody td { height: 26px; border: solid #fff; border-width: 1px 1.5px; border-radius: 6px; background: #edf2f3; color: #5c7083; font-weight: 700; }
+    td.right { background: #dcf1ee; color: #00655c; }
+    td.wrong { background: #a8321f; color: #fff; }
+    .fresh .moved.right { background: var(--teal-text); color: #fff; }
+    .card-slot summary { display: flex; align-items: center; width: fit-content; min-height: 44px; color: var(--teal-text); font-size: 15px; cursor: pointer; }
+    details ol li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding-block: 6px; border-top: 1px solid var(--line); font-size: 15px; }
+    details ol b { font-weight: 600; }
+    details .right b { color: #00655c; }
+    details .wrong b { color: #a8321f; }
+    details .blank b { color: var(--muted); }
+
+    .go { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+    .go .btn { flex: 1; min-height: 50px; padding-inline: 18px; white-space: nowrap; }
+    .go .btn:disabled { border-color: #dbe4e6; background: #e6edef; color: var(--muted); cursor: default; }
+    .nav { display: flex; justify-content: space-between; }
+    .nav:not(:has(:enabled)) { display: none; }
+    .quiet { min-width: 44px; min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 15px; cursor: pointer; }
+    .quiet:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+    .quiet:disabled { visibility: hidden; }
+
+    /* 收尾：开始时和现在放在一起 */
+    .finale { display: grid; gap: 14px; padding: 20px 16px; border-bottom: 1px solid var(--line); }
+    .finale[hidden] { display: none; }
+    .finale h3 { font-size: clamp(26px, 3vw, 38px); }
+    .finale .why { margin-top: 4px; font-size: 20px; font-weight: 600; }
+    .finale .keep { margin-top: 4px; color: var(--muted); font-size: 17px; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    figure { margin: 0; padding: 12px; border-radius: 16px; background: #edf4f5; }
+    figure.now { background: #dcf1ee; }
+    figcaption { margin-top: 10px; text-wrap: balance; font-size: 15px; line-height: 1.5; }
+    figcaption b { display: block; font-weight: 600; }
+    .field { display: flex; align-items: center; gap: 8px; }
+    .field label { flex: 1; font-size: 17px; }
+    .field button { width: 44px; height: 44px; border: 1px solid #c9d7da; border-radius: 12px; background: #fff; color: var(--ink); font: inherit; font-size: 19px; cursor: pointer; }
+    .field button:hover { border-color: var(--teal-text); }
+    .field input { width: 84px; height: 44px; border: 1px solid #c9d7da; border-radius: 12px; background: #fff; color: var(--ink); font: inherit; font-size: 18px; font-weight: 600; text-align: center; appearance: textfield; }
+    .field input::-webkit-inner-spin-button { display: none; }
+    .live { display: grid; gap: 10px; }
+    .live > div { padding: 10px 14px; border-radius: 14px; background: #f3fbfa; }
+    .live dt { color: var(--muted); font-size: 14px; }
+    .live dd { font-weight: 600; }
+    .rest { color: var(--muted); font-size: 15px; }
+
+    .note { margin-top: 18px; color: var(--muted); font-size: 14px; text-align: center; text-wrap: balance; }
+    .raw { max-width: 1000px; margin: 6px auto 0; text-align: center; }
+    .raw summary { display: inline-flex; align-items: center; min-height: 44px; color: var(--teal-text); cursor: pointer; }
+    .raw p { color: var(--muted); font-size: 15px; }
+    .sheets { display: grid; gap: 14px; margin-top: 14px; text-align: left; }
+    .sheets > div { padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; }
+    .sheets h4 { margin: 0 0 4px; font-size: 16px; font-weight: 600; }
+    .sheets dl div { display: flex; justify-content: space-between; gap: 12px; padding-block: 5px; border-top: 1px solid var(--line); font-size: 15px; }
+    .sheets dt { flex: none; color: var(--muted); }
+    .sheets dd { text-align: right; }
+
+    .tale { display: grid; gap: 24px; margin-top: 24px; }
+    .tale li { display: grid; gap: 16px; align-items: center; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); }
+    .tale dt { margin-top: 6px; color: var(--muted); font-size: 14px; }
+
+    @media (max-width: 719.98px) {
+      /* 步骤名在上面那条进度里已经有了，这里只给读屏和焦点用 */
+      .card-slot > h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .ended .card-slot > h3 { position: static; width: auto; height: auto; clip-path: none; }
+      .play { position: relative; }
+      /* 按钮贴着底边，内容再长也不用找 */
+      .box:not(.ended) .go { position: sticky; bottom: var(--dock-bar); z-index: 1; margin: 0 -16px; padding: 8px 16px; background: linear-gradient(rgb(255 255 255 / 0%), #fff 10px); }
+    }
+    @media (min-width: 720px) {
+      padding-bottom: 88px;
+      .play { grid-template-columns: minmax(0, 1fr) 320px; }
+      .stage { padding: 20px; }
+      .card-slot { padding: 20px 20px 8px; border-left: 1px solid var(--line); }
+      .finale { grid-template-columns: 1fr 1fr; gap: 24px; align-items: center; padding: 28px; }
+      .sheets { grid-template-columns: repeat(3, 1fr); }
+      .tale li { grid-template-columns: 1fr 1fr; padding: 24px; }
+    }
+    @media (min-width: 1000px) {
+      .bar { gap: 8px 24px; padding: 8px 20px; }
+      .steps { display: flex; gap: 6px; margin-inline: auto; }
+      .place { display: none; }
+      .laps button { padding-inline: 8px; }
+      .laps span { display: block; }
+      .play { grid-template-columns: minmax(0, 1fr) 372px; }
+      .card-slot { padding: 22px 24px 8px; }
+      .finale { padding: 32px 40px; }
+      .pair { gap: 20px; }
+      figure { padding: 18px 24px; }
+    }
+    @media (min-width: 1240px) { .play { grid-template-columns: minmax(0, 1fr) 420px; min-height: 590px; } }
+    @media (prefers-reduced-motion: no-preference) {
+      .fresh td { animation: turn-mark .3s calc(var(--i) * 45ms) backwards; }
+      .card-slot > .verdict { animation: turn-in .3s backwards; }
+    }
+  }
+  @keyframes turn-mark { from { opacity: 0; transform: translateY(-5px); } }
+  @keyframes turn-in { from { opacity: .3; transform: translateY(6px); } }
+  html:not(.js) .turn .box { display: none; }
+</style>

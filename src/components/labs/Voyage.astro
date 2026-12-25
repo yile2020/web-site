@@ -11,7 +11,7 @@ const { steps, done, status } = Astro.props;
   {steps.map((step, i) => (
     <li class:list={{ done: i < done, here: done > 0 && i === done - 1 }}>
       {done > 0 && i === done - 1 && <img src={mark.src} width="44" height="44" alt="" />}
-      <b>{step}</b><small>{i < done ? (i === done - 1 ? labs.here : labs.done) : labs.todo}</small>
+      <b>{step}</b><small>{i < done ? (i === done - 1 ? labs.reached : labs.done) : labs.todo}</small>
     </li>
   ))}
 </ol>

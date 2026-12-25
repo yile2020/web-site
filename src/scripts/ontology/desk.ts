@@ -68,12 +68,16 @@ export function startDesk(stage: HTMLElement) {
     put('views', view.views(state));
     put('source', view.source(state));
     put('detail', view.detail(state));
+    const tasks = frame.querySelector<HTMLElement>('.pane.todo')!;
+    const before = tasks.querySelectorAll('.results').length;
     put('todo', view.todo(state));
     put('log', view.log(state));
     put('composer', view.composer(state));
     if (!late) head();
     for (const pane of stage.querySelectorAll<HTMLElement>('[data-pane-id]')) pane.classList.toggle('on', pane.dataset.paneId === state.pane);
     chat();
+    // 没有动作时直接翻到核对的结论；有动作时由动作来翻
+    if (!late && !before && state.pane === 'todo' && tasks.querySelector('.results')) tasks.scrollTop = tasks.scrollHeight;
     if (state.pane === 'chat' && late) talk.scrollTop = talk.scrollHeight;
     front(state.front);
     frame.dataset.view = state.view;

@@ -75,7 +75,7 @@
 @container (max-width: 560px) {
   .frame .edge { left: var(--nx); top: var(--ny); width: var(--nw); height: var(--nh); opacity: var(--no, 1); }
   .frame .edge i { transform-origin: var(--nfrom); }
-  .frame .edge[data-id='order-client'] em, .frame .edge[data-id='product-stock'] em, .frame .edge[data-id='buy-maker'] em { display: none; }
+  .frame .edge[data-id='order-client'] em, .frame .edge[data-id='order-product'] em, .frame .edge[data-id='product-stock'] em, .frame .edge[data-id='buy-maker'] em { display: none; }
   .frame .thing, .frame .aside, .frame .tag-slot { left: var(--nx); top: var(--ny); }
   .frame .aside { display: var(--no, inline-flex); }
   .frame .thing { width: 46.5%; }

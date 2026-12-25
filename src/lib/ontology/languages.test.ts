@@ -69,3 +69,9 @@ test('采购询价：没开标、开了标、选好了，两边的数字都一�
 test('讲解里的数字两边一样', () => {
   for (const [zh, en] of [[cups.tour.lines, cupsEn.tour.lines], [bids.bidsWords.lines, bidsEn.bidsWords.lines]] as Record<string, string>[][]) for (const key of Object.keys(zh!)) assert.deepEqual(numbers(en![key]!), numbers(zh![key]!), key);
 });
+
+test('英文里数字改成 1，前面的词跟着变', () => {
+  const say = (have: number, held: number) => { const { say: kind, with: v } = ask('free', { ...cupsEn.tables, stock: { ...cupsEn.tables.stock, have, held } }, build(cupsEn.tables, { note: 0 })); return cupsEn.answers[kind]!(v); };
+  assert.match(say(1, 0), /There is 1 in stock/);
+  assert.match(say(20, 1), /There are 20 in stock, and 1 of them is promised/);
+});

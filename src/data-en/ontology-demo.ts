@@ -108,17 +108,19 @@ export const questions: typeof zh.questions = {
 };
 export const examQuestions: typeof zh.examQuestions = { ...questions, remind: 'Can you remind the supplier?' };
 
+/** Visitors can set any number, 1 included */
+const are = (n: string | number) => (Number(n) === 1 ? 'is' : 'are');
 export const answers: typeof zh.answers = {
-  have: ({ total }) => `There are ${total} in stock.`,
+  have: ({ total }) => `There ${are(total!)} ${total} in stock.`,
   client: ({ client }) => `${client} did.`,
   need: ({ need }) => `It needs ${need}.`,
   maker: ({ maker }) => `It’s with ${maker}.`,
   autoYes: () => 'Yes, it writes to the supplier directly.',
   autoNo: () => 'No. I don’t write to a supplier until someone confirms.',
-  freeUnknown: ({ have, held }) => `There are ${have} in stock. Another column says “Held ${held}”, but nobody has explained what that means, so I can’t tell.`,
-  free: ({ left, have, held }) => `You can ship ${left}. There are ${have} in stock, and ${held} of them are promised to others.`,
-  freeOver: ({ have, held, over }) => `You can ship 0. There are only ${have} in stock and ${held} are promised, so you are already ${over} short.`,
-  freeElsewhere: ({ left, have, held }) => `You can ship ${left}. There are ${have} here and ${held} in another warehouse.`,
+  freeUnknown: ({ have, held }) => `There ${are(have!)} ${have} in stock. Another column says “Held ${held}”, but nobody has explained what that means, so I can’t tell.`,
+  free: ({ left, have, held }) => `You can ship ${left}. There ${are(have!)} ${have} in stock, and ${held} of them ${are(held!)} promised to others.`,
+  freeOver: ({ have, held, over }) => `You can ship 0. There ${are(have!)} only ${have} in stock and ${held} ${are(held!)} promised, so you are already ${over} short.`,
+  freeElsewhere: ({ left, have, held }) => `You can ship ${left}. There ${are(have!)} ${have} here and ${held} in another warehouse.`,
   freeSpare: ({ left, held }) => `You can ship ${left}. That includes ${held} set aside, which urgent orders can use.`,
   shipUnknown: () => 'I can’t say. Nobody has explained what “Held” means, so I can’t work out how many can ship.',
   shipShort: ({ short }) => `Not yet. It is ${short} short.`,
@@ -127,7 +129,7 @@ export const answers: typeof zh.answers = {
   whenUnsure: ({ need, coming, due }) => `It needs ${need}. Another ${coming} arrive June ${due}, but nobody has explained “Held”. I can’t say how many can ship now, so I can’t promise a date.`,
   whenNoSupply: ({ need, left, item }) => `It needs ${need}, and ${left} can ship now. The purchasing sheet lists “${item}”, but nobody has said whether that is the blue mug, so I can’t count it.`,
   whenOther: ({ need, left, item }) => `It needs ${need}, and ${left} can ship now. The “${item}” on order is a different mug, and I can’t find any others on order.`,
-  whenArrivedUnsure: ({ need, coming }) => `It needs ${need}. The ${coming} on order are in the warehouse, but nobody has explained “Held”, so I can’t say how many can ship now.`,
+  whenArrivedUnsure: ({ need, coming }) => `It needs ${need}. The ${coming} we ordered are in the warehouse, but nobody has explained “Held”, so I can’t say how many can ship now.`,
   whenArrivedShort: ({ left, short }) => `There is no date yet. The delivery is in the warehouse and ${left} can ship now, but that is ${short} short. I can’t find any others on order.`,
   whenNow: ({ need, left }) => `It can ship now. It needs ${need}, and ${left} can ship.`,
   when: ({ coming, due }) => `June ${due}. Another ${coming} arrive that day, and then it can ship.`,

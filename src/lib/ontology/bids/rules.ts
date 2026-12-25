@@ -97,6 +97,7 @@ const rules: Record<QuestionId, (t: Tables, o: Ontology, who: Who) => Answer> = 
     const path: PartId[] = ['request', ...rfqIds.flatMap((id): PartId[] => [`request-${id}`, id])];
     return { value: ready, say: ready ? 'open' : 'openNone', with: { total: sheet.length, ready }, path: o.min !== undefined ? [...path, 'quorum'] : path, tier: 'ask', see: (find('few') ?? find('unsure') ?? sheet.find(({ ok }) => ok) ?? sheet[0]!).id, gap: find('unsure') && 'quorum' };
   },
+  /** 只查、只比，AI 可以直接做；选定是另一件事，见 award */
   pick(t, _, who): Answer {
     const { box } = t.rfqs;
     const closed = sealed(t);
@@ -104,13 +105,13 @@ const rules: Record<QuestionId, (t: Tables, o: Ontology, who: Who) => Answer> = 
     if (box.chosen !== undefined) {
       const { short, price, arrive } = box.quotes[box.chosen]!;
       const path: PartId[] = ['box', `rfq-q${box.chosen}`, `q${box.chosen}`];
-      return seesPrice(who) ? { value: short, say: 'picked', with: { short, price, arrive }, path, secret: true } : { value: short, say: 'pickedHidden', with: { short, arrive }, path };
+      return seesPrice(who) ? { value: short, say: 'picked', with: { short, price, arrive }, path, secret: true, tier: 'free' } : { value: short, say: 'pickedHidden', with: { short, arrive }, path, tier: 'free' };
     }
     if (!seesPrice(who)) return { value: null, say: 'pickHidden', with: {}, path: toQuotes(box), see: 'box', denied: true };
     const { cheap, timely } = best(box, t.need);
     if (!cheap) return { value: 'none', say: 'noQuotes', with: {}, path: ['box'], see: 'box' };
     const say = timely === undefined ? 'pickLate' : timely.slot === cheap.slot ? 'pickClear' : 'pick';
-    return { value: 'yours', say, with: { cheap: cheap.short, late: cheap.arrive - t.need, timely: timely?.short ?? '', need: t.need }, path: toQuotes(box), see: 'box', secret: true, tier: 'never' };
+    return { value: 'yours', say, with: { cheap: cheap.short, late: cheap.arrive - t.need, timely: timely?.short ?? '', need: t.need }, path: toQuotes(box), see: 'box', secret: true, tier: 'free' };
   },
   when(t): Answer {
     const { box } = t.rfqs;

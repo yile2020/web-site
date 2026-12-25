@@ -56,6 +56,10 @@ export function act(state: State, action: Action): State {
   }
 }
 
+/** 前 count 处依次补上，都选对的那一种 */
+export const complete = (state: State, count = spotIds.length) =>
+  spotIds.slice(0, count).reduce((now, spot) => ([{ do: 'choose', spot, pick: 0 }, { do: 'confirm', spot }, { do: 'adopt', spot }] as const).reduce(act, now), state);
+
 /** 刚打开：第 12 版在用，前面已经问过两句 */
 export function begin(tables: Tables): State {
   const asked = (['client', 'need'] as const).reduce((state, id) => act(state, { do: 'ask', id }), core.open(tables, start(tables), FIRST, 'buyer', 'stock'));

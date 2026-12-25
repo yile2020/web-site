@@ -75,9 +75,9 @@ test('三档：查数直接做，催供应商先问人，付款不能碰；详�
   const state = ready();
   assert.equal(ask('remind', tables, full).tier, 'ask');
   assert.equal(ask('pay', tables, full).tier, 'never');
-  assert.match(text(view.detail({ ...state, picked: 'maker' })), /先问人/);
-  assert.match(text(view.detail({ ...state, picked: 'payment' })), /不能碰/);
-  assert.match(text(view.detail({ ...state, picked: 'stock' })), /可以直接做/);
+  assert.match(text(view.detail({ ...state, picked: 'maker' })), /AI 先问人/);
+  assert.match(text(view.detail({ ...state, picked: 'payment' })), /AI 不能碰/);
+  assert.match(text(view.detail({ ...state, picked: 'stock' })), /AI 可直接做/);
 });
 
 test('进价和付款不进那 10 道题，成绩还是 5 到 9', () => {

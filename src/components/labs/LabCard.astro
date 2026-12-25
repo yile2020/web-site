@@ -1,6 +1,7 @@
 ---
-/** 列表页的一样东西：上面是关系图做的封面，下面左边讲是什么，右边是能试的几条 */
+/** 列表页的一样东西：上面是封面，下面左边讲是什么，右边是能试的几条 */
 import { labs as words } from '#data/pages';
+import Flagship from '#flagship/Cover.astro';
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 import type { CollectionEntry } from 'astro:content';
 import { href } from '../../lib/url';
@@ -8,15 +9,18 @@ import Phrase from '../Phrase.astro';
 
 interface Props { lab: CollectionEntry<'labs'> }
 const { id, data } = Astro.props.lab;
-/** 封面用讲解动画的画面，只留图；没有动画的就没有封面 */
+/** 「业务本体」的封面是工作台；其他的用讲解动画的画面，只留图，没有动画的就没有封面 */
 const drawings = import.meta.glob<{ default: AstroComponentFactory }>('../scene/scenes/*.astro', { eager: true });
 const Drawing = data.story && drawings[`../scene/scenes/${id.replace(/(^|-)(\w)/g, (_, dash, letter) => letter.toUpperCase())}.astro`]?.default;
+const Cover = id === 'ontology' ? Flagship : Fragment;
 ---
 <article>
-  {Drawing && (
+  {(id === 'ontology' || Drawing) && (
     <div class="cover-art" aria-hidden="true">
-      <svg class="wide" viewBox="-150 46 1020 304"><Drawing cover /></svg>
-      <svg class="tall" viewBox="0 52 480 296"><Drawing cover tall /></svg>
+      <Cover>
+        {Drawing && <svg class="wide" viewBox="-150 46 1020 304"><Drawing cover /></svg>}
+        {Drawing && <svg class="tall" viewBox="0 52 480 296"><Drawing cover tall /></svg>}
+      </Cover>
     </div>
   )}
   <div class="text">
@@ -37,7 +41,7 @@ const Drawing = data.story && drawings[`../scene/scenes/${id.replace(/(^|-)(\w)/
   article:hover { box-shadow: 0 30px 60px -36px rgb(10 37 64 / 45%); }
   .cover::before { border-radius: 32px; }
   .cover-art { overflow: hidden; border-radius: 31px 31px 0 0; }
-  svg { width: 100%; height: auto; font-family: inherit; }
+  .cover-art > svg { width: 100%; height: auto; font-family: inherit; }
   .wide { display: none; }
   .text { display: grid; gap: 32px; padding: 28px 24px 32px; }
   h3 { font-size: clamp(26px, 3vw, 40px); }

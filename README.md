@@ -42,7 +42,7 @@ npm run share      # 重新生成案例和指南的分享图，图片要一起�
 | 首页「开源项目」 | 四项功能在 `src/data/project-features.ts`，版式在 `src/components/OpenSource.astro`，截图在 `src/assets/fastapi-react-admin/`；换截图时要一起改镜头对准的点和框出的位置 |
 | 场景卡片的小图 | `src/components/Mock.astro`，按场景文件名对应，首页五张较细的在 `src/components/mocks/`；没有对应图的场景只显示文字 |
 | 场景页的动画 | 文字在 `src/content/scenarios/` 的 `story` 里；画面在 `src/components/scene/scenes/`，动作在 `src/scripts/scenes/`，都按场景文件名对应，缺了画面构建会报错 |
-| 实验室的关系图 | 文字在 `src/content/labs/` 的 `story` 里，画面和动作同上，按文件名对应；节点位置在 `src/components/scene/ontology-map.ts`，电脑和手机各一套 |
+| 实验室的关系图 | 现在只有英文用，本体页和列表页的封面都是它；中文的封面是工作台，在 `src/components/flagship/Cover.astro`。文字在 `src/content-en/labs/` 的 `story` 里，画面和动作同上，按文件名对应；节点位置在 `src/components/scene/ontology-map.ts`，电脑和手机各一套 |
 | logo、图标、分享图 | `logo/`，网站构建时直接引用，不另存副本 |
 | 中文案例和指南的分享图 | 图片在 `logo/social/pages/`，上面的字是文章的 `title`。新增文章或改了 `title` 后运行 `npm run share`，看一眼断行再提交；没生成的自动用全站那张 |
 

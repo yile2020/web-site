@@ -1,10 +1,10 @@
 /** 水杯那个例子的画面：业务地图、三张原始的表、详情，和回答下面的卡片。外壳里共用的在 panel.ts */
 import { answers, desk as t, details, drafts, edges, examQuestions, figures, filled, freeField, people, proof as evidence, questions, shorts, tags, things, type Field } from '../../data/ontology-demo.ts';
 import { current, draftOf, isTrial, known, spotIds, spots, waiting, type Cups, type State } from './desk.ts';
-import { aside, createPanel, icon, layout, sheet, tag, textButton, tie, tierMark, type Look, type Point, type Row } from './panel.ts';
+import { aside, createPanel, icon, layout, plain, sheet, tag, textButton, tie, tierMark, type Look, type Point, type Row } from './panel.ts';
 import { ask, exam, links, matches, paper, score, seesCost, type NodeId, type Ontology, type PartId, type SideId, type Spot, type Tables, type ThingId } from './rules.ts';
 
-export { icon, tie } from './panel.ts';
+export { icon, plain, tie } from './panel.ts';
 
 const free = (state: State) => ask('free', state.tables, current(state).ontology).value;
 const mine = (state: State) => state.who === 'buyer';
@@ -108,7 +108,7 @@ export function map(state: State, still = false) {
     ...(Object.keys(shown) as NodeId[]).map((id) => thing(state, id, still)),
     ...spotIds.map((spot) => tag(spot, spots[spot].on, looks[spot], lit(spot), place(spot))),
   ].join('');
-  return still ? html.replaceAll('<button type="button"', '<span').replaceAll('</button>', '</span>').replaceAll(/ data-(?:do|key)="[^"]*"| tabindex="-1"| picked(?=")/g, '') : html;
+  return still ? plain(html) : html;
 }
 /** 图的文字说明 */
 export const describe = (state: State) => t.label(

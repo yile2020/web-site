@@ -1,18 +1,17 @@
 ---
 /** 首页那一块：工作台的精简版，图一处处补上，走一遍停下，可以暂停和重播。没有脚本、或减少动态效果时，直接是补全的样子 */
 import { desk, homeBlock as t, questions, tables } from '#data/ontology-demo';
-import { act, begin, FIRST, spotIds, type State } from '../../lib/ontology/desk';
+import { act, begin, complete, FIRST } from '../../lib/ontology/desk';
 import { icon, map, say } from '../../lib/ontology/view';
 import { href } from '../../lib/url';
 import Button from '../Button.astro';
 import Phrase from '../Phrase.astro';
 import '../../styles/map.css';
 
-const fill = (state: State, count: number) => spotIds.slice(0, count).reduce((now, spot) => ([{ do: 'choose', spot, pick: 0 }, { do: 'confirm', spot }, { do: 'adopt', spot }] as const).reduce(act, now), state);
-const full = { ...fill(begin(tables), 3), lit: [] };
+const full = { ...complete(begin(tables)), lit: [] };
 /** 每个画面：在哪一版上问了哪一句，亮了哪些 */
 const scenes = t.asks.map((id, i) => {
-  const { chat, lit } = act(fill(begin(tables), i), { do: 'ask', id });
+  const { chat, lit } = act(complete(begin(tables), i), { do: 'ask', id });
   return { question: questions[id], answer: say(chat.at(-1)!.answer), lit: lit.join(' ') };
 });
 ---

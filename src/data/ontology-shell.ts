@@ -24,8 +24,8 @@ export const shell = {
   toDraft: '去确认',
   redraft: '改说明',
   close: '关上',
-  /** AI 能做到哪一步 */
-  tiers: { free: '可以直接做', ask: '先问人', never: '不能碰' } satisfies Record<Tier, string>,
+  /** AI 能做到哪一步。旁边常有「现在能」，那说的是人，所以每个都带上 AI */
+  tiers: { free: 'AI 可直接做', ask: 'AI 先问人', never: 'AI 不能碰' } satisfies Record<Tier, string>,
   chat: {
     you: '你', ai: 'AI', by: (n: number, trial: boolean) => `按第 ${n} 版回答${trial ? '，用的是试算的数' : ''}`,
     basis: '依据', gap: (field: string) => `缺说明：${field}`, open: '去确认',

@@ -1,7 +1,7 @@
 /** 工作台两个例子共用的状态：版本、待确认、对话、核对、当前身份，都是纯函数。
     水杯的在 rules.ts、desk.ts，采购询价的在 bids/。改了要跑 npm test */
 
-/** AI 能做到哪一步：可以直接做、先问人、不能碰 */
+/** AI 能做到哪一步：可直接做、先问人、不能碰 */
 export type Tier = 'free' | 'ask' | 'never';
 /** value 用来对答案，null 是答不了；say 和 with 用来说成一句话；path 是依次用到的点和线 */
 export interface Answer<Part extends string = string, Spot extends string = string, Thing extends string = string> {

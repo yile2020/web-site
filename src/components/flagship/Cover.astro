@@ -1,0 +1,34 @@
+---
+/** 实验室列表的封面：工作台的静态画面。左边是补全的地图，右边是问什么时候能发、再请它催一下。只看不点，整张卡片是一个链接 */
+import { desk, tables } from '#data/ontology-demo';
+import { act, begin, complete, FIRST, spotIds } from '../../lib/ontology/desk';
+import { icon, map, plain, talk } from '../../lib/ontology/view';
+import '../../styles/map.css';
+import '../../styles/desk.css';
+
+const state = (['when', 'remind'] as const).reduce((now, id) => act(now, { do: 'ask', id }), act(complete(begin(tables)), { do: 'who', who: 'buyer' }));
+---
+<div class="frame">
+  <div class="topbar"><b class="brand"><Fragment set:html={icon('map')} />{desk.name}</b><span class="version flip"><span>{desk.version(FIRST + spotIds.length)}</span></span><span class="state ready">{desk.states.ready}</span></div>
+  <div class="canvas"><div class="map" set:html={map(state, true)} /></div>
+  <ol class="talk" set:html={talk(state).slice(-2).map(({ html }) => plain(html)).join('')} />
+</div>
+
+<style>
+  .frame { border-width: 0 0 1px; border-radius: 0; box-shadow: none; pointer-events: none; }
+  .version { align-items: center; }
+  .state { margin-left: auto; }
+  .canvas { height: 452px; }
+  .frame .talk { display: none; overflow: hidden; }
+  /* 右边正好放下两问两答 */
+  .frame .talk :global(.chip) { min-height: 26px; padding-inline: 9px; }
+  .frame .talk :global(.chip:not(.all)) { display: none; }
+  .frame .talk :global(.act) { display: inline-flex; align-items: center; }
+  @media (min-width: 620px) { .canvas { height: 420px; } }
+  @media (min-width: 1000px) {
+    .frame { display: grid; grid-template: 48px 532px / minmax(0, 1fr) 392px; }
+    .topbar { grid-column: 1 / -1; }
+    .canvas { height: auto; }
+    .frame .talk { display: block; border-left: 1px solid var(--line); }
+  }
+</style>

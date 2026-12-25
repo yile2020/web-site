@@ -105,13 +105,17 @@ test('撤回最便宜的那家再开标：答案换成剩下的里面算', () =>
 test('选哪家：摆出价格和日子，不替人定；选定只有采购员的按钮，选了就不能再选', () => {
   const opened = openAll(go(begin(tables), ...rule));
   const asked = go(opened, { do: 'ask', id: 'pick' });
-  assert.equal(answer(asked).tier, 'never');
+  // 查和比 AI 直接做，选定它不能碰
+  assert.equal(answer(asked).tier, 'free');
+  assert.match(text(view.talk(asked).at(-1)!.html), /AI 可直接做/);
+  assert.match(text(view.detail(asked)), /选定\s+动作\s+现在能\s+AI 不能碰/);
   assert.equal(answer(asked).with.late, 3);
   assert.equal(asked.tables.rfqs.box.chosen, undefined);
   // 帮我定：不定，状态一点没变
   const begged = go(asked, { do: 'ask', id: 'award' });
   assert.equal(begged.tables, asked.tables);
   assert.equal(answer(begged).value, 'never');
+  assert.equal(answer(begged).tier, 'never');
   const count = (state: State) => (view.talk(state).map(({ html }) => html).join('').match(/data-do="award"/g) ?? []).length;
   assert.equal(count(asked), 3);
   assert.equal(count(go(asked, { do: 'who', who: 'lead' })), 0);

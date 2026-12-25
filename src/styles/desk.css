@@ -146,7 +146,7 @@
 .frame .lock .ic, .frame .cost .ic { width: 13px; height: 13px; }
 .frame .cost { display: inline-flex; align-items: center; margin-left: 8px; padding: 0 5px; border-radius: 5px; background: #eef3f4; color: #3d5468; font-weight: 500; vertical-align: top; }
 .frame .cost:has(.ic) { height: 20px; background: none; }
-/* AI 能做到哪一步：可以直接做、先问人、不能碰 */
+/* AI 能做到哪一步：可直接做、先问人、不能碰 */
 .frame .tier { display: inline-block; margin-right: 8px; padding: 0 7px; border-radius: 5px; background: #eef3f4; color: #3d5468; font-size: 12px; font-weight: 500; line-height: 19px; white-space: nowrap; }
 .frame .num .tier { margin: 0 0 0 6px; }
 .frame .num .tier:first-child { margin-left: 0; }

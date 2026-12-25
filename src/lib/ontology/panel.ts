@@ -63,6 +63,8 @@ export function layout(wide: Record<string, Point>, narrow: Record<string, Point
       `<span class="edge ${kind}${lit ? ' lit' : ''}" data-id="${id}" style="${segment('', wide[from]!, wide[to]!)}${segment('n', narrow[from]!, narrow[to]!)}--from:${origin(wide[from]!, wide[to]!)};--nfrom:${origin(narrow[from]!, narrow[to]!)}"><i></i>${label ? `<em>${label}</em>` : ''}</span>`,
   };
 }
+/** 只看不点的画面：按钮换成普通文字，键盘走不到 */
+export const plain = (html: string) => html.replaceAll('<button type="button"', '<span').replaceAll('</button>', '</span>').replaceAll(/ data-(?:do|key)="[^"]*"| tabindex="-1"| picked(?=")/g, '');
 /** none 不画；draft 核对过、还没换上；on 换上了；apart 确认过是两样东西 */
 export type Look = 'none' | 'draft' | 'on' | 'apart';
 /** 补上的那一条，贴在图上 */

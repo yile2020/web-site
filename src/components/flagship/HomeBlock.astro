@@ -30,17 +30,16 @@ const scenes = t.asks.map((id, i) => {
           <div class="canvas"><div class="map" set:html={map(full, true)} /></div>
           <div class="says">{scenes.map(({ question, answer, lit }, i) => <div class="on" data-at={i} data-lit={lit}><p>{question}</p><p>{answer}</p></div>)}</div>
         </div>
-        <button type="button">{t.pause}</button>
+        <button type="button" data-pause={t.pause} data-play={t.play} data-again={t.again}>{t.pause}</button>
       </div>
     </div>
   </div>
 </section>
 
 <script>
-  import { homeBlock as t } from '#data/ontology-demo';
-
   const wheel = document.querySelector<HTMLElement>('.wheel')!;
-  const button = wheel.querySelector('.view > button')!;
+  // 三个字写在按钮上，不为它们下载整份文字
+  const button = wheel.querySelector<HTMLElement>('.view > button')!;
   const scenes = [...wheel.querySelectorAll<HTMLElement>('.says > div')];
   const parts = [...wheel.querySelectorAll<HTMLElement>('.map [data-id]:not(.faint), .map [data-spot] .spot')];
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -63,7 +62,7 @@ const scenes = t.asks.map((id, i) => {
   function play() {
     clearTimeout(timer);
     if (calm.matches) return show(last);
-    button.textContent = stage === last ? t.again : stopped ? t.play : t.pause;
+    button.textContent = button.dataset[stage === last ? 'again' : stopped ? 'play' : 'pause']!;
     if (seen && !stopped && !document.hidden && stage < last) timer = window.setTimeout(() => { show(stage + 1); play(); }, 3000);
   }
   button.addEventListener('click', () => {

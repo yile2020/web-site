@@ -278,7 +278,7 @@
   .frame .detail th:nth-child(6) { width: 11%; }
   .frame .detail tr:last-child > * { border-bottom: 0; }
   .frame .detail :is(.by, .since) { font-size: 13px; }
-  .frame .detail .note { overflow: hidden; max-width: 0; text-overflow: ellipsis; }
+  .frame .detail .note { max-width: 0; white-space: normal; }
   .frame .edit button { width: 24px; height: 22px; }
   .frame .edit input { width: 34px; height: 22px; font-size: 13px; }
   .frame .text { min-height: 24px; }

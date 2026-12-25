@@ -54,7 +54,7 @@ export const shell = {
 export const player = {
   scenes: { cups: '这张单能发货吗', bids: '这批纸箱找谁买' },
   pick: '看哪件事',
-  next: '再看一个：采购询价',
+  next: ['再看一个', '：采购询价'],
   note: '产品演示，使用演示数据。',
   buttons: { play: '播放', pause: '暂停', back: '上一步', next: '下一步', restart: '重播', resume: '接着播放' },
   yours: '现在由你操作',

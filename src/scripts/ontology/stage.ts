@@ -242,6 +242,8 @@ export function startStage(root: HTMLElement, first: Example, others: Record<Exc
     s.mode = 'playing';
     render();
     controls();
+    // 要按的按钮还没按下，先说刚才那一拍
+    tell();
     step(i);
   }
   /** 停在第 i 拍以后 */

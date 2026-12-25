@@ -15,8 +15,8 @@ export const bids = {
   click({ do: what, n, id, slot, by, time }: DOMStringMap, { tables: { rfqs } }: State): Move | undefined {
     const rfq = rfqs[id as RfqId];
     switch (what) {
-      case 'unseal': return { action: { do: 'unseal', key: Number(n), time }, motion: 'unseal', hint: 'opened' };
-      case 'award': return { action: { do: 'award', id, slot: Number(slot), time }, motion: 'award', hint: 'awarded', focus: '.tab.log' };
+      case 'unseal': return { action: { do: 'unseal', key: Number(n), time }, motion: 'unseal', hint: 'opened', spoken: () => words.hands.opened };
+      case 'award': return { action: { do: 'award', id, slot: Number(slot), time }, motion: 'award', hint: 'awarded', focus: '.tab.log', spoken: () => words.hands.awarded };
       case 'become': return { action: { do: 'who', who: 'buyer' }, hint: 'who', focus: '.talk [data-do=award]' };
       case 'due': return { action: { do: 'due', id, value: rfq.due + Number(by) }, hint: 'due' };
       case 'quote': { const on = !!rfq.quotes[Number(slot)]!.off; return { action: { do: 'quote', id, slot: Number(slot), on }, hint: on ? 'restored' : 'quote' }; }

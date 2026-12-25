@@ -32,7 +32,7 @@ const examples = Object.entries(p.scenes);
           <ol>{t.parts.map((name, i) => <li><button type="button" data-part={i}><i><i></i></i><span>{name}</span></button></li>)}</ol>
           <button type="button" class="again" data-tour="restart">{p.buttons.restart}</button>
         </div>
-        <div class="caption"><p><b class="yours" hidden>{p.yours}</b><span data-line>{t.hands.ready}</span></p><button type="button" class="onward" data-tour="other" hidden>{p.next}</button></div>
+        <div class="caption"><p><b class="yours" hidden>{p.yours}</b><span data-line>{t.hands.ready}</span></p><button type="button" class="onward" data-tour="other" aria-label={p.next.join('')} hidden>{p.next[0]}<span>{p.next[1]}</span></button></div>
       </div>
       <div class="frame desk" data-example="cups" data-front="true" data-view="map" data-sheet="false" role="region" aria-label={desk.name}>
         <div class="topbar">
@@ -135,6 +135,7 @@ const examples = Object.entries(p.scenes);
   .still { margin-top: 28px; }
   .still ol { display: grid; gap: 28px; margin-bottom: 32px; }
   .still h3 { margin: 40px 0 16px; font-size: 24px; }
+  .still li > p { margin-top: 6px; }
   .still li p:has(b) { display: grid; grid-template-columns: 4em 1fr; gap: 8px; margin-top: 6px; }
   .still li b { color: var(--muted); font-weight: 400; }
   .plate { margin-top: 14px; }
@@ -143,9 +144,11 @@ const examples = Object.entries(p.scenes);
     .desk { margin-inline: calc(4px - var(--gutter)); }
     .switch { display: grid; }
     .switch button { padding: 0 6px; }
+    .onward { padding: 0 12px; }
+    .onward span { display: none; }
     /* 手机上只留讲解那一句停在页头下面，播放条跟着页面走 */
     .player { display: contents; }
-    .caption { position: sticky; top: 68px; z-index: 5; padding-block: 4px 6px; background: var(--paper); }
+    .caption { gap: 8px; position: sticky; top: 68px; z-index: 5; padding-block: 4px 6px; background: var(--paper); }
   }
   /* 右边浮着「电话」「咨询」，窗口让开一点，见 ContactDock.astro */
   @media (min-width: 1200px) and (max-width: 1500px) { .stage { margin-right: 26px; } }

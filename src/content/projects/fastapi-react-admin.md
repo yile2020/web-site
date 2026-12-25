@@ -15,7 +15,7 @@ updated: 2026-12-23
 先打开看，再往下读也行：
 
 - [源码](https://github.com/yile2020/fastapi-react-admin)，MIT 许可。2026 年 12 月 23 日有 247 个星标
-- [在线演示](https://fra.wubunan.com/sign-in)，账号 `admin`，密码 `123456`。谁都能登录，数据随时会被别人改掉或清空，不要填真实信息
+- [在线演示](https://fra.qihanglabs.com/sign-in)，账号 `admin`，密码 `123456`。谁都能登录，数据随时会被别人改掉或清空，不要填真实信息
 - [文档站](https://yile2020.github.io/fastapi-react-admin/)，有部署、开发和每个功能的说明
 - [浏览器测试报告](https://yile2020.github.io/fastapi-react-admin/e2e/)，主分支每次跑完都会更新
 

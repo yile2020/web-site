@@ -1,10 +1,10 @@
 /** 工作台外壳里每一块画成什么，两个例子共用：连线、详情表、对话、待确认、版本记录、顶栏。
     构建时用它写出首屏，浏览器里用同一份重画。字都来自 data/，访客只能填数字 */
-import { shell as t } from '../../data/ontology-shell.ts';
+import { shell as t, style } from '#data/ontology-shell';
 import { current, draftOf, nextNumber, previous, type AnswerOf, type Check, type Draft, type Entry, type Kinds, type Result, type SpotRule, type State, type Tier, type Version } from './core.ts';
 
 /** 数字和量词不拆到两行 */
-export const tie = (text: string) => text.replace(/(\d) (?=[个日题道版元家张])/g, '$1\u00a0');
+export const tie = (text: string) => text.replace(style.tie, '$1\u00a0');
 
 /** 16×16 的线条图标 */
 const icons: Record<string, string> = {
@@ -81,7 +81,7 @@ export const textButton = (action: string, text: string, key: string, more = '')
 export function sheet({ mark, name, code, trial = '', from, rows, ties }: { mark: string; name: string; code: string; trial?: string; from: string; rows: Row[]; ties: [id: string, name: string][] }) {
   const c = t.columns;
   const list = rows.map((row) => `<tr class="${row.tone ?? ''}"><th scope="row">${row.name}</th><td class="kind">${row.kind ?? t.kinds.find(([pattern]) => pattern.test(row.name))![1]}</td><td class="num">${row.value}</td><td class="note">${row.note}</td><td class="by">${row.by ?? '—'}</td><td class="since">${row.since ?? '—'}</td></tr>`);
-  return `<header><h4>${icon(mark)}${name}<i>${code}</i></h4>${trial && `<span class="trial">${trial}</span>`}<p>${c.from} ${from}，${t.fields(rows.length)}</p><button type="button" class="icon-btn shut" data-do="shut" data-key="shut" aria-label="${t.close}">${icon('close')}</button></header>
+  return `<header><h4>${icon(mark)}${name}<i>${code}</i></h4>${trial && `<span class="trial">${trial}</span>`}<p>${c.from} ${from}${style.comma}${t.fields(rows.length)}</p><button type="button" class="icon-btn shut" data-do="shut" data-key="shut" aria-label="${t.close}">${icon('close')}</button></header>
     <div class="scroll"><table><thead><tr><th scope="col">${c.name}</th><th scope="col">${c.kind}</th><th scope="col">${c.value}</th><th scope="col">${c.note}</th><th scope="col">${c.by}</th><th scope="col">${c.since}</th></tr></thead><tbody>${list.join('')}</tbody></table></div><p class="ties">${t.ties}${ties.map(([id, text]) => textButton('pick', text, `tie-${id}`, `data-id="${id}"`)).join('')}</p>`;
 }
 
@@ -141,7 +141,7 @@ export function createPanel<K extends Kinds, S extends State<K>>(kit: Kit<K, S>)
     const c = t.chat;
     // 换过身份的，前面隔一道
     const divider = last !== undefined && last !== item.who ? `<p class="now-who"><span>${c.now(people[item.who])}</span></p>` : '';
-    const you = `<p class="you"><span class="sr-only">${c.you}：</span>${questions[item.id]}</p>`;
+    const you = `<p class="you"><span class="sr-only">${c.you}${style.colon}</span>${questions[item.id]}</p>`;
     // 有价格的旧回答，没有权限的身份一个字也看不到
     if (answer.secret && !kit.sees(state)) return `<li data-entry="${key}">${divider}${you}<div class="reply"><p class="text-line sealed">${icon('lock')}${c.sealed}</p></div></li>`;
     const sums = kit.figures[answer.say];
@@ -151,7 +151,7 @@ export function createPanel<K extends Kinds, S extends State<K>>(kit: Kit<K, S>)
     const list = basis(answer);
     const steps = list.map(({ name, id, parts }, i) => `<button type="button" class="chip" data-do="light" data-parts="${parts.join(' ')}" data-thing="${id}" data-key="basis-${key}-${i}">${name}</button>`).join('');
     return `<li data-entry="${key}">${divider}${you}
-    <div class="reply"><span class="sr-only">${c.ai}：</span><p class="text-line">${say(answer)}</p>${sum}${kit.card(item, state)}${gap}
+    <div class="reply"><span class="sr-only">${c.ai}${style.colon}</span><p class="text-line">${say(answer)}</p>${sum}${kit.card(item, state)}${gap}
     <p class="basis"><button type="button" class="chip all" data-do="light" data-parts="${answer.path.join(' ')}" data-thing="${list.at(-1)!.id}" data-key="basis-${key}">${c.basis}<i>${list.length}</i></button>${steps}</p><p class="meta">${answer.tier ? tierMark(answer.tier) : ''}${c.by(item.n, item.trial)}</p></div></li>`;
   }
   /** 对话从上到下的每一条。刚换了身份、还没问话时，末尾也有一道 */
@@ -170,7 +170,7 @@ export function createPanel<K extends Kinds, S extends State<K>>(kit: Kit<K, S>)
 
   function results(check: Check<K>, state: S) {
     const c = t.todo;
-    const line = (list: Result<K>[], i: number) => `<td class="${list[i]!.mark}">${short(list[i]!.answer)}<span class="sr-only">（${c.marks[list[i]!.mark]}）</span></td>`;
+    const line = (list: Result<K>[], i: number) => `<td class="${list[i]!.mark}">${short(list[i]!.answer)}<span class="sr-only">${style.paren(c.marks[list[i]!.mark])}</span></td>`;
     const rows = check.after.map(({ id }, i) => {
       const lost = check.lost.includes(i);
       const kind = lost ? 'lost' : check.gained.includes(i) ? 'gained' : short(check.before[i]!.answer) !== short(check.after[i]!.answer) ? 'moved' : '';
@@ -224,7 +224,7 @@ export function createPanel<K extends Kinds, S extends State<K>>(kit: Kit<K, S>)
       const { spot, pick, n, from, to, time, back } = version;
       const word = spot && words[spot];
       return `<li class="${version === now ? 'now' : back ? 'back' : ''}"><h4>${t.version(n)}${version === now ? `<i>${c.now}</i>` : back ? `<i>${c.back}</i>` : ''}<time>${time}</time></h4>
-      <p>${word ? `${c.add}：${word.log[pick!]}` : kit.words.base.text}</p><p class="meta">${word ? people[spots[spot].by] : kit.words.base.by}${c.by}。${word ? c.check(from, to) : c.baseCheck(to)}</p>
+      <p>${word ? `${c.add}${style.colon}${word.log[pick!]}` : kit.words.base.text}</p><p class="meta">${c.by(word ? people[spots[spot].by] : kit.words.base.by)}${word ? c.check(from, to) : c.baseCheck(to)}</p>
       ${version === now && before ? `<button type="button" class="act plain" data-do="rollback" data-key="rollback">${c.rollback(before.n)}</button>` : ''}</li>`;
     };
     return `${kit.events?.(state) ?? ''}<ol>${[...state.versions].reverse().map(item).join('')}</ol><p class="older">${c.older(state.versions[0]!.n - 1)}</p>`;

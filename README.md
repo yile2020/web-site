@@ -13,7 +13,7 @@ npm ci
 npm run dev        # 本地开发，中文，http://localhost:4321/
 npm run dev:en     # 本地开发，英文，http://localhost:4322/en/；两个不能同时开，要同时看就构建后用静态服务打开 dist/
 npm run typecheck  # 类型检查
-npm test           # 业务本体页两个例子的规则和状态：补对补错的成绩、退回、改数字、换身份、开标和选定，以及自动播放、接手和续播
+npm test           # 业务本体页两个例子的规则和状态：补对补错的成绩、退回、改数字、换身份、开标和选定，以及自动播放、接手和续播。中英文各跑一遍，再对照两边的字一条不少、数字一样
 npm run build      # 中文、英文依次构建，合在 dist/ 里，再写上旧地址的跳转页；每次清掉内容缓存，换 base 时正文链接才会更新
 npm run check      # 检查 dist，两种语言都查：链接、标题、canonical、noindex、hreflang、robots.txt、sitemap、语言切换、旧地址的跳转、禁用词、自我否定的说法、首页要写进 HTML 的文字，英文页面有没有漏掉的中文
 npm run check -- --live   # 用同样的规则检查线上地址
@@ -28,8 +28,8 @@ npm run share      # 重新生成案例和指南的分享图，图片要一起�
 | 服务、场景方案、开源项目、指南 | `src/content/` 下对应文件夹，一个 Markdown 文件一页 |
 | 项目案例 | `src/content/cases/`，一个 YAML 文件一页，五篇共用 `src/layouts/Case.astro`；加案例时在 `src/components/CaseScreen.astro` 补一张演示画面 |
 | 首页和服务页的智能体内容 | `src/components/AgentFlow.astro`、`AgentJobs.astro`、`AgentNews.astro`；三件大事的日期和说法改动时要重新核对原文 |
-| 实验室 | `src/content/labs/`，一个 Markdown 文件一样，加了文件列表会自己更新。`steps` 是「怎么用到你们公司」，要和「合作方式」页一致；`asks` 是「你可能会问」，每条都要在常见问答或服务页里有依据 |
-| 业务本体「让 AI 越用越懂你的业务」 | 页面和首页那一块在 `src/components/flagship/`。字和演示数据：外壳在 `src/data/ontology-shell.ts`，「这张单能发货吗」在 `ontology-demo.ts`，「这批纸箱找谁买」在 `ontology-bids.ts`；其余文字在 `src/content/labs/ontology.md`。规则和画面在 `src/lib/ontology/`，见下面「页面样式」。成绩和答案都现算，不许写死，改了要跑 `npm test`。**目前只有中文**：英文用 `src/components/flagship-en/` 里的旧版式，由 `astro.config.ts` 的 `#flagship/` 按语言选；英文做好后在 `data-en/` 放同名文件，删掉这个文件夹和那条规则 |
+| 实验室 | `src/content/labs/`，列表页的封面是工作台的静态画面，在 `src/components/flagship/Cover.astro`。一个 Markdown 文件一样，加了文件列表会自己更新，详情页的版式在 `src/pages/labs/[id].astro` 里选。`steps` 是「怎么用到你们公司」，要和「合作方式」页一致；`asks` 是「你可能会问」，每条都要在常见问答或服务页里有依据 |
+| 业务本体「让 AI 越用越懂你的业务」 | 页面和首页那一块在 `src/components/flagship/`。字和演示数据：外壳在 `src/data/ontology-shell.ts`，「这张单能发货吗」在 `ontology-demo.ts`，「这批纸箱找谁买」在 `ontology-bids.ts`；其余文字在 `src/content/labs/ontology.md`。规则和画面在 `src/lib/ontology/`，见下面「页面样式」。成绩和答案都现算，不许写死，改了要跑 `npm test`。英文的字在 `src/data-en/` 和 `src/content-en/` 的同名文件里：名字和说法按英文读者另起，数字、规则、版式和中文一样；标点、日期写法、单位也写在这些文件里，代码里不写死 |
 | 合作方式、关于、隐私政策、版权声明 | `src/content/pages/`；关于页「名字的意思」在 `about.md` 的 `naming`，英文名在 `site.config.ts` |
 | 联系页 | 标题、说明和三个步骤在 `src/pages/contact.astro`，表单在 `src/components/ContactForm.astro`，搜索摘要在 `src/content/pages/contact.md` |
 | 需求表单提交到哪里 | 见下面「联系表单发到哪里」 |
@@ -42,7 +42,6 @@ npm run share      # 重新生成案例和指南的分享图，图片要一起�
 | 首页「开源项目」 | 四项功能在 `src/data/project-features.ts`，版式在 `src/components/OpenSource.astro`，截图在 `src/assets/fastapi-react-admin/`；换截图时要一起改镜头对准的点和框出的位置 |
 | 场景卡片的小图 | `src/components/Mock.astro`，按场景文件名对应，首页五张较细的在 `src/components/mocks/`；没有对应图的场景只显示文字 |
 | 场景页的动画 | 文字在 `src/content/scenarios/` 的 `story` 里；画面在 `src/components/scene/scenes/`，动作在 `src/scripts/scenes/`，都按场景文件名对应，缺了画面构建会报错 |
-| 实验室的关系图 | 现在只有英文用，本体页和列表页的封面都是它；中文的封面是工作台，在 `src/components/flagship/Cover.astro`。文字在 `src/content-en/labs/` 的 `story` 里，画面和动作同上，按文件名对应；节点位置在 `src/components/scene/ontology-map.ts`，电脑和手机各一套 |
 | logo、图标、分享图 | `logo/`，网站构建时直接引用，不另存副本 |
 | 中文案例和指南的分享图 | 图片在 `logo/social/pages/`，上面的字是文章的 `title`。新增文章或改了 `title` 后运行 `npm run share`，看一眼断行再提交；没生成的自动用全站那张 |
 
@@ -140,11 +139,11 @@ PUBLIC_FEISHU_HOOK=<机器人地址> npm run build
 - 首屏流动的航迹由 `src/scripts/hero-trails.ts` 画在画布上，离开画面就停；画不出来时显示 `Backdrop.astro` 里静态的线。
 - 问题区在宽 900、高 620 以上的屏幕上停住，卡片随页面滚动转过来；其他情况是左右滑动。滚动始终是浏览器自己的，脚本只按滚到哪里摆卡片。
 - 其他动画用 GSAP，只有首页、场景页和业务本体页加载。首页的在 `src/scripts/sections.ts`：滚到时淡入一次、智能体那段的步骤依次亮起、「开发」卡进度线走一次、服务卡柔光跟着鼠标。小图和项目截图的动画是 CSS 写的，脚本只加类名来播放。起始状态都由脚本设，页面本身就是动画结束后的样子。
-- 场景页的动画是自己画的 SVG，按幕播放，一条场景一个文件，滚到附近才下载。人物、机器人、纸张、标签在 `src/components/scene/`，走路、点头、弹出这些动作在 `src/scripts/scenes/kit.ts`，播放、暂停、跳到某一幕在 `src/scripts/scene-player.ts`。加一个场景：写 Markdown 的 `story`，再按文件名补一份画面和一份动作，动作返回时间线和每一幕开始的秒数，幕数要和 `story` 里的条数一样。手机上要换排法的，给 `Scene` 加 `tall`，画面按 `tall` 多画一张 480×516 的竖图，宽 620 以内用它。
-- 画面里的字不超过 10 个，字号不小于 26（手机上约 12 像素；竖图不小于 18）；画面左上角和道具上带公司 logo。单据录入、合同审核和客服里有 AI 机器人，其他场景是普通程序，不画机器人。
+- 场景页的动画是自己画的 SVG，按幕播放，一条场景一个文件，滚到附近才下载。人物、机器人、纸张、标签在 `src/components/scene/`，走路、点头、弹出这些动作在 `src/scripts/scenes/kit.ts`，播放、暂停、跳到某一幕在 `src/scripts/scene-player.ts`。加一个场景：写 Markdown 的 `story`，再按文件名补一份画面和一份动作，动作返回时间线和每一幕开始的秒数，幕数要和 `story` 里的条数一样。
+- 画面里的字不超过 10 个，字号不小于 26（手机上约 12 像素）；画面左上角和道具上带公司 logo。单据录入、合同审核和客服里有 AI 机器人，其他场景是普通程序，不画机器人。
 - 业务本体页的主画面是一个工作台窗口，不联网、不存储。窗口里只放真实系统会有的字，讲解和播放条贴在窗口上面，往下滚时停在页头下面。
 - 两个例子共用一个外壳，各记各的进度，换的时候前一个先停下。共用的部分在 `src/lib/ontology/`：`core.ts` 是版本、待确认、对话、核对和当前身份，`play.ts` 是自动播放和续播，`panel.ts` 是窗口里每一块画成什么；`src/scripts/ontology/stage.ts` 管点击、播放和切换。各自的部分：水杯在 `rules.ts`、`desk.ts`、`tour.ts`、`view.ts`，采购询价在 `bids/` 里同名的几个。画面构建时和浏览器里用同一份。
-- 采购询价的代码和字点了才下载，网址加 `#caigou` 直接打开它。首页只用水杯那个。
+- 采购询价的代码和字点了才下载，网址加 `#caigou`（英文是 `#purchasing`）直接打开它。首页只用水杯那个。
 - 看不到的价格不只在回答里挡：图、详情、依据和问过的旧回答一起收起来，`npm test` 会查画出来的全部文字。
 - 主画面进了视野才开始播，离开就停，水杯不到 60 秒，采购询价不到 50 秒，不循环。只有水杯会自己开始，放完给一个「再看一个」的按钮。访客点窗口里任何地方就接手，界面停在当时的状态；「接着播放」从访客的状态续上，续不上就回到这一段的开头。每个动作都是状态先变成结果，GSAP 只补上过程，停在一半时走到头就是结果。减少动态效果时不自动播，用上一步、下一步走；没有脚本时是静态的图和文字。
 - 工作台的样式在 `src/styles/map.css`（外框和地图，首页也用）、`desk.css` 和 `bids.css`，全部限定在 `.frame` 里。窗口里字号电脑上 13、手机上不小于 12；宽 1200 以内地图、对话、待确认、版本记录分成四页。

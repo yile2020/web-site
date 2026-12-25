@@ -1,5 +1,6 @@
 /** 采购询价的画面：地图、三张表、详情，和回答下面的确认单、几家报价。外壳里共用的在 ../panel.ts */
-import { answers, desk as t, drafts, examQuestions, fieldNames as f, notes, people, questions, shorts, sides, tables, tags, things } from '../../../data/ontology-bids.ts';
+import { answers, desk as t, drafts, examQuestions, fieldNames as f, notes, people, questions, shorts, sides, tables, tags, things } from '#data/ontology-bids';
+import { style } from '#data/ontology-shell';
 import { current, draftOf } from '../core.ts';
 import { aside, createPanel, icon, layout, sheet, tag, textButton, tie, tierMark, type Look, type Point, type Row } from '../panel.ts';
 import { isStale, isTrial, spots, waiting, type Bids, type State } from './desk.ts';
@@ -31,7 +32,7 @@ function openSheet({ key, sheet: rows, ticks, opened, n }: State['chat'][number]
     return `<label class="${ok ? '' : 'no'}"><input type="checkbox" name="tick" data-n="${key}" value="${id}" data-key="tick-${key}-${id}" ${on ? 'checked' : ''} ${ok && !opened ? '' : 'disabled'} /><b>${name(id)}</b><span>${tie(t.why[why]!({ got, min: min ?? 0, n }))}</span></label>`;
   }).join('');
   const stale = !opened && isStale(state, rows);
-  const foot = opened ? `<p class="sent">${icon('todo')}${t.open.done(opened.map(name).join('、'))}</p><p class="meta">${t.open.by}</p>`
+  const foot = opened ? `<p class="sent">${icon('todo')}${t.open.done(opened.map(name).join(style.list))}</p><p class="meta">${t.open.by}</p>`
     : !rows.some(({ ok }) => ok) ? ''
       : `<p class="blocked"><button type="button" class="act" data-do="unseal" data-n="${key}" data-key="unseal-${key}" ${stale || !ticks!.length ? 'disabled' : ''}>${tie(t.open.confirm(ticks!.length, isMine(state)))}</button>${stale ? `<span class="reason">${t.open.stale}</span>` : !ticks!.length ? `<span class="reason">${t.open.none}</span>` : ''}</p>`;
   return `<fieldset class="sheet-of"><legend>${t.open.title}</legend>${list}${foot}</fieldset>`;
@@ -42,7 +43,7 @@ function offers({ key }: State['chat'][number], state: State) {
   const { need } = state.tables;
   const rows = live(rfqOf(state, 'box')).sort((a, b) => a.price - b.price).map(({ slot, short, price, arrive }) => {
     const late = arrive - need;
-    const act = chosen === slot ? `<span class="sent">${t.award.done}</span>` : chosen === undefined && isMine(state) ? `<button type="button" class="act plain" data-do="award" data-id="box" data-slot="${slot}" data-key="award-${key}-${slot}" aria-label="${t.award.button}${short}">${t.award.button}</button>` : '';
+    const act = chosen === slot ? `<span class="sent">${t.award.done}</span>` : chosen === undefined && isMine(state) ? `<button type="button" class="act plain" data-do="award" data-id="box" data-slot="${slot}" data-key="award-${key}-${slot}" aria-label="${t.award.pick(short)}">${t.award.button}</button>` : '';
     return `<tr class="${chosen === slot ? 'chosen' : ''}"><th scope="row">${short}</th><td data-from="q${slot}.price"><b>${t.price(price, unit)}</b></td><td>${tie(t.arrive(arrive))}<small class="${late > 0 ? 'late' : ''}">${tie(late > 0 ? t.late(late) : t.onTime)}</small></td><td>${act}</td></tr>`;
   }).join('');
   const ask = chosen === undefined && !isMine(state) ? `<button type="button" class="act" data-do="become" data-key="become-${key}">${t.award.switch}</button>` : '';
@@ -66,7 +67,7 @@ const panel = createPanel<Bids, State>({
   events({ events, tables: { rfqs } }) {
     const e = t.events;
     if (!events.length) return '';
-    const list = events.map((event) => `<li><h4>${event.kind === 'open' ? e.open(event.ids.map((id) => rfqs[id].item).join('、')) : e.award(rfqs[event.id].item, event.short)}<time>${event.time}</time></h4><p class="meta">${people[event.who]}。${event.kind === 'open' ? e.openBy : e.awardBy}</p></li>`);
+    const list = events.map((event) => `<li><h4>${event.kind === 'open' ? e.open(event.ids.map((id) => rfqs[id].item).join(style.list)) : e.award(rfqs[event.id].item, event.short)}<time>${event.time}</time></h4><p class="meta">${people[event.who]}${style.stop}${event.kind === 'open' ? e.openBy : e.awardBy}</p></li>`);
     return `<h4 class="log-head">${e.heading}</h4><ol class="events">${list.reverse().join('')}</ol><h4 class="log-head">${t.versions}</h4>`;
   },
   feeds: () => [t.source.name],
@@ -133,7 +134,7 @@ export function map(state: State) {
     ] : [])),
     edge('quorum-stem', 'film', 'quorum', `stem ${tagged.look}`, lit('quorum')),
     ...(Object.keys(sides) as SideId[]).map((id) => aside(id, things[id], state.picked === id, place(id))),
-    card(state, 'request', things.request, `<i>${t.code(tables.request)}</i>`, `${line('request.items', f.items, tie(t.items(rfqIds.length)))}${line('request.need', f.need, tie(`${tables.need} 日前`))}`),
+    card(state, 'request', things.request, `<i>${t.code(tables.request)}</i>`, `${line('request.items', f.items, tie(t.items(rfqIds.length)))}${line('request.need', f.need, tie(t.by(tables.need)))}`),
     ...rfqIds.map((id) => {
       const rfq = tables.rfqs[id];
       const stage = stageOf(rfq, tables.today);
@@ -159,8 +160,8 @@ export function source(state: State) {
   const { tables } = state;
   const table = (name: string, note: string, rows: [string, string][]) => `<section class="sheet"><h4>${icon('table')}${name}<i>${t.source.name}</i></h4><dl>${rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><p class="sheet-note">${note}</p></section>`;
   const [first, second, third] = t.source.notes;
-  return `<div class="sheets">${table(t.source.request, first!, [[f.id, tables.request], [f.items, notes.request.items], [f.need, `${tables.need} 日前`]])}
-    ${table(t.source.rfqs, second!, rfqIds.map((id) => { const rfq = tables.rfqs[id]; return [`${t.code(rfq.id)} ${rfq.item}`, `${t.due(rfq.due)}，${t.stages[stageOf(rfq, tables.today)]}`]; }))}
+  return `<div class="sheets">${table(t.source.request, first!, [[f.id, tables.request], [f.items, notes.request.items], [f.need, t.by(tables.need)]])}
+    ${table(t.source.rfqs, second!, rfqIds.map((id) => { const rfq = tables.rfqs[id]; return [`${t.code(rfq.id)} ${rfq.item}`, `${t.due(rfq.due)}${style.comma}${t.stages[stageOf(rfq, tables.today)]}`]; }))}
     ${table(t.source.quotes, third!, rfqIds.flatMap((id) => live(tables.rfqs[id]).map((quote): [string, string] => [`${tables.rfqs[id].item} · ${quote.short}`, priceOf(state, id, quote)])))}</div>`;
 }
 
@@ -175,7 +176,7 @@ function awardRow(state: State, id: RfqId, slot?: Slot): Row {
   const { opened, chosen, quotes } = rfqOf(state, id);
   const off = slot !== undefined && !!quotes[slot]!.off;
   const ok = !!opened && chosen === undefined && !off;
-  const button = ok && slot !== undefined ? (isMine(state) ? textButton('award', `${t.award.button}${quotes[slot]!.short}`, 'award', `data-id="${id}" data-slot="${slot}"`) : textButton('become', t.award.switch, 'become')) : '';
+  const button = ok && slot !== undefined ? (isMine(state) ? textButton('award', t.award.pick(quotes[slot]!.short), 'award', `data-id="${id}" data-slot="${slot}"`) : textButton('become', t.award.switch, 'become')) : '';
   return { name: t.acts.award, kind: t.action, value: `${yes(ok)}${tierMark('never')}`, note: `${chosen !== undefined ? t.acts.awardDone(quotes[chosen]!.short) : off ? t.acts.awardOff : opened ? t.acts.awardYes : t.acts.awardSealed}${button}`, by: people.lead, since: t.version(6) };
 }
 
@@ -185,31 +186,31 @@ export function detail(state: State) {
   const buyer = people.buyer;
   const plain = (name: string, value: string, note: string, by: string, since: number): Row => ({ name, value, note, by, since: t.version(since) });
   const trial = isTrial(state) ? `${t.trial.text}${textButton('reset', t.trial.reset, 'reset')}` : '';
-  const show = (mark: string, name: string, code: string, from: string, rows: Row[], ties: ThingId[]) => sheet({ mark, name, code, trial, from, rows, ties: ties.map((other) => [other, /^[qm]/.test(other) ? `${things[other]}（${quoteAt(state, Number(other[1]) as Slot)!.short}）` : things[other]]) });
+  const show = (mark: string, name: string, code: string, from: string, rows: Row[], ties: ThingId[]) => sheet({ mark, name, code, trial, from, rows, ties: ties.map((other) => [other, /^[qm]/.test(other) ? `${things[other]}${style.paren(quoteAt(state, Number(other[1]) as Slot)!.short)}` : things[other]]) });
   const here = slots.filter((slot) => quoteAt(state, slot));
 
   if (isRfq(id)) {
     const rfq = tables.rfqs[id];
     const verdict = check(tables, current(state).ontology, id);
     const n = state.versions.findLast(({ spot, back }) => spot === 'quorum' && !back)?.n ?? 5;
-    const steps = rfq.opened ? `${rfq.due} 日` : `<span class="edit"><button type="button" data-do="due" data-id="${id}" data-by="-1" data-key="due-less" aria-label="${t.earlier}">−</button><output>${rfq.due} 日</output><button type="button" data-do="due" data-id="${id}" data-by="1" data-key="due-more" aria-label="${t.later}">＋</button></span>`;
+    const steps = rfq.opened ? style.day(rfq.due) : `<span class="edit"><button type="button" data-do="due" data-id="${id}" data-by="-1" data-key="due-less" aria-label="${t.earlier}">−</button><output>${style.day(rfq.due)}</output><button type="button" data-do="due" data-id="${id}" data-by="1" data-key="due-more" aria-label="${t.later}">${style.plus}</button></span>`;
     return show('rfq', things[id], t.code(rfq.id), notes.rfq.from, [
       plain(f.due, steps, rfq.opened ? notes.rfq.dueLocked : notes.rfq.due(tables.today), buyer, 3),
       { name: t.acts.open, kind: t.action, value: `${yes(verdict.ok)}${tierMark('ask')}`, note: whyOf(state, id), by: people.lead, since: t.version(n), tone: verdict.why === 'unsure' && state.gap ? 'odd' : '' },
       seeRow(state, id), awardRow(state, id),
       plain(f.state, t.stages[stageOf(rfq, tables.today)], notes.rfq.state, people.lead, 5),
-      plain(f.item, `${rfq.count} ${rfq.unit}`, `${rfq.item}。${notes.rfq.item}`, buyer, 1),
-      plain(f.got, `${live(rfq).length} 家`, notes.rfq.got, buyer, 3),
+      plain(f.item, t.amount(rfq.count, rfq.unit), `${rfq.item}${style.stop}${notes.rfq.item}`, buyer, 1),
+      plain(f.got, t.families(live(rfq).length), notes.rfq.got, buyer, 3),
     ], id === focus ? ['request', ...here.map((slot) => `q${slot}` as const)] : ['request']);
   }
   const slot = /^[qm]\d$/.test(id) ? (Number(id[1]) as Slot) : undefined;
   const quote = slot !== undefined ? quoteAt(state, slot) : undefined;
   if (slot !== undefined && quote) {
     const rfq = tables.rfqs[focus];
-    const when = !rfq.opened ? locked(t.sealed) : `${quote.arrive} 日`;
+    const when = !rfq.opened ? locked(t.sealed) : style.day(quote.arrive);
     if (id[0] === 'm') return show('maker', things[id], quote.maker, notes.maker.from, [
       plain(f.name, quote.maker, notes.maker.name, buyer, 2), plain(f.quoted, rfq.item, notes.maker.quoted, buyer, 3), seeRow(state, focus), awardRow(state, focus, slot),
-      { name: t.acts.pay, kind: t.action, value: `${yes(false)}${tierMark('never')}`, note: t.acts.payWhy, by: '财务', since: t.version(4) },
+      { name: t.acts.pay, kind: t.action, value: `${yes(false)}${tierMark('never')}`, note: t.acts.payWhy, by: t.acts.payBy, since: t.version(4) },
     ], [`q${slot}`, 'payment']);
     const off = rfq.opened ? '' : textButton('quote', quote.off ? t.restore : t.withdraw, 'quote', `data-id="${focus}" data-slot="${slot}"`);
     return show('quote', things[id], `${rfq.item} · ${quote.short}`, notes.quote.from, [
@@ -220,7 +221,7 @@ export function detail(state: State) {
     ], [focus, `m${slot}`]);
   }
   if (id === 'request') return show('request', things.request, t.code(tables.request), notes.request.from, [
-    plain(f.items, t.items(rfqIds.length), notes.request.items, people.keeper, 1), plain(f.need, `${tables.need} 日前`, notes.request.need, people.keeper, 1),
+    plain(f.items, t.items(rfqIds.length), notes.request.items, people.keeper, 1), plain(f.need, t.by(tables.need), notes.request.need, people.keeper, 1),
     plain(f.asker, people.keeper, notes.request.asker, people.keeper, 1), plain(f.id, tables.request, notes.request.id, buyer, 1),
   ], ['box', 'tape', 'film', 'order', 'product']);
   const { from, rows, by, since } = sides[id as SideId] ?? sides.order;

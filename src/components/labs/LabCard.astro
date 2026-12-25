@@ -1,28 +1,16 @@
 ---
 /** 列表页的一样东西：上面是封面，下面左边讲是什么，右边是能试的几条 */
 import { labs as words } from '#data/pages';
-import Flagship from '#flagship/Cover.astro';
-import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 import type { CollectionEntry } from 'astro:content';
 import { href } from '../../lib/url';
+import Cover from '../flagship/Cover.astro';
 import Phrase from '../Phrase.astro';
 
 interface Props { lab: CollectionEntry<'labs'> }
 const { id, data } = Astro.props.lab;
-/** 「业务本体」的封面是工作台；其他的用讲解动画的画面，只留图，没有动画的就没有封面 */
-const drawings = import.meta.glob<{ default: AstroComponentFactory }>('../scene/scenes/*.astro', { eager: true });
-const Drawing = data.story && drawings[`../scene/scenes/${id.replace(/(^|-)(\w)/g, (_, dash, letter) => letter.toUpperCase())}.astro`]?.default;
-const Cover = id === 'ontology' ? Flagship : Fragment;
 ---
 <article>
-  {(id === 'ontology' || Drawing) && (
-    <div class="cover-art" aria-hidden="true">
-      <Cover>
-        {Drawing && <svg class="wide" viewBox="-150 46 1020 304"><Drawing cover /></svg>}
-        {Drawing && <svg class="tall" viewBox="0 52 480 296"><Drawing cover tall /></svg>}
-      </Cover>
-    </div>
-  )}
+  {id === 'ontology' && <div class="cover-art" aria-hidden="true"><Cover /></div>}
   <div class="text">
     <div>
       <h3><a class="cover" href={href(`/labs/${id}/`)}><Phrase text={data.title} /></a></h3>
@@ -41,8 +29,6 @@ const Cover = id === 'ontology' ? Flagship : Fragment;
   article:hover { box-shadow: 0 30px 60px -36px rgb(10 37 64 / 45%); }
   .cover::before { border-radius: 32px; }
   .cover-art { overflow: hidden; border-radius: 31px 31px 0 0; }
-  .cover-art > svg { width: 100%; height: auto; font-family: inherit; }
-  .wide { display: none; }
   .text { display: grid; gap: 32px; padding: 28px 24px 32px; }
   h3 { font-size: clamp(26px, 3vw, 40px); }
   .summary { margin-top: 14px; color: var(--muted); font-size: 17px; }
@@ -51,10 +37,6 @@ const Cover = id === 'ontology' ? Flagship : Fragment;
   li { padding-block: 13px; border-bottom: 1px solid var(--line); font-size: 17px; line-height: 1.6; }
   .arrow { display: inline-block; margin-top: 20px; color: var(--teal-text); font-weight: 500; }
   article:hover .arrow::after { transform: translateX(4px); }
-  @media (min-width: 620px) {
-    .wide { display: block; }
-    .tall { display: none; }
-    .text { padding: 36px 40px 40px; }
-  }
+  @media (min-width: 620px) { .text { padding: 36px 40px 40px; } }
   @media (min-width: 1000px) { .text { grid-template-columns: 1.1fr 1fr; gap: 72px; padding: 48px 56px 52px; } }
 </style>

@@ -4,12 +4,21 @@ export const columns: NavItem[] = [
   { name: 'Services', path: '/services/' },
   { name: 'Use cases', path: '/scenarios/' },
   { name: 'Projects', path: '/projects/' },
+  { name: 'Labs', path: '/labs/' },
   { name: 'How we work', path: '/cooperation/' },
-  { name: 'Guides', path: '/guides/' },
   { name: 'About', path: '/about/' },
 ];
 
+const guides: NavItem = { name: 'Guides', path: '/guides/' };
 const contact: NavItem = { name: 'Contact', path: '/contact/' };
 
-export const more: NavItem[] = [{ name: 'FAQ', path: '/faq/' }, { name: 'Labs', path: '/labs/' }, contact];
-export const nav: NavItem[] = [...columns, contact];
+export const more: NavItem[] = [guides, { name: 'FAQ', path: '/faq/' }, contact];
+export const nav: NavItem[] = [
+  { name: 'Services', path: '/services/' },
+  { name: 'Use cases', path: '/scenarios/' },
+  { name: 'Projects', path: '/projects/' },
+  { name: 'How we work', path: '/cooperation/' },
+  guides,
+  { name: 'About', path: '/about/' },
+  contact,
+];

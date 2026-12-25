@@ -74,7 +74,7 @@ const examples = Object.entries(p.scenes);
       <h4>{t.still.heading}</h4>
       <p>{t.still.score(view.right(tables, at[0]!), view.right(tables, at[3]!))}</p>
       <div class="frame plate" role="img" aria-label={view.describe(end)}><div class="canvas"><div class="map" set:html={view.map(end, true)} /></div></div>
-      <h3 id="caigou">{p.scenes.bids}</h3>
+      <h3 id={p.hash}>{p.scenes.bids}</h3>
       <p>{bidsWords.intro}</p>
       <ol class="four">{bidsStill.map(({ title, text }) => <li><h4>{title}</h4><p>{text}</p></li>)}</ol>
     </div>

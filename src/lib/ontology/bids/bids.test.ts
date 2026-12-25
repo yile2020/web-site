@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { answers, bidsWords, questions, shorts, tables } from '../../../data/ontology-bids.ts';
+import { answers, bidsWords, desk, questions, shorts, tables } from '#data/ontology-bids';
 import { current, draftOf } from '../core.ts';
+import { flat, money, text } from '../testing.ts';
 import { act, begin, FIRST, isStale, isTrial, type Action, type State } from './desk.ts';
 import { ask, best, check, checkAll, exam, live, paper, rfqIds, stageOf, type Ontology, type QuestionId, type RfqId, type Slot, type Tables, type ThingId, type Who } from './rules.ts';
 import { beats, canonical, parts, play, ready, resume, total } from './tour.ts';
@@ -17,8 +18,8 @@ const openAll = (state: State) => { const asked = go(state, { do: 'ask', id: 'op
 const things = ['request', 'box', 'tape', 'film', 'q0', 'q1', 'q2', 'm0', 'm1', 'm2', 'order', 'product', 'receipt', 'payment'] as ThingId[];
 const screen = (state: State) => [view.map(state), view.source(state), view.todo(state), view.log(state), view.composer(state), view.top(state), ...view.talk(state).map(({ html }) => html),
   ...rfqIds.flatMap((focus) => [view.map({ ...state, focus }), ...things.map((picked) => view.detail({ ...state, focus, picked }))])].join('\n');
-const text = (html: string) => html.replace(/<[^>]*>/g, ' ');
-const prices = (id: RfqId) => new RegExp(`(?<![\\d.])(${tables.rfqs[id].quotes.map(({ price }) => String(price).replace('.', '\\.')).join('|')})\\s*元`);
+const prices = (id: RfqId) => money(...tables.rfqs[id].quotes.map(({ price }) => price));
+const [cheapest, chosen] = tables.rfqs.box.quotes.map(({ short }) => short);
 
 test('三张询价单三种情况：3 家、2 家都截止了，一张还没截止；便宜的那家晚到', () => {
   assert.deepEqual(rfqIds.map((id) => stageOf(tables.rfqs[id], tables.today)), ['closed', 'closed', 'quoting']);
@@ -99,7 +100,7 @@ test('截止时间往后调就不能开，往前调就能开；去掉一家报�
 test('撤回最便宜的那家再开标：答案换成剩下的里面算', () => {
   const state = go(openAll(go(begin(tables), { do: 'quote', id: 'box', slot: 0, on: false })), { do: 'ask', id: 'pick' });
   assert.equal(answer(state).say, 'pickClear');
-  assert.equal(answer(state).with.cheap, '城南');
+  assert.equal(answer(state).with.cheap, chosen);
 });
 
 test('选哪家：摆出价格和日子，不替人定；选定只有采购员的按钮，选了就不能再选', () => {
@@ -107,8 +108,8 @@ test('选哪家：摆出价格和日子，不替人定；选定只有采购员�
   const asked = go(opened, { do: 'ask', id: 'pick' });
   // 查和比 AI 直接做，选定它不能碰
   assert.equal(answer(asked).tier, 'free');
-  assert.match(text(view.talk(asked).at(-1)!.html), /AI 可直接做/);
-  assert.match(text(view.detail(asked)), /选定\s+动作\s+现在能\s+AI 不能碰/);
+  assert.match(text(view.talk(asked).at(-1)!.html), new RegExp(desk.tiers.free));
+  assert.match(text(view.detail(asked)), new RegExp([desk.acts.award, desk.action, desk.can, desk.tiers.never].join('\\s+')));
   assert.equal(answer(asked).with.late, 3);
   assert.equal(asked.tables.rfqs.box.chosen, undefined);
   // 帮我定：不定，状态一点没变
@@ -121,11 +122,11 @@ test('选哪家：摆出价格和日子，不替人定；选定只有采购员�
   assert.equal(count(go(asked, { do: 'who', who: 'lead' })), 0);
   const done = go(asked, { do: 'award', id: 'box', slot: 1, time: '10:24' });
   assert.equal(done.tables.rfqs.box.chosen, 1);
-  assert.deepEqual(done.events.at(-1), { kind: 'award', id: 'box', short: '城南', who: 'buyer', time: '10:24' });
+  assert.deepEqual(done.events.at(-1), { kind: 'award', id: 'box', short: chosen, who: 'buyer', time: '10:24' });
   assert.equal(go(done, { do: 'award', id: 'box', slot: 0 }), done);
-  assert.equal(ask('cheap', done.tables, {}).value, '河西');
-  assert.equal(ask('pick', done.tables, {}).value, '城南');
-  assert.match(text(view.log(done)), /AI 提议.*|本人做的/s);
+  assert.equal(ask('cheap', done.tables, {}).value, cheapest);
+  assert.equal(ask('pick', done.tables, {}).value, chosen);
+  assert.match(text(view.log(done)), new RegExp(`${desk.events.openBy}|${desk.events.awardBy}`));
 });
 
 test('没开标选不了；撤回的那家选不了', () => {
@@ -142,17 +143,18 @@ test('仓库主管：看得到要买什么、几时到，看不到价格，旧�
     const keeper = go(now, { do: 'who', who: 'keeper' }, { do: 'ask', id: 'pick' }, { do: 'ask', id: 'cheap' }, { do: 'ask', id: 'when' });
     const seen = text(screen(keeper));
     assert.doesNotMatch(seen, prices('box'));
-    assert.match(seen, /19\s*日/);
-    assert.match(seen, /5000/);
+    assert.ok(flat(seen).includes(flat(desk.arrive(19))));
+    assert.match(seen, /5,?000/);
     assert.match(text(screen(go(keeper, { do: 'who', who: 'lead' }))), prices('box'));
   }
 });
 
 test('详情里写着现在能做什么、不能做什么、为什么', () => {
   const state = go(begin(tables), ...rule);
-  assert.match(text(view.detail({ ...state, focus: 'tape', picked: 'tape' })), /现在不能.*只有 2 家报价，按第 9 版的规矩要 3 家/s);
-  assert.match(text(view.detail({ ...state, focus: 'film', picked: 'film' })), /现在不能.*还没到截止时间/s);
-  assert.match(text(view.detail({ ...state, focus: 'box', picked: 'm0' })), /付款.*只能由财务/s);
+  const says = (html: string, why: string) => assert.match(flat(html), new RegExp(`${flat(desk.cannot)}.*${flat(why)}`));
+  says(view.detail({ ...state, focus: 'tape', picked: 'tape' }), desk.why.few({ got: 2, min: 3, n: 9 }));
+  says(view.detail({ ...state, focus: 'film', picked: 'film' }), desk.why.early({}));
+  assert.match(flat(view.detail({ ...state, focus: 'box', picked: 'm0' })), new RegExp(`${desk.acts.pay}.*${flat(desk.acts.payWhy)}`));
 });
 
 test('能问的每一句，随便什么情况都说得出一句完整的话', () => {

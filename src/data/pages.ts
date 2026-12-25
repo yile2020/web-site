@@ -96,8 +96,6 @@ export const labs = {
   you: '你们出什么',
   way: '看完整的合作步骤',
   asks: '你可能会问',
-  /** 首页的入口 */
-  entry: { name: '实验室', text: '：我们重点投入的产品和技术', go: '去看看' },
 };
 
 export const about = {

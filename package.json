@@ -7,8 +7,10 @@
     "node": ">=22.23.4"
   },
   "imports": {
-    "#data/*": "./src/data/*.ts",
-    "#flagship/*": "./src/components/flagship/*",
+    "#data/*": {
+      "en": "./src/data-en/*.ts",
+      "default": "./src/data/*.ts"
+    },
     "#lang.css": "./src/styles/zh.css"
   },
   "scripts": {
@@ -17,7 +19,7 @@
     "build": "node scripts/build.ts",
     "preview": "astro preview",
     "typecheck": "astro check",
-    "test": "node --test 'src/**/*.test.ts'",
+    "test": "node --test 'src/**/*.test.ts' && node --conditions=en --test 'src/lib/ontology/**/*.test.ts'",
     "check": "node scripts/check-site.ts",
     "share": "node scripts/share-images.ts"
   },

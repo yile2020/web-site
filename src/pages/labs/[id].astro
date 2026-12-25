@@ -1,8 +1,7 @@
 ---
-/** 实验室详情。「业务本体」有自己的版式和演示，其他用通用的 */
-import Flagship from '#flagship/Page.astro';
+/** 实验室详情。现在只有「业务本体」，用它自己的版式；再加别的产品时，在这里按 entry.id 选版式 */
 import type { CollectionEntry } from 'astro:content';
-import Plain from '../../components/labs/Plain.astro';
+import Page from '../../components/flagship/Page.astro';
 import { getLabs } from '../../lib/content';
 
 export async function getStaticPaths() {
@@ -10,7 +9,5 @@ export async function getStaticPaths() {
 }
 
 interface Props { entry: CollectionEntry<'labs'> }
-const { entry } = Astro.props;
-const Page = entry.id === 'ontology' ? Flagship : Plain;
 ---
-<Page {entry} />
+<Page entry={Astro.props.entry} />

@@ -117,7 +117,7 @@ const rules: Record<QuestionId, (t: Tables, o: Ontology, who: Who) => Answer> = 
     const { box } = t.rfqs;
     if (!box.opened) return { value: t.need, say: 'whenSealed', with: { need: t.need }, path: ['request', 'request-box', 'box'], see: 'request' };
     const list = box.chosen === undefined ? live(box) : [box.quotes[box.chosen]!];
-    return { value: t.need, say: box.chosen === undefined ? 'whenOpen' : 'whenChosen', with: { need: t.need, list: list.map(({ short, arrive }) => `${short} ${arrive} 日`).join('、'), short: list[0]!.short, arrive: list[0]!.arrive }, path: toQuotes(box), see: 'box' };
+    return { value: t.need, say: box.chosen === undefined ? 'whenOpen' : 'whenChosen', with: { need: t.need, count: list.length, ...Object.fromEntries(list.flatMap(({ short, arrive }, i) => [[`short${i}`, short], [`arrive${i}`, arrive]])), short: list[0]!.short, arrive: list[0]!.arrive }, path: toQuotes(box), see: 'box' };
   },
   award(t): Answer {
     const { box } = t.rfqs;

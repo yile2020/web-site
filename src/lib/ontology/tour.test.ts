@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { tables, tour } from '../../data/ontology-demo.ts';
+import { tables, tour } from '#data/ontology-demo';
 import { act, begin, build, current, draftOf, FIRST, type Action, type State } from './desk.ts';
 import type { Spot } from './rules.ts';
 import { beats, canonical, moments, parts, play, ready, resume, total } from './tour.ts';

@@ -37,6 +37,8 @@ button, input, textarea { letter-spacing: normal; }
 
   /* 页头：手机上字标长，收小一点给语言切换和菜单让位 */
   @media (max-width: 519.98px) { & .brand img { width: auto; height: 32px; } }
+  /* 刚好能摆开栏目的宽度，也收小一点，语言切换不掉到第二行 */
+  @media (min-width: 820px) and (max-width: 899.98px) { & .brand img { width: auto; height: 32px; } & header nav > ul { gap: 15px; } }
 
   /* 面包屑：手机上固定一行，放不下就省略末尾，全名在下面的标题里。不然刚好卡在换行边上的页面，换字体时会多出一行 */
   @media (max-width: 599.98px) {
@@ -76,4 +78,17 @@ button, input, textarea { letter-spacing: normal; }
 
   /* 手机上副标题比中文多一两行，航迹压低，不从字里穿过去 */
   @media (max-width: 599.98px) { & .backdrop { --trail-height: 96px; } }
+
+  /* 业务本体的工作台：英文词长，窄画布上周围的小标签不画图标，互相不压、不出边 */
+  @container (max-width: 700px) { & .frame .aside.maker .ic { display: none; } }
+  @container (max-width: 560px) { & .frame .aside { padding-inline: 7px; } & .frame .aside .ic { display: none; } }
+  /* 列表页的封面，右边正好放下两问两答 */
+  & .cover-art .talk { padding-block: 10px; }
+  & .cover-art .talk > li + li { margin-top: 12px; }
+  /* 确认单和详情里的名称列放得下最长的词 */
+  & .frame .item dl div { grid-template-columns: 92px 1fr; }
+  @media (max-width: 1199.98px) { & .frame .detail tr { grid-template-columns: 92px 1fr auto; } }
+  & .source-of dl div { grid-template-columns: 98px 1fr; }
+  /* 说明后面的按钮单独一行，和说明左边对齐 */
+  & .frame .detail .note .text { display: block; margin-left: -8px; }
 }

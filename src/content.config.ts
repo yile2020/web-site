@@ -148,22 +148,10 @@ const labs = defineCollection({
     order: z.number(),
     /** 详情页的导语，一句话说清是什么 */
     lead: z.string(),
-    /** 列表页那块大的主展示和首页入口用的一句话 */
+    /** 列表页那块大的主展示用的一句话 */
     summary: z.string(),
     /** 列表卡片右边那几条 */
     points: z.array(z.string()).min(1),
-    /** what、why 只有通用版式用，「业务本体」的中文页有自己的演示，不写 */
-    what: item.optional(),
-    /** rows 是旁边小图里的几行，point 是图下面那句 */
-    why: item.extend({ rows: z.array(row).min(2), point: z.string() }).optional(),
-    /** 讲解动画，画面和动作按文件名对应，和场景页一样；不写就没有 */
-    story: z.object({
-      heading: z.string(),
-      /** 静态画面的说明，给读屏和搜索引擎 */
-      picture: z.string(),
-      note: z.string(),
-      groups: z.array(z.object({ name: z.string(), steps: z.array(step).min(1) })).min(1),
-    }).optional(),
     /** 怎么用到你们公司：每步我们做什么、你们出什么 */
     steps: z.array(z.object({ title: z.string(), we: z.string(), you: z.string() })).length(4),
     /** 你可能会问。moment 是跳到主画面里的哪一刻 */

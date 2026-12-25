@@ -1,5 +1,5 @@
 /** 「让 AI 越用越懂你的业务」这一页和首页那一块的字，以及水杯那个例子的演示数据。采购询价的在 ontology-bids.ts，外壳上的字在 ontology-shell.ts。
-    规则在 lib/ontology/。英文版还没做，做的时候在 data-en/ 放同名文件 */
+    规则在 lib/ontology/。英文在 data-en/ 的同名文件里，数字要一样，改了要跑 npm test */
 import type { QuestionId, Spot, Tables, ThingId, Who } from '../lib/ontology/rules.ts';
 import type { Line } from '../lib/ontology/tour.ts';
 import type { Tier } from '../lib/ontology/core.ts';
@@ -236,13 +236,15 @@ export const desk = {
   shipFree: '还能发',
   cost: (n: number) => `${n} 元`,
   costName: '进价',
+  /** 采购单卡片上：几个，哪天到 */
+  coming: ({ count, due, arrived }: Tables['buy']) => (arrived ? `${count} 个，已到货` : `${count} 个，${due} 日到`),
   arrive: { yes: '改成已到货', no: '改回没到' },
   less: (name: string) => `${name}减 5`,
   plus: (name: string) => `${name}加 5`,
   trial: { text: '试算：不写回系统', reset: '改回原来的' },
   letter: {
-    send: (mine: boolean) => (mine ? '确认发送' : '请采购员确认'), sent: '采购员已确认', to: (t: Tables) => `发给 ${t.buy.maker}`,
-    text: ({ buy }: Tables) => `你好，${buy.id} 号采购的 ${buy.count} 个 ${buy.item}，原定 ${buy.planned} 日到，改到了 ${buy.due} 日。请确认 ${buy.due} 日能到。`,
+    send: (mine: boolean): string => (mine ? '确认发送' : '请采购员确认'), sent: '采购员已确认', to: (t: Tables) => `发给 ${t.buy.maker}`,
+    text: ({ buy }: Tables) => `${buy.maker}，你好，${buy.id} 号采购的 ${buy.count} 个 ${buy.item}，原定 ${buy.planned} 日到，改到了 ${buy.due} 日。请确认 ${buy.due} 日能到。`,
     arrived: '已经到货，不能再催',
   },
   better: (n: number) => `${n} 道题能答了，原来会的都没丢`,
@@ -335,11 +337,11 @@ export const shared = {
   options: [
     { value: 'promised', name: '已经答应给别人，不能动' },
     { value: 'spare', name: '先占着，急单可以动用' },
-  ] as const,
+  ] as { value: 'promised' | 'spare'; name: string }[],
   places: {
     look: { name: '查数', ask: '还能发多少？', text: (left: number) => `还能发 ${left} 个。` },
     board: { name: '看板', text: (left: number, have: number) => `能发 ${left}，存货 ${have}` },
-    alert: { name: '提醒', text: (low: boolean) => (low ? '不到 10 个了，该补货' : '够用，不提醒') },
+    alert: { name: '提醒', text: (low: boolean): string => (low ? '不到 10 个了，该补货' : '够用，不提醒') },
     act: { name: 'AI 能做的事', text: (left: number) => `可以提议发 ${left} 个以内，等人确认` },
   },
   changed: (left: number) => `四处都变了：能发 ${left} 个`,

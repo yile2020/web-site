@@ -1,5 +1,6 @@
 /** 水杯那个例子的画面：业务地图、三张原始的表、详情，和回答下面的卡片。外壳里共用的在 panel.ts */
-import { answers, desk as t, details, drafts, edges, examQuestions, figures, filled, freeField, people, proof as evidence, questions, shorts, tags, things, type Field } from '../../data/ontology-demo.ts';
+import { answers, desk as t, details, drafts, edges, examQuestions, figures, filled, freeField, people, proof as evidence, questions, shorts, tags, things, type Field } from '#data/ontology-demo';
+import { style } from '#data/ontology-shell';
 import { current, draftOf, isTrial, known, spotIds, spots, waiting, type Cups, type State } from './desk.ts';
 import { aside, createPanel, icon, layout, plain, sheet, tag, textButton, tie, tierMark, type Look, type Point, type Row } from './panel.ts';
 import { ask, exam, links, matches, paper, score, seesCost, type NodeId, type Ontology, type PartId, type SideId, type Spot, type Tables, type ThingId } from './rules.ts';
@@ -34,7 +35,7 @@ const panel = createPanel<Cups, State>({
     const foot = sent ? `<p class="sent">${icon('todo')}${c.sent}</p>`
       : tables.buy.arrived ? `<p class="blocked">${blocked}</p>`
         : `<button type="button" class="act" data-do="send" data-n="${key}" data-key="send-${key}">${c.send(mine(state))}</button>`;
-    return `<div class="letter"><p class="to">${c.to(tables)}</p><p>${tables.buy.maker}，${tie(c.text(tables))}</p>${foot}</div>`;
+    return `<div class="letter"><p class="to">${c.to(tables)}</p><p>${tie(c.text(tables))}</p>${foot}</div>`;
   },
   fixed: (state) => (isTrial(state) ? t.fixed(state.base) : ''),
   feeds: ({ base }) => t.source.list(base).map(({ name }) => name),
@@ -80,7 +81,7 @@ const shown: Record<NodeId, string[]> = { order: ['item', 'need'], client: ['nam
 const fieldsOf = (state: State, id: ThingId) => details[id].fields(state.tables);
 
 /** 采购单角上的进价。没有权限的只剩一把锁 */
-const cost = (state: State) => (seesCost(state.who) ? `<b class="cost" data-field="buy.cost"><span class="sr-only">${t.costName}</span>${t.cost(state.tables.buy.cost)}</b>` : `<span class="cost">${icon('lock')}<span class="sr-only">${t.costName}，${t.hidden}</span></span>`);
+const cost = (state: State) => (seesCost(state.who) ? `<b class="cost" data-field="buy.cost"><span class="sr-only">${t.costName}</span>${t.cost(state.tables.buy.cost)}</b>` : `<span class="cost">${icon('lock')}<span class="sr-only">${t.costName}${style.comma}${t.hidden}</span></span>`);
 
 function thing(state: State, id: NodeId, still: boolean) {
   const { ontology } = current(state);
@@ -90,7 +91,7 @@ function thing(state: State, id: NodeId, still: boolean) {
     const field = fields.find((item) => item.key === key)!;
     const odd = !!field.spot && state.gap === field.spot;
     const value = field.value ?? (known(ontology, state.base, 'action') ? t.urge : t.noAction);
-    return `<span class="row${odd ? ' odd' : ''}${value === t.noAction ? ' none' : ''}" data-field="${id}.${key}"><span>${field.name}</span><b>${id === 'buy' && key === 'count' ? `${value} 个，${fields.find((item) => item.key === 'due')!.value}${state.tables.buy.arrived ? '' : '到'}` : value}</b></span>`;
+    return `<span class="row${odd ? ' odd' : ''}${value === t.noAction ? ' none' : ''}" data-field="${id}.${key}"><span>${field.name}</span><b>${id === 'buy' && key === 'count' ? t.coming(state.tables.buy) : value}</b></span>`;
   }).join('');
   const extra = left !== null ? `<i class="left" data-field="stock.free">${t.shipFree} ${left}</i>` : `<i>${details[id].id?.(state.tables) ?? ''}${id === 'buy' && !still ? cost(state) : ''}</i>`;
   return `<button type="button" class="thing${state.lit.includes(id) ? ' lit' : ''}${state.picked === id ? ' picked' : ''}" data-id="${id}" data-key="thing-${id}" data-do="pick" style="${place(id)}"><span class="cap">${icon(id)}${things[id]}${extra}</span>${rows}</button>`;
@@ -112,7 +113,7 @@ export function map(state: State, still = false) {
 }
 /** 图的文字说明 */
 export const describe = (state: State) => t.label(
-  (Object.keys(shown) as NodeId[]).map((id) => `${things[id]}：${shown[id].map((key) => fieldsOf(state, id).find((field) => field.key === key)!).filter(({ value }) => value).map(({ name, value }) => `${name} ${value}`).join('，')}`).join('；'),
+  (Object.keys(shown) as NodeId[]).map((id) => `${things[id]}${style.colon}${shown[id].map((key) => fieldsOf(state, id).find((field) => field.key === key)!).filter(({ value }) => value).map(({ name, value }) => `${name} ${value}`).join(style.comma)}`).join(style.semi),
   spotIds.map((spot) => spotLook(state, spot)).filter(({ look }) => look === 'on').map(({ text }) => text),
 );
 export const mapCounts = (state: State) => t.counts(Object.keys(things).length, links.length + Object.keys(sides).length + (current(state).ontology.same[state.base.buy.item] ? 1 : 0));
@@ -126,7 +127,7 @@ export function source(state: State) {
   const sheets = t.source.list(state.tables).map(({ name, table, rows }) => `<section class="sheet"><h4>${icon('table')}${name}<i>${table}</i></h4><dl>${rows.map((row) => `<div class="${row.cup === 'odd' && link ? 'same' : row.cup ?? ''}"><dt>${row.name}</dt><dd>${row.value}</dd></div>`).join('')}</dl></section>`).join('');
   const pair = (kind: string, a: string, sign: string, b: string, text: string) => `<li class="${kind}"><b>${a}</b><i>${sign}</i><b>${b}</b><span>${text}</span></li>`;
   const { order, stock, buy } = state.base;
-  return `<div class="sheets">${sheets}</div><ul class="pairs">${pair('same', order.item, '＝', stock.code, `${t.source.same}，${t.source.at(12)}`)}${link ? pair('same', buy.item, '＝', stock.code, `${t.source.same}，${t.source.at(base!.n)}`) : link === null ? pair('odd', buy.item, '≠', stock.code, `${tags.link.no(state.base)}，${t.source.at(base!.n)}`) : pair('odd', buy.item, '？', stock.code, t.source.pending)}</ul>`;
+  return `<div class="sheets">${sheets}</div><ul class="pairs">${pair('same', order.item, style.same, stock.code, `${t.source.same}${style.comma}${t.source.at(12)}`)}${link ? pair('same', buy.item, style.same, stock.code, `${t.source.same}${style.comma}${t.source.at(base!.n)}`) : link === null ? pair('odd', buy.item, style.differ, stock.code, `${tags.link.no(state.base)}${style.comma}${t.source.at(base!.n)}`) : pair('odd', buy.item, style.unsure, stock.code, t.source.pending)}</ul>`;
 }
 
 /* 详情 */
@@ -154,10 +155,10 @@ export function detail(state: State) {
     const given = spot ? filledIn(state, spot) : { text: field.note!, by: field.by!, since: field.since! };
     const edit = spot && (given ? textButton('draft', t.redraft, `draft-${spot}`, `data-spot="${spot}"`) : textButton('draft', t.toDraft, `draft-${spot}`, `data-spot="${spot}"`));
     const value = field.secret && !seesCost(state.who) ? `<i class="mute lock">${icon('lock')}${t.hidden}</i>`
-      : tier ? (spot ? (given ? `${t.urge}${tierMark(current(state).ontology.remind === 'ai' ? 'free' : tier)}` : `<i class="mute">${t.noAction}</i>`) : tierMark(tier))
-      : field.edit ? `<span class="edit"><button type="button" data-do="less" data-field="${field.key}" data-key="less-${field.key}" aria-label="${t.less(field.name)}">−</button><input type="number" inputmode="numeric" min="0" max="${field.key === 'have' && buy.arrived ? 99 + buy.count : 99}" value="${field.value}" data-key="set-${field.key}" name="${field.key}" aria-label="${field.name}" /><button type="button" data-do="plus" data-field="${field.key}" data-key="plus-${field.key}" aria-label="${t.plus(field.name)}">＋</button></span>`
+      : tier ? (spot ? (given ? `<span>${t.urge}</span>${tierMark(current(state).ontology.remind === 'ai' ? 'free' : tier)}` : `<i class="mute">${t.noAction}</i>`) : tierMark(tier))
+      : field.edit ? `<span class="edit"><button type="button" data-do="less" data-field="${field.key}" data-key="less-${field.key}" aria-label="${t.less(field.name)}">−</button><input type="number" inputmode="numeric" min="0" max="${field.key === 'have' && buy.arrived ? 99 + buy.count : 99}" value="${field.value}" data-key="set-${field.key}" name="${field.key}" aria-label="${field.name}" /><button type="button" data-do="plus" data-field="${field.key}" data-key="plus-${field.key}" aria-label="${t.plus(field.name)}">${style.plus}</button></span>`
       : field.value ?? `<i class="mute">${t.noValue}</i>`;
-    const now = spot === 'action' && given ? `${filled.urge[buy.arrived ? 'no' : 'yes']}。` : '';
+    const now = spot === 'action' && given ? `${filled.urge[buy.arrived ? 'no' : 'yes']}${style.stop}` : '';
     const note = `${given ? `${now}${given.text}` : `<span class="missing">${t.unknown}</span>`}${edit ?? ''}${field.arrive ? textButton('arrive', buy.arrived ? t.arrive.no : t.arrive.yes, 'arrive') : ''}`;
     return { name: field.name, kind: tier && t.action, value, note, by: given?.by, since: given && t.version(given.since), tone: spot && state.gap === spot ? 'odd' : '' };
   };

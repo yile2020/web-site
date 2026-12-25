@@ -1,5 +1,5 @@
 ---
-import HomeBlock from '#flagship/HomeBlock.astro';
+import HomeBlock from '../components/flagship/HomeBlock.astro';
 import { home } from '#data/home';
 import { common } from '#data/ui';
 import AgentFlow from '../components/AgentFlow.astro';
@@ -7,7 +7,6 @@ import Backdrop from '../components/Backdrop.astro';
 import Button from '../components/Button.astro';
 import ContactBand from '../components/ContactBand.astro';
 import Faq from '../components/Faq.astro';
-import LabsEntry from '../components/labs/LabsEntry.astro';
 import OpenSource from '../components/OpenSource.astro';
 import Process from '../components/Process.astro';
 import Questions from '../components/Questions.astro';
@@ -16,7 +15,7 @@ import SectionHead from '../components/SectionHead.astro';
 import ServiceCards from '../components/ServiceCards.astro';
 import Situations from '../components/Situations.astro';
 import Base from '../layouts/Base.astro';
-import { lang, site } from '../../site.config';
+import { site } from '../../site.config';
 import { getScenarios } from '../lib/content';
 import { organization, website } from '../lib/schema';
 import { href } from '../lib/url';
@@ -71,7 +70,6 @@ const cut = h1.first.lastIndexOf(' ') + 1;
     <div class="wrap">
       <OpenSource />
       <p class="after">{home.cases.text}<a class="arrow" href={href('/projects/')}>{home.cases.link}</a></p>
-      {lang !== 'zh' && <LabsEntry />}
     </div>
   </section>
 

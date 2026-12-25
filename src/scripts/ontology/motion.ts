@@ -1,5 +1,6 @@
 /** 工作台里的动作，两个例子共用：答案沿哪条线找到、数字从哪里拿来、说明落到哪里、哪一题变差了。各自多出来的在 cups-motion.ts 和 bids-motion.ts。
     画面先直接变成结果，这里只补上过程；停在一半时把时间线走到头，就是结果。每个动作 0.2 到 0.8 秒 */
+import { style } from '#data/ontology-shell';
 import { gsap } from 'gsap';
 import type { Kinds, State } from '../../lib/ontology/core';
 
@@ -91,7 +92,7 @@ export function asked(tl: Timeline, { frame, state, phone, front, settle }: Scen
   at = Math.max(at, landed);
   if (waiting.size) { tl.to([...waiting], { opacity: 1, duration: 0.2, stagger: 0.1 }, at); at += 0.1 * waiting.size; }
   // 回答一句句出来
-  text.innerHTML = text.innerHTML.replace(/[^，。；：]+[，。；：]?/g, '<span>$&</span>');
+  text.innerHTML = text.innerHTML.replace(style.phrase, '<span>$&</span>');
   const parts = every(text, 'span');
   tl.set(text, { opacity: 1 }, at).from(parts, { opacity: 0, duration: 0.18, stagger: 0.06 }, at);
   at += parts.length * 0.06 + 0.1;

@@ -1,6 +1,19 @@
 /** 工作台外壳上的字，水杯和采购询价两个例子共用。各自的字在 ontology-demo.ts 和 ontology-bids.ts */
 import type { Tier } from '../lib/ontology/core.ts';
 
+/** 每种语言不一样的写法：标点、日期、不拆开的数字、按什么切成一句句 */
+export const style = {
+  list: '、', comma: '，', stop: '。', semi: '；', colon: '：',
+  same: '＝', differ: '≠', unsure: '？', plus: '＋',
+  paren: (text: string) => `（${text}）`,
+  day: (n: number | string) => `${n} 日`,
+  /** 数字和量词不拆到两行 */
+  tie: /(\d) (?=[个日题道版元家张])/g,
+  /** 回答按这里一句句出来 */
+  phrase: /[^，。；：]+[，。；：]?/g,
+  clock: 'zh-CN',
+};
+
 /** 窗口里的字：只写真实系统会有的 */
 export const shell = {
   name: '业务本体',
@@ -44,7 +57,7 @@ export const shell = {
     marks: { right: '答对', wrong: '答错', blank: '答不了' },
   },
   log: {
-    now: '使用中', back: '已退回', add: '补了', by: '确认',
+    now: '使用中', back: '已退回', add: '补了', by: (who: string) => `${who}确认。`,
     check: (from: number, to: number) => (from === to ? `核对：没有变差，还是答对 ${to} 题` : `核对：答对 ${from} 题，变成 ${to} 题，没有变差`), baseCheck: (n: number) => `核对：答对 ${n} 题`,
     rollback: (n: number) => `退回第 ${n} 版`, older: (n: number) => `第 1 到 ${n} 版已归档`,
   },
@@ -54,6 +67,8 @@ export const shell = {
 export const player = {
   scenes: { cups: '这张单能发货吗', bids: '这批纸箱找谁买' },
   pick: '看哪件事',
+  /** 直接打开第二个例子的网址，页面上也有一个同名的锚点 */
+  hash: 'caigou',
   next: ['再看一个', '：采购询价'],
   note: '产品演示，使用演示数据。',
   buttons: { play: '播放', pause: '暂停', back: '上一步', next: '下一步', restart: '重播', resume: '接着播放' },

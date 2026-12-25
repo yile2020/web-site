@@ -1,10 +1,11 @@
 /** 水杯那个例子后来补的三处：摆依据、看状态分三档、换个人问 */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { answers, questions, shorts, tables } from '../../data/ontology-demo.ts';
+import { answers, desk, drafts, people, proof, questions, shorts, tables } from '#data/ontology-demo';
 import { act, begin, build, current, draftOf, isTrial, type Action, type State } from './desk.ts';
 import { ask, exam, matches, paper, score, type QuestionId, type ThingId, type Who } from './rules.ts';
 import { beats, canonical, moments, parts, resume } from './tour.ts';
+import { flat, money, text } from './testing.ts';
 import * as view from './view.ts';
 
 const go = (state: State, ...actions: Action[]) => actions.reduce(act, state);
@@ -15,24 +16,22 @@ const things = ['order', 'client', 'product', 'stock', 'buy', 'maker', 'delivery
 /** 屏幕上看得到、读得到的全部 */
 const screen = (state: State) => [view.map(state), view.source(state), view.todo(state), view.log(state), view.composer(state), view.top(state), ...view.talk(state).map(({ html }) => html),
   ...things.map((picked) => view.detail({ ...state, picked }))].join('\n');
-const text = (html: string) => html.replace(/<[^>]*>/g, ' ');
 
 test('依据：对得上几次由表里数出来，至少有一次对不上，差几个也算出来', () => {
   const ok = matches(tables);
   assert.ok(ok > 0 && ok < tables.arrivals.length);
   const state = go(begin(tables), { do: 'draft', spot: 'link' }, { do: 'proof', on: true });
   const html = view.todo(state);
-  assert.match(text(html), new RegExp(`${tables.arrivals.length}\\s*次.*${ok}\\s*次`, 's'));
-  assert.match(html, /可能就是/);
+  assert.ok(flat(html).includes(flat(proof.text(tables.arrivals.length, ok))));
   const off = tables.arrivals.find(({ bought, stored }) => bought !== stored)!;
-  assert.match(text(html), new RegExp(`少\\s*${Math.abs(off.bought - off.stored)}`));
+  assert.ok(flat(html).includes(flat(proof.off(off.bought - off.stored))));
   // 换一份全对得上的表，次数跟着变
   const all = { ...tables, arrivals: tables.arrivals.map(({ date, bought }) => ({ date, bought, stored: bought })) };
   assert.equal(matches(all), tables.arrivals.length);
 });
 
 test('另外两条没有数据依据，照实说', () => {
-  for (const spot of ['note', 'action'] as const) assert.match(text(view.todo(go(begin(tables), { do: 'draft', spot }))), /没有数据能看出来/);
+  for (const spot of ['note', 'action'] as const) assert.ok(flat(view.todo(go(begin(tables), { do: 'draft', spot }))).includes(flat(drafts[spot].proof)));
 });
 
 test('改成已到货：不用催了，存货加上这一批，几句答案对得起来；改回来全部恢复', () => {
@@ -67,7 +66,7 @@ test('催过的那句话：到货以后按不动，也发不出去', () => {
   const key = asked.chat.at(-1)!.key;
   const arrived = go(asked, { do: 'arrive', on: true });
   assert.equal(go(arrived, { do: 'send', key }), arrived);
-  assert.match(view.talk(arrived).at(-1)!.html, /<button[^>]*disabled>催供应商/);
+  assert.match(view.talk(arrived).at(-1)!.html, new RegExp(`<button[^>]*disabled>${desk.urge}`));
   assert.equal(go(arrived, { do: 'arrive', on: false }, { do: 'send', key }).chat.at(-1)!.sent, true);
 });
 
@@ -75,9 +74,9 @@ test('三档：查数直接做，催供应商先问人，付款不能碰；详�
   const state = ready();
   assert.equal(ask('remind', tables, full).tier, 'ask');
   assert.equal(ask('pay', tables, full).tier, 'never');
-  assert.match(text(view.detail({ ...state, picked: 'maker' })), /AI 先问人/);
-  assert.match(text(view.detail({ ...state, picked: 'payment' })), /AI 不能碰/);
-  assert.match(text(view.detail({ ...state, picked: 'stock' })), /AI 可直接做/);
+  assert.match(text(view.detail({ ...state, picked: 'maker' })), new RegExp(desk.tiers.ask));
+  assert.match(text(view.detail({ ...state, picked: 'payment' })), new RegExp(desk.tiers.never));
+  assert.match(text(view.detail({ ...state, picked: 'stock' })), new RegExp(desk.tiers.free));
 });
 
 test('进价和付款不进那 10 道题，成绩还是 5 到 9', () => {
@@ -89,7 +88,7 @@ test('进价和付款不进那 10 道题，成绩还是 5 到 9', () => {
 
 test('换成没有权限的身份：图、详情、对话、依据、问过的旧回答里都没有进价', () => {
   const { cost, count } = tables.buy;
-  const leak = new RegExp(`(?<![\\d.])(${cost}|${cost * count})\\s*元`);
+  const leak = money(cost, cost * count);
   const asked = go(ready(), { do: 'ask', id: 'cost' });
   assert.equal(answer(asked).value, cost);
   assert.match(text(screen(asked)), leak);
@@ -99,7 +98,7 @@ test('换成没有权限的身份：图、详情、对话、依据、问过的�
     assert.equal(answer(state).denied, true);
     for (const now of [state, { ...state, view: 'source' as const }, go(state, { do: 'arrive', on: true })]) assert.doesNotMatch(text(screen(now)), leak);
     // 属性里也不能留着
-    assert.doesNotMatch(screen(state), new RegExp(`"[^"]*(?<!\\d)${cost * count} 元`));
+    assert.doesNotMatch(screen(state), new RegExp(`"[^"]*(${money(cost * count).source})`));
     // 换回采购员，又看得到了
     assert.match(text(screen(go(state, { do: 'who', who: 'buyer' }))), leak);
   }
@@ -110,12 +109,12 @@ test('换身份只换看得到什么，别的都不动；对话里隔一道', ()
   const state = go(before, { do: 'who', who: 'sales' });
   assert.equal(state.versions, before.versions);
   assert.equal(state.tables, before.tables);
-  assert.match(text(view.talk(state).at(-1)!.html), /现在是\s*销售/);
+  assert.ok(flat(view.talk(state).at(-1)!.html).includes(flat(desk.chat.now(people.sales))));
 });
 
 test('不是该确认的人：按钮写请谁确认，点了就换成那个人', () => {
   const state = go(begin(tables), { do: 'draft', spot: 'note' }, { do: 'choose', spot: 'note', pick: 0 });
-  assert.match(view.todo(state), /请仓库主管确认/);
+  assert.ok(view.todo(state).includes(desk.todo.confirm(people.keeper, false)));
   const done = go(state, { do: 'confirm', spot: 'note' });
   assert.equal(done.who, 'keeper');
   assert.equal(draftOf(done, 'note')!.check!.verdict, 'better');

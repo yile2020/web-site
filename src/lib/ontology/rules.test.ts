@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { answers, shorts, tables } from '../../data/ontology-demo.ts';
+import { answers, shorts, tables } from '#data/ontology-demo';
 import { build, spots, start, type Pick } from './desk.ts';
+import { en } from './testing.ts';
 import { ask, compare, exam, paper, score, type Answer, type Ontology, type Spot } from './rules.ts';
 
 const say = (answer: Answer) => answers[answer.say]!(answer.with);
@@ -19,11 +20,22 @@ test('三处都补对：5 → 7 → 8 → 9，退货那题一直答不了', () =
 });
 
 test('补之前和补之后的回答', () => {
-  assert.equal(say(ask('free', tables, at())), '仓库里有 20 个。旁边还有一栏「预留 15」，没人说明过是什么意思，我不能判断。');
-  assert.equal(say(ask('free', tables, at(0))), '还能发 5 个。有 20 个，其中 15 个已经答应给别人。');
+  const said = en ? {
+    unsure: 'There are 20 in stock. Another column says “Held 15”, but nobody has explained what that means, so I can’t tell.',
+    free: 'You can ship 5. There are 20 in stock, and 15 of them are promised to others.',
+    when: 'June 15. Another 60 arrive that day, and then it can ship.',
+    remind: 'Nobody has said who may remind a supplier, so I can’t do it.',
+  } : {
+    unsure: '仓库里有 20 个。旁边还有一栏「预留 15」，没人说明过是什么意思，我不能判断。',
+    free: '还能发 5 个。有 20 个，其中 15 个已经答应给别人。',
+    when: '15 日。补的 60 个 15 日到，到了就能发。',
+    remind: '没人说过谁能催供应商，我不能动。',
+  };
+  assert.equal(say(ask('free', tables, at())), said.unsure);
+  assert.equal(say(ask('free', tables, at(0))), said.free);
   assert.equal(ask('when', tables, at(0)).gap, 'link');
-  assert.equal(say(ask('when', tables, at(0, 0))), '15 日。补的 60 个 15 日到，到了就能发。');
-  assert.equal(say(ask('remind', tables, at(0, 0))), '没人说过谁能催供应商，我不能动。');
+  assert.equal(say(ask('when', tables, at(0, 0))), said.when);
+  assert.equal(say(ask('remind', tables, at(0, 0))), said.remind);
   assert.equal(ask('remind', tables, at(0, 0, 0)).value, 'buyer');
 });
 

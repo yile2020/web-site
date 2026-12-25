@@ -1,6 +1,6 @@
 /** 工作台的操作和播放，两个例子共用一个窗口。状态怎么变、画成什么、讲什么，都由各个例子给（cups.ts、bids.ts），
     这里只管点了什么、画哪里、焦点去哪、什么时候走，和两个例子之间怎么切 */
-import { player as p, shell } from '#data/ontology-shell';
+import { player as p, shell, style } from '#data/ontology-shell';
 import { draftOf, current, type Action as CoreAction, type Kinds, type State } from '../../lib/ontology/core';
 import type { Beat } from '../../lib/ontology/play';
 import type { Line, Makers, Scene as Shot } from './motion';
@@ -53,7 +53,7 @@ export function startStage(root: HTMLElement, first: Example, others: Record<Exc
   const person = find<HTMLSelectElement>('.who select');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const phone = () => getComputedStyle(find('.tab.map')).display !== 'none';
-  const clock = () => new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+  const clock = () => new Date().toLocaleTimeString(style.clock, { hour: '2-digit', minute: '2-digit' });
 
   const open = (example: Example): Session => { const state = example.begin(); return { example, state, before: state, mode: 'idle', beat: -1, line: example.words.hands.ready!, makers: {} }; };
   const sessions: Partial<Record<ExampleId, Session>> = { cups: open(first) };
@@ -351,7 +351,7 @@ export function startStage(root: HTMLElement, first: Example, others: Record<Exc
       progress();
       caption(s.line);
       for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.example === to));
-      history.replaceState(history.state, '', to === 'bids' ? '#caigou' : `${location.pathname}${location.search}`);
+      history.replaceState(history.state, '', to === 'bids' ? `#${p.hash}` : `${location.pathname}${location.search}`);
     }
     if (!go || s.mode !== 'idle' || calm.matches) return;
     await load();
@@ -359,7 +359,7 @@ export function startStage(root: HTMLElement, first: Example, others: Record<Exc
   }
   for (const tab of tabs) tab.addEventListener('click', () => void swap(tab.dataset.example as ExampleId, true));
   const byAddress = async () => {
-    if (location.hash !== '#caigou') return;
+    if (location.hash !== `#${p.hash}`) return;
     frame.scrollIntoView({ block: 'start' });
     // 直接用网址打开的，先摆好，等访客点播放
     await swap('bids', false);
@@ -390,7 +390,7 @@ export function startStage(root: HTMLElement, first: Example, others: Record<Exc
       case 'ask': return {
         action: { do: 'ask', id: ask! }, motion: 'ask',
         hint: (now) => { const { gap, denied, tier } = answer(now); return gap === 'data' ? 'data' : gap ? 'gap' : denied ? 'denied' : tier === 'never' ? 'never' : 'ask'; },
-        spoken: (now) => `${shell.chat.ai}：${s.example.view.say(answer(now))}`,
+        spoken: (now) => `${shell.chat.ai}${style.colon}${s.example.view.say(answer(now))}`,
       };
       case 'pick': return { action: { do: 'pick', id: thing! } };
       case 'light': return { action: { do: 'light', parts: path!.split(' '), id: on! } };
@@ -455,7 +455,7 @@ export function startStage(root: HTMLElement, first: Example, others: Record<Exc
     const enough = intersectionRatio > 0.55 || intersectionRect.height > innerHeight * 0.55;
     seen = seen ? intersectionRatio > 0.2 : enough;
     if (s.mode === 'playing') { if (seen) running?.play(); else running?.pause(); }
-    if (wanted !== 'cups' || s.mode !== 'idle' || !seen || calm.matches || location.hash === '#caigou') return;
+    if (wanted !== 'cups' || s.mode !== 'idle' || !seen || calm.matches || location.hash === `#${p.hash}`) return;
     await load();
     if (live() && wanted === 'cups' && s.mode === 'idle' && seen) start(s.example.begin(), 0);
   }, { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.55, 0.6, 0.8] }).observe(frame);

@@ -1,0 +1,67 @@
+/* 采购询价多出来的几样：询价单和报价单的卡片、分叉的线、确认单、几家报价、办过的事。别的在 map.css 和 desk.css */
+.frame .edge.bent i { background: none; }
+.frame .edge.bent::before { display: none; }
+.frame .edge.bent svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: #a9c3c8; stroke-width: 2; }
+.frame .edge.bent path { vector-effect: non-scaling-stroke; }
+.frame .edge.bent i { inset: 0; }
+.frame .edge.bent i svg { stroke: var(--teal); stroke-width: 3; }
+.frame .edge.only-narrow { display: none; }
+
+.frame .thing.slim { width: 20.5%; }
+.frame .thing.slim:is([data-id='box'], [data-id='tape'], [data-id='film']) { width: 21.5%; }
+.frame .thing.focus:not(.lit) { border-color: #7fa7ad; }
+.frame .thing.blank { display: grid; place-items: center; height: 66px; padding: 0; border-style: dashed; background: #f5f9f9; box-shadow: none; color: #64798a; }
+.frame .thing.quote.off { border-style: dashed; background: #f7fafa; }
+.frame .thing.quote.chosen { border-color: var(--teal-text); background: #e9f6f4; }
+.frame .thing.quote.passed { opacity: .72; }
+.frame .thing .lock { font-weight: 400; }
+.frame .aside.maker { padding-inline: 8px; }
+.frame .cap .stage-of { padding: 0 6px; border-radius: 5px; background: #eef3f4; color: #3d5468; font-size: 12px; line-height: 20px; }
+.frame .stage-of.closed { background: #fdf0d2; color: #7a4b00; }
+.frame .stage-of:is(.opened, .chosen) { background: #dcf1ee; color: #00594f; }
+
+.frame .num :is(.can, .cannot) { font-weight: 500; }
+.frame .num .can { color: #00594f; }
+.frame .num .cannot { color: #5d7284; }
+.frame .edit output { min-width: 48px; text-align: center; font-weight: 500; }
+
+/* 确认单 */
+.frame .sheet-of { display: grid; gap: 0; min-width: 0; margin-top: 10px; padding: 4px 12px 12px; border: 1px solid #cddcdf; border-radius: 10px; }
+.frame .sheet-of legend { padding: 0 6px; margin-left: -6px; color: var(--muted); font-size: 12px; }
+.frame .sheet-of label { display: grid; grid-template-columns: 18px 3.2em 1fr; align-items: center; gap: 8px; min-height: 44px; padding: 5px 0; border-bottom: 1px solid #e9f0f1; cursor: pointer; }
+.frame .sheet-of label.no { color: #5d7284; cursor: default; }
+.frame .sheet-of input { width: 16px; height: 16px; margin: 0; accent-color: var(--teal-text); }
+.frame .sheet-of label span { color: #3d5468; line-height: 1.4; }
+.frame .sheet-of .no span { color: #7a4b00; }
+
+/* 几家报价排在一起 */
+.frame .offers { width: 100%; margin-top: 8px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.frame .offers :is(th, td) { padding: 4px 6px 4px 0; border-top: 1px solid #e9f0f1; font-weight: 400; text-align: left; white-space: nowrap; }
+.frame .offers thead th { border-top: 0; color: var(--muted); font-size: 12px; }
+.frame .offers tbody th { font-weight: 600; }
+.frame .offers small { margin-left: 6px; color: #00655c; font-size: 12px; }
+.frame .offers small.late { color: #9a5b00; }
+.frame .offers :is(td, th):last-child { padding-right: 0; text-align: right; }
+.frame .offers .act { margin: 0; }
+.frame .offers .sent { justify-content: flex-end; margin: 0; }
+.frame .offers .chosen > * { background: #f0f8f7; }
+
+/* 办过的事 */
+.frame .pane.log .log-head { margin: 2px 0 10px; color: var(--muted); font-size: 12px; font-weight: 500; }
+.frame .events { margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+
+@media (min-width: 1200px) {
+  .frame .sheet-of label { min-height: 34px; }
+  .frame .offers .act { min-height: 28px; padding-inline: 11px; }
+}
+@container (max-width: 700px) { .frame .thing.slim .row { gap: 4px; margin-inline: 2px; padding-inline: 4px; font-size: 12px; } .frame .thing.slim .cap { padding-inline: 7px; } }
+@container (max-width: 560px) {
+  .frame .edge:is(.only-wide, .only-narrow) { left: var(--x); top: var(--y); width: var(--w); height: var(--h); opacity: 1; }
+  .frame .edge.only-wide { display: none; }
+  .frame .edge.only-narrow { display: block; }
+  .frame .thing.slim, .frame .thing.slim:is([data-id='box'], [data-id='tape'], [data-id='film']) { width: 46.5%; }
+  .frame .thing[data-id='request'] { padding: 0; }
+  .frame .thing[data-id='request'] .row { display: none; }
+  .frame .thing[data-id='request'] .cap { margin: 0; border: 0; }
+  .frame .aside.maker, .desk[data-example='bids'] .edge.faint { display: none; }
+}

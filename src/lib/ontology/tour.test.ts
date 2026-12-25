@@ -29,8 +29,9 @@ function finish(from: State, next: number) {
   return state;
 }
 
-test('全程 40 到 50 秒，五段都有；从头播到尾，每一拍都成立', () => {
-  assert.ok(total >= 40 && total <= 50, `${total}`);
+// 加了「换个人问」以后变长，说明里放宽到 60 秒
+test('全程 40 到 60 秒，五段都有；从头播到尾，每一拍都成立', () => {
+  assert.ok(total >= 40 && total <= 60, `${total}`);
   assert.deepEqual([...new Set(beats.map(({ part }) => part))], [0, 1, 2, 3, 4]);
   assert.equal(parts.length, tour.parts.length);
   const state = finish(begin(tables), 0);

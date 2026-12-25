@@ -1,13 +1,11 @@
-/** 工作台里的动作：答案沿哪条线找到、数字从哪里拿来、说明落到哪里、哪一题变差了。
+/** 工作台里的动作，两个例子共用：答案沿哪条线找到、数字从哪里拿来、说明落到哪里、哪一题变差了。各自多出来的在 cups-motion.ts 和 bids-motion.ts。
     画面先直接变成结果，这里只补上过程；停在一半时把时间线走到头，就是结果。每个动作 0.2 到 0.8 秒 */
 import { gsap } from 'gsap';
-import type { State } from '../../lib/ontology/desk';
-import type { Motion } from '../../lib/ontology/tour';
-import type { Spot } from '../../lib/ontology/rules';
+import type { Kinds, State } from '../../lib/ontology/core';
 
 export interface Scene {
   frame: HTMLElement;
-  state: State;
+  state: State<Kinds>;
   /** 手机上地图和对话分开看，切到哪一边 */
   phone: boolean;
   front: (map: boolean) => void;
@@ -16,14 +14,15 @@ export interface Scene {
   /** 确认时：选中的那句话在哪里、落到图上写什么 */
   from?: DOMRect;
   tag?: string;
-  spot?: Spot;
+  spot?: string;
   /** 换上以前的版本号 */
   old?: string;
   checking: string;
 }
 type Timeline = gsap.core.Timeline;
-const find = (root: Element, selector: string) => root.querySelector<HTMLElement>(selector);
-const every = (root: Element, selector: string) => [...root.querySelectorAll<HTMLElement>(selector)];
+export type Makers = Record<string, (tl: Timeline, scene: Scene) => void>;
+export const find = (root: Element, selector: string) => root.querySelector<HTMLElement>(selector);
+export const every = (root: Element, selector: string) => [...root.querySelectorAll<HTMLElement>(selector)];
 const clear = (frame: Element) => every(frame, '.fly').forEach((node) => node.remove());
 
 /** 一张小条从一处飞到另一处，坐标都相对窗口，页面滚动时不会偏 */
@@ -41,13 +40,13 @@ function fly(tl: Timeline, frame: HTMLElement, text: string, from: DOMRect, to: 
   return node;
 }
 
-function asked(tl: Timeline, { frame, state, phone, front, settle }: Scene) {
+export function asked(tl: Timeline, { frame, state, phone, front, settle }: Scene) {
   const item = find(frame, `[data-entry="${state.chat.at(-1)!.key}"]`)!;
   const { answer } = state.chat.at(-1)!;
   const reply = [...find(item, '.reply')!.children] as HTMLElement[];
   const text = find(item, '.text-line')!;
-  const sums = every(item, '.sum > *');
-  const rest = reply.filter((node) => node !== text && !node.matches('.sum'));
+  const sums = every(item, '.sum > *, .offers [data-from]');
+  const rest = reply.filter((node) => node !== text && !node.matches('.sum, .offers'));
   tl.from(find(item, '.you'), { opacity: 0, y: 8, duration: 0.25 }, 0).set([text, ...sums, ...rest], { opacity: 0 }, 0);
   if (phone) tl.call(front, [true], 0.12);
   // 沿着图一段段走
@@ -56,7 +55,8 @@ function asked(tl: Timeline, { frame, state, phone, front, settle }: Scene) {
   const waiting = new Set(sums);
   let landed = at;
   for (const id of answer.path) {
-    const line = find(frame, `[data-id="${id}"].edge i, [data-id="${id}-stem"] i`);
+    // 有的线电脑和手机各画了一条，走看得到的那条
+    const line = every(frame, `[data-id="${id}"].edge i, [data-id="${id}-stem"] i`).find((node) => node.offsetParent);
     const node = find(frame, `.thing[data-id="${id}"]`) ?? find(frame, `[data-spot="${id}"] .spot`);
     if (line) { tl.from(line, { scaleX: line.offsetWidth > 6 ? 0 : 1, scaleY: line.offsetWidth > 6 ? 1 : 0, duration: 0.2, ease: 'power1.inOut' }, at); at += 0.13; }
     if (!node) continue;
@@ -150,36 +150,7 @@ function confirmed(tl: Timeline, { frame, state, phone, front, settle, from, tag
   tl.call(() => { const pane = find(frame, '.pane.todo')!; pane.scrollTo({ top: pane.scrollHeight, behavior: 'smooth' }); }, [], at);
 }
 
-const makers: Record<Motion, (tl: Timeline, scene: Scene) => void> = {
-  tables(tl, { frame }) {
-    tl.from(every(frame, '.sheet'), { opacity: 0, y: 14, duration: 0.45, stagger: 0.16 }, 0).set(every(frame, '.pairs li'), { opacity: 0 }, 0)
-      .fromTo(every(frame, '.sheet :is(.same, .odd)'), { backgroundColor: 'rgba(255,255,255,0)' }, { backgroundColor: 'rgba(255,255,255,0)', duration: 0.1 }, 0);
-  },
-  same(tl, { frame }) {
-    const cups = every(frame, '.sheet .same');
-    const pairs = every(frame, '.pairs li');
-    tl.set(every(frame, '.sheet :is(.same, .odd)'), { clearProps: 'backgroundColor' }, 0)
-      .from(cups, { backgroundColor: 'rgba(220,241,238,0)', duration: 0.35, stagger: 0.2 }, 0.05).fromTo(pairs[0]!, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.35 }, 0.45)
-      .from(every(frame, '.sheet .odd'), { backgroundColor: 'rgba(253,240,210,0)', duration: 0.35 }, 0.95).fromTo(pairs[1]!, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.35 }, 1.05);
-  },
-  build(tl, { frame, phone }) {
-    // 三张表各变成图上的两样东西，再把线连起来
-    const width = find(frame, '.canvas')!.offsetWidth;
-    const height = find(frame, '.canvas')!.offsetHeight;
-    const column: Record<string, number> = { order: 0, client: 0, product: 1, stock: 1, buy: 2, maker: 2 };
-    const box = find(frame, '.canvas')!.getBoundingClientRect();
-    every(frame, '.thing').forEach((node, i) => {
-      const rect = node.getBoundingClientRect();
-      const c = column[node.dataset.id!]!;
-      const target = phone ? [0.5, (c + 0.5) / 3] : [(c + 0.5) / 3, 0.42];
-      tl.from(node, { x: box.left + width * target[0]! - rect.left - rect.width / 2, y: box.top + height * target[1]! - rect.top - rect.height / 2, opacity: 0, duration: 0.7, ease: 'power2.inOut' }, i * 0.05);
-    });
-    every(frame, '.edge:not(.stem)').forEach((node, i) => {
-      const flat = node.offsetWidth > 6;
-      tl.from(node, { scaleX: flat ? 0 : 1, scaleY: flat ? 1 : 0, transformOrigin: '0 0', duration: 0.3 }, 0.8 + i * 0.05);
-    });
-    tl.from(every(frame, '.aside'), { opacity: 0, duration: 0.3, stagger: 0.04 }, 0.95);
-  },
+const shared: Makers = {
   ask: asked,
   draft(tl, { frame, settle }) {
     tl.from(find(frame, '.item.open'), { opacity: 0, y: 10, duration: 0.35 }, 0).call(settle, [], 0);
@@ -210,9 +181,9 @@ const makers: Record<Motion, (tl: Timeline, scene: Scene) => void> = {
 };
 
 /** 按这个动作搭一条时间线；time 是至少要停多久 */
-export function run(motion: Motion, scene: Scene, time = 0) {
+export function run(motion: string, scene: Scene, own: Makers, time = 0) {
   const tl = gsap.timeline({ defaults: { ease: 'power2.out' } });
-  makers[motion](tl, scene);
+  (own[motion] ?? shared[motion])?.(tl, scene);
   if (tl.duration() < time) tl.set({}, {}, time);
   return tl;
 }

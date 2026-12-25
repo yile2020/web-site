@@ -1,0 +1,129 @@
+---
+/** 主画面：一个工作台窗口，加上窗口外的讲解和播放条。
+    里面每一块由 lib/ontology/view.ts 写出，操作和播放在 scripts/ontology/；没有脚本时是静态的图和文字 */
+import { drafts as words, questions, tables, tour as t, desk } from '#data/ontology-demo';
+import { begin, build, spotIds, spots } from '../../lib/ontology/desk';
+import { ask } from '../../lib/ontology/rules';
+import { canonical, beats } from '../../lib/ontology/tour';
+import * as view from '../../lib/ontology/view';
+import '../../styles/map.css';
+import '../../styles/desk.css';
+
+const state = begin(tables);
+const end = { ...canonical(tables, beats.length - 1), lit: [] };
+const ontologies = [{}, { note: 0 }, { note: 0, link: 0 }, { note: 0, link: 0, action: 0 }] as const;
+const at = ontologies.map((picks) => build(tables, picks));
+---
+<section class="section tint tour" id="turn" aria-labelledby="turn-title">
+  <div class="wrap">
+    <div class="head"><h2 id="turn-title">{t.heading}</h2><p>{t.intro}</p></div>
+    <div class="stage" data-mode="idle">
+      {/* 播放条写在窗口前面，键盘先到它；画面上排在窗口下面 */}
+      <div class="player" role="group" aria-label={t.bar}>
+        <p class="caption"><b class="yours" hidden>{t.yours}</b><span data-line>{t.hands.ready}</span></p>
+        <div class="controls">
+          <button type="button" class="main" data-tour="toggle" aria-label={t.buttons.play}><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path class="p" d="M5 3l8 5l-8 5z" /><path class="q" d="M5 3v10M11 3v10" /></svg><span>{t.buttons.play}</span></button>
+          <button type="button" data-tour="back">{t.buttons.back}</button>
+          <button type="button" data-tour="next">{t.buttons.next}</button>
+          <ol>{t.parts.map((name, i) => <li><button type="button" data-part={i}><i><i></i></i><span>{name}</span></button></li>)}</ol>
+          <button type="button" class="again" data-tour="restart">{t.buttons.restart}</button>
+        </div>
+      </div>
+      <div class="frame desk" data-front="true" data-view="map" data-sheet="false" role="region" aria-label={desk.name}>
+        <div class="topbar" data-slot="top" set:html={view.top(state)} />
+        <div class="plot">
+          <div class="views" data-slot="views" set:html={view.views(state)} />
+          <div class="canvas" data-view-pane><div class="map" role="group" aria-label={desk.mapLabel} data-slot="map" set:html={view.map(state)} /></div>
+          <div class="source" data-view-pane data-slot="source" set:html={view.source(state)} />
+          <div class="detail" data-slot="detail" set:html={view.detail(state)} />
+        </div>
+        <div class="tabs" data-slot="tabs" set:html={view.tabs(state)} />
+        <div class="side">
+          <div class="pane chat on" data-pane-id="chat"><ol class="talk" tabindex="0" aria-label={desk.tabs.chat} set:html={state.chat.map((item) => view.entry(item, tables)).join('')} /><div class="composer" data-slot="composer" set:html={view.composer(state)} /></div>
+          <div class="pane todo" data-pane-id="todo" data-slot="todo" />
+          <div class="pane log" data-pane-id="log" data-slot="log" />
+        </div>
+      </div>
+      <p class="sr-only" role="status"></p>
+      <p class="honest">{t.note}</p>
+    </div>
+
+    <div class="still">
+      <ol>
+        {spotIds.map((spot, i) => {
+          const id = spots[spot].question;
+          return (
+            <li>
+              <h3>{questions[id]}</h3>
+              <p><b>{t.still.before}</b><span>{view.say(ask(id, tables, at[i]!))}</span></p>
+              <p><b>{t.still.add}</b><span>{words[spot].log[0]}</span></p>
+              <p><b>{t.still.after}</b><span>{view.say(ask(id, tables, at[i + 1]!))}</span></p>
+            </li>
+          );
+        })}
+      </ol>
+      <h3>{t.still.heading}</h3>
+      <p>{t.still.score(view.right(tables, at[0]!), view.right(tables, at[3]!))}</p>
+      <div class="frame plate" role="img" aria-label={view.describe(end)}><div class="canvas"><div class="map" set:html={view.map(end, true)} /></div></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { startDesk } from '../../scripts/ontology/desk';
+  startDesk(document.querySelector<HTMLElement>('.tour .stage')!);
+</script>
+
+<style>
+  .tour { padding-block: 28px 64px; }
+  .head { margin-bottom: 20px; }
+  h2 { font-size: clamp(26px, 2.8vw, 36px); }
+  .head p { margin-top: 6px; color: var(--muted); font-size: 17px; }
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .player { order: 1; margin-top: 14px; }
+  .honest { order: 2; margin-top: 14px; color: var(--muted); font-size: 14px; }
+  .caption { min-height: 3.1em; font-size: 16px; line-height: 1.55; }
+  .yours { margin-right: 10px; padding: 1px 9px; border-radius: 6px; background: #ddf0ee; color: #00594f; font-size: 14px; font-weight: 500; white-space: nowrap; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 6px; }
+  .controls button { min-height: 44px; padding: 0 12px; border: 0; border-radius: 9px; background: none; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
+  .controls button:hover:not(:disabled) { background: #dfeaeb; }
+  .controls button:disabled { color: #64798a; cursor: default; }
+  .controls .main { display: inline-flex; align-items: center; gap: 7px; background: var(--ink); color: #fff; font-weight: 500; }
+  .controls .main:hover:not(:disabled) { background: #173a5c; }
+  .main .p { fill: currentColor; }
+  .main .q { stroke-width: 2.6; }
+  .stage:not([data-mode='playing']) .q, .stage[data-mode='playing'] .p { display: none; }
+  .again { margin-left: auto; }
+  :is(.controls, .still) ol { margin: 0; padding: 0; list-style: none; }
+  .controls [hidden] { display: none !important; }
+  .controls ol { order: -1; flex: 1 0 100%; display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+  .controls li { display: grid; }
+  .controls li button { display: grid; align-content: center; gap: 6px; padding: 0; background: none !important; color: var(--muted); font-size: 12px; text-align: left; }
+  .controls li button > i { display: block; overflow: hidden; height: 4px; border-radius: 2px; background: #cddcdf; }
+  .controls li button > i > i { display: block; height: 100%; background: var(--teal-text); transform: scaleX(var(--done, 0)); transform-origin: 0 50%; }
+  .controls li button[aria-current] { color: var(--ink); font-weight: 600; }
+  .still { display: none; }
+  :global(html:not(.js)) .player { display: none; }
+  :global(html:not(.js)) .still { display: block; }
+  :global(html:not(.js)) .desk { pointer-events: none; }
+  :global(html:not(.js)) .desk :global(.composer) { visibility: hidden; }
+  .still { margin-top: 28px; }
+  .still ol { display: grid; gap: 28px; margin-bottom: 32px; }
+  .still li p { display: grid; grid-template-columns: 4em 1fr; gap: 8px; margin-top: 6px; }
+  .still li b { color: var(--muted); font-weight: 400; }
+  .plate { margin-top: 14px; }
+  .plate .canvas { height: 470px; }
+  @media (max-width: 759px) {
+    .desk { margin-inline: calc(4px - var(--gutter)); }
+    .caption { font-size: 15px; }
+  }
+  /* 右边浮着「电话」「咨询」，窗口让开一点，见 ContactDock.astro */
+  @media (min-width: 1200px) and (max-width: 1500px) { .stage { margin-right: 26px; } }
+  @media (min-width: 960px) {
+    .controls { flex-wrap: nowrap; gap: 6px; }
+    .controls ol { order: 0; flex: 1; gap: 8px; margin-inline: 14px; }
+    .controls li button { font-size: 14px; }
+    .caption { min-height: 1.55em; font-size: 17px; }
+    .still ol { grid-template-columns: repeat(3, 1fr); gap: 40px; }
+  }
+</style>

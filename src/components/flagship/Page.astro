@@ -1,32 +1,30 @@
 ---
-/** 「让 AI 越用越懂你的业务」：演示在前，后面依次讲少一样会怎样、怎么用在四处、凭什么敢用、到哪一步了。
-    演示和几节互动的字在 data/ontology-demo.ts，其余在 content/labs/ontology.md */
+/** 「让 AI 越用越懂你的业务」：主画面在前，后面依次讲少一样会怎样、怎么用在四处、凭什么敢用、到哪一步了。
+    主画面和几节互动的字在 data/ontology-demo.ts，其余在 content/labs/ontology.md */
 import { page as t } from '#data/ontology-demo';
 import { labs as words } from '#data/pages';
-import { common, player } from '#data/ui';
+import { common } from '#data/ui';
 import { render, type CollectionEntry } from 'astro:content';
 import Inner from '../../layouts/Inner.astro';
 import { isoDate, shownDate } from '../../lib/schema';
 import ContactBand from '../ContactBand.astro';
 import Voyage from '../labs/Voyage.astro';
-import Scene from '../scene/Scene.astro';
+import Desk from './Desk.astro';
 import Missing from './Missing.astro';
 import Shared from './Shared.astro';
 import Trust from './Trust.astro';
-import Turn from './Turn.astro';
 
 interface Props { entry: CollectionEntry<'labs'> }
 const { entry } = Astro.props;
-const { title, pageTitle, description, updated, status, lead, story, questions, progress, ask } = entry.data;
+const { title, pageTitle, description, updated, status, lead, questions, progress, ask } = entry.data;
 const { Content } = await render(entry);
 ---
 <Inner {title} {pageTitle} {description} {lead} path={`/labs/${entry.id}/`} parents={[{ name: words.title, path: '/labs/' }]} contact={false} snug>
   <p class="tag" slot="tag">{status}</p>
 
-  <Turn />
+  <Desk />
   <Missing />
   <Shared />
-  {story && <div class="picture"><Scene id={entry.id} heading={story.heading} label={player.label(story.picture)} groups={story.groups} note={story.note} tall /></div>}
   <Trust />
 
   <section class="section tint" aria-labelledby="progress-title">
@@ -50,14 +48,13 @@ const { Content } = await render(entry);
 <style>
   /* 开头收紧，电脑首屏就能看到演示和按钮 */
   .tag { margin-bottom: 8px; }
-  :global(.head.snug:has(+ .turn)) { padding-block: 20px 44px; }
-  :global(.head.snug:has(+ .turn) h1) { font-size: clamp(30px, 4vw, 48px); }
-  :global(.head.snug:has(+ .turn) .lead) { margin-top: 10px; }
-  :global(.head.snug:has(+ .turn) nav ol) { margin-bottom: 20px; }
+  :global(.head.snug:has(+ .tour)) { padding-block: 20px 44px; }
+  :global(.head.snug:has(+ .tour) h1) { font-size: clamp(30px, 4vw, 48px); }
+  :global(.head.snug:has(+ .tour) .lead) { margin-top: 10px; }
+  :global(.head.snug:has(+ .tour) nav ol) { margin-bottom: 20px; }
   /* 导语只在标点处换行，词不拆开 */
-  @media (min-width: 360px) { :global(.head.snug:has(+ .turn) .lead) { word-break: keep-all; } }
+  @media (min-width: 360px) { :global(.head.snug:has(+ .tour) .lead) { word-break: keep-all; } }
   h2 { font-size: clamp(26px, 2.8vw, 36px); }
-  .picture { padding-top: 72px; background: var(--paper); }
   .now { margin: 8px 0 32px; color: var(--muted); }
   .asks { display: grid; gap: 12px 64px; margin-top: 64px; }
   .asks h3 { font-size: clamp(22px, 2.2vw, 28px); }
@@ -65,6 +62,5 @@ const { Content } = await render(entry);
   li { padding-block: 16px; border-top: 1px solid #cddcdf; font-size: 18px; }
   li:last-child { border-bottom: 1px solid #cddcdf; }
   .prose :global(h2) { font-size: clamp(26px, 2.8vw, 36px); }
-  @media (min-width: 760px) { .picture { padding-top: 96px; } }
   @media (min-width: 1000px) { .asks { grid-template-columns: 1fr 1.6fr; margin-top: 88px; } }
 </style>

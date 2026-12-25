@@ -92,7 +92,7 @@ export const labs = {
   progress: '到哪一步了',
   /** 列表页卡片 */
   asks: '想弄明白',
-  more: '亲手转一圈',
+  more: '看它怎么越用越懂',
   /** 首页的入口 */
   entry: { name: '实验室', text: '：我们自己先试的东西', status: (title: string, status: string) => `${title}（${status}）`, go: '去看看' },
   /** 进度的几站 */

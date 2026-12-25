@@ -1,0 +1,86 @@
+/* 工作台的窗口和业务地图，实验页和首页共用。里面的 HTML 由 lib/ontology/view.ts 写出 */
+.frame { position: relative; overflow: hidden; border: 1px solid #c6d6d9; border-radius: 18px; background: #fff; box-shadow: 0 24px 60px -30px rgb(10 37 64 / 38%); font-size: 13px; line-height: 1.5; text-align: left; }
+:where(.frame) :where(button, input) { font: inherit; }
+:where(.frame) :where(h4, p, dl, dd, ol, ul, table, fieldset) { margin: 0; padding: 0; }
+:where(.frame) :where(ol, ul) { list-style: none; }
+:where(.frame) :where(button) { padding: 0 6px; border: 0; background: none; color: inherit; text-align: inherit; cursor: pointer; }
+:where(.frame) :where(button:disabled) { cursor: default; }
+:where(.frame) :where(b, h4) { font-weight: 600; }
+:where(.frame) :where(i, em) { font-style: normal; }
+.frame :focus-visible { outline: 2px solid var(--teal-text); outline-offset: 1px; border-radius: 6px; }
+.frame .ic { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+
+/* 顶栏 */
+.frame .topbar { display: flex; align-items: center; gap: 10px; height: 48px; padding-inline: 16px; border-bottom: 1px solid var(--line); background: #fff; }
+.frame .brand { display: flex; align-items: center; gap: 8px; margin-right: 4px; font-size: 14px; }
+.frame .brand .ic { color: var(--teal-text); }
+.frame .topbar .version { position: relative; height: 26px; padding: 0 9px; border: 1px solid #cddcdf; border-radius: 7px; font-variant-numeric: tabular-nums; }
+.frame .topbar .version:hover { border-color: #8fb1b6; }
+.frame .flip { display: grid; overflow: hidden; }
+.frame .flip > span { grid-area: 1 / 1; }
+.frame .state { display: inline-flex; align-items: center; gap: 6px; color: #00655c; white-space: nowrap; }
+.frame .state::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--teal-text); }
+.frame .state.todo { color: #7a4b00; }
+.frame .state.todo::before { background: #c0820f; }
+.frame .state.checking { color: var(--muted); }
+.frame .state.checking::before { border: 1.5px solid #7d93a3; background: none; }
+
+/* 地图：位置都是百分比，窗口多大都撑满；窄的时候换成两列 */
+.frame .canvas { position: relative; min-height: 0; background: #f5f9f9 radial-gradient(#d5e2e4 1px, transparent 1px) 0 0 / 20px 20px; container-type: size; }
+.frame .canvas > .map { position: absolute; inset: 0; }
+.frame .edge { position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h); }
+.frame .edge::before, .frame .edge i { content: ''; position: absolute; inset: -1px; background: #a9c3c8; }
+.frame .edge.faint::before { background: #d3dfe2; }
+.frame .edge.faint i { display: none; }
+.frame .edge i { inset: -1.5px; background: var(--teal); opacity: 0; transform-origin: var(--from); }
+.frame .edge.lit i { opacity: 1; }
+.frame .edge em { position: absolute; left: 50%; top: 50%; padding: 0 4px; background: #f5f9f9; color: #4a6078; font-size: 12px; line-height: 16px; white-space: nowrap; transform: translate(-50%, -50%); }
+.frame .stem { visibility: hidden; }
+.frame .stem:not(.none) { visibility: visible; }
+.frame .stem::before { background: var(--teal-text); }
+.frame .stem.draft::before { background: repeating-linear-gradient(var(--teal-text) 0 4px, transparent 4px 8px); }
+.frame .stem.apart::before { background: repeating-linear-gradient(#8fa3b3 0 3px, transparent 3px 8px); }
+
+.frame .thing { position: absolute; left: var(--x); top: var(--y); display: block; width: 26.5%; padding: 0 0 5px; border: 1px solid #c9d8db; border-radius: 10px; background: #fff; box-shadow: 0 1px 2px rgb(10 37 64 / 6%); transform: translate(-50%, -50%); }
+.frame button.thing:hover { border-color: #7fa7ad; }
+.frame .thing.picked { box-shadow: 0 0 0 1px #7fa7ad; }
+.frame .thing.lit { border-color: var(--teal); box-shadow: 0 0 0 1px var(--teal); }
+.frame .cap { display: flex; align-items: center; gap: 7px; height: 32px; margin-bottom: 4px; padding-inline: 11px; border-bottom: 1px solid #e6eeef; font-weight: 600; white-space: nowrap; }
+.frame .cap .ic { color: var(--teal-text); }
+.frame .cap i { margin-left: auto; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.frame .cap .left { padding: 0 6px; border-radius: 5px; background: #dcf1ee; color: #00594f; font-weight: 600; }
+.frame .row { display: flex; justify-content: space-between; gap: 8px; margin-inline: 5px; padding: 2px 6px; border-radius: 5px; white-space: nowrap; }
+.frame .row > span { color: var(--muted); }
+.frame .row b { overflow: hidden; font-weight: 500; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.frame .row.none b { color: #64798a; font-weight: 400; }
+.frame .row.odd { background: #fdf0d2; box-shadow: inset 0 0 0 1px #d49a2a; }
+.frame .row.odd :is(span, b) { color: #7a4b00; }
+
+.frame .aside { position: absolute; left: var(--x); top: var(--y); display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 8px; border: 1px solid #d9e4e6; border-radius: 8px; background: #fbfdfd; color: #5d7284; white-space: nowrap; transform: translate(-50%, -50%); }
+.frame .aside .ic { width: 14px; height: 14px; color: #8aa0ad; }
+.frame button.aside:hover { border-color: #9db8bd; color: var(--ink); }
+.frame .aside.picked { border-color: #7fa7ad; color: var(--ink); }
+
+.frame .tag-slot { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); }
+.frame .tag-slot.none { visibility: hidden; }
+.frame .spot { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 8px; border: 1px solid var(--teal-text); border-radius: 8px; background: #dcf1ee; color: #00554d; font-weight: 500; white-space: nowrap; }
+.frame .spot .ic { width: 14px; height: 14px; }
+.frame .draft .spot { border-style: dashed; background: #fff; }
+.frame .apart .spot { border-color: #8fa3b3; background: #eef3f4; color: #3d5468; }
+.frame .spot.lit { box-shadow: 0 0 0 1px var(--teal-text); }
+
+/* 手指点的地方不小于 44 */
+@media (pointer: coarse) { .frame :is(.aside, .spot, .version)::after { content: ''; position: absolute; inset: -9px 0; } .frame .spot { position: relative; } }
+
+@container (max-width: 560px) {
+  .frame .edge { left: var(--nx); top: var(--ny); width: var(--nw); height: var(--nh); opacity: var(--no, 1); }
+  .frame .edge i { transform-origin: var(--nfrom); }
+  .frame .edge[data-id='order-client'] em, .frame .edge[data-id='product-stock'] em, .frame .edge[data-id='buy-maker'] em { display: none; }
+  .frame .thing, .frame .aside, .frame .tag-slot { left: var(--nx); top: var(--ny); }
+  .frame .aside { display: var(--no, inline-flex); }
+  .frame .thing { width: 46.5%; }
+  .frame .cap { gap: 5px; padding-inline: 9px; }
+  .frame .row { gap: 4px; margin-inline: 3px; }
+  .frame .spot { gap: 4px; padding: 0 7px 0 6px; font-size: 12px; }
+  .frame .cap .left { padding-inline: 4px; }
+}

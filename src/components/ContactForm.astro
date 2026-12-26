@@ -20,6 +20,7 @@ const byMail = !feishuForm && email;
   {/* 脚本还没加载好就提交时，也不能让浏览器把内容带到网址里 */}
   <form novalidate onsubmit="return false">
     <h2>{t.title}</h2>
+    <p class="intro" hidden></p>
     {t.rows.map((row) => (
       <div class={row.length > 1 ? 'two' : undefined}>
         {row.map(({ name, label, error, invalid, max, placeholder, autocomplete }) => {
@@ -94,9 +95,9 @@ const byMail = !feishuForm && email;
 {byMail && <noscript><p class="no-script"><Reach kind="email" /><br />{t.noScriptPrivacy[0]}<a href={href('/privacy/')}>{t.noScriptPrivacy[1]}</a>{t.noScriptPrivacy[2]}</p></noscript>}
 
 <script>
-  import { formStatus } from '#data/contact';
+  import { formStatus, formText } from '#data/contact';
   import { copy } from '../lib/copy';
-  import { asText, formLink, groupMessage, mailLink, type Answers } from '../lib/request';
+  import { asText, formLink, groupMessage, mailLink, sourceOf, type Answers } from '../lib/request';
 
   type Field = HTMLInputElement | HTMLTextAreaElement;
   const root = document.querySelector<HTMLElement>('.request')!;
@@ -109,6 +110,21 @@ const byMail = !feishuForm && email;
   const mail = root.querySelector<HTMLAnchorElement>('.mail');
   const { email, form: feishuForm, hook } = root.dataset;
   const fields = [...form.querySelectorAll<Field>('[id]:is(input, textarea)')];
+
+  // 从哪里来只看这一次打开的网址，不存
+  const from = sourceOf(location.search);
+  if (from === 'ontology') {
+    const intro = form.querySelector<HTMLElement>('.intro')!;
+    form.querySelector('h2')!.textContent = formText.trial.title;
+    intro.textContent = formText.trial.text;
+    intro.hidden = false;
+    // 设默认值：访客改过的不会被盖掉，提交成功清空表单时也回到这一句
+    form.querySelector('textarea')!.defaultValue = formText.trial.what;
+  }
+  // 浏览器原本停在整张卡的顶上，手机上那是「直接联系」，表单还在下面。刷新和后退时不动，停回原来的位置
+  if (location.hash === '#write' && (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'navigate') {
+    addEventListener('load', () => root.scrollIntoView({ behavior: 'instant' }));
+  }
 
   function check(field: Field) {
     if (!field.required) return true;
@@ -127,7 +143,7 @@ const byMail = !feishuForm && email;
     const field = fields.find((item) => item.name === name);
     return field ? field.value.trim().slice(0, field.maxLength) : '';
   }
-  const answers = (): Answers => ({ who: read('who'), how: read('how'), org: read('org'), place: read('place'), what: read('what') });
+  const answers = (): Answers => ({ who: read('who'), how: read('how'), org: read('org'), place: read('place'), what: read('what'), from });
 
   function show(finished: boolean) {
     form.hidden = finished;
@@ -256,6 +272,7 @@ const byMail = !feishuForm && email;
   .two { display: grid; gap: 20px; }
   h2 { font-size: 26px; }
   h2:focus { outline: none; }
+  .intro { margin-top: -12px; color: var(--muted); }
   label { display: block; margin-bottom: 8px; font-size: 15px; font-weight: 600; line-height: 1.5; }
   label:not(.agree) span { color: var(--muted); font-weight: 400; }
   input, textarea {

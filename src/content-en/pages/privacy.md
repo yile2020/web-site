@@ -3,7 +3,7 @@ title: Privacy
 heading: Privacy policy
 description: What the Qihang Labs website collects, why, where it goes, how long we keep it and how to have it deleted. We are in China, and we read your messages here.
 lead: What we collect, why, where it is stored, how long we keep it, and how to see, correct or delete it.
-updated: 2026-12-24
+updated: 2026-12-26
 ---
 
 This site is run by 深圳市宇宙启航科技有限公司 (Shenzhen Yuzhou Qihang Technology Co., Ltd.) in Shenzhen, China. “We” means this company. We are responsible for the personal information you give us. If you have a question about it, email [{{email}}](mailto:site).
@@ -21,6 +21,7 @@ This site is run by 深圳市宇宙启航科技有限公司 (Shenzhen Yuzhou Qih
 ## If you use the contact form
 
 - **What we ask for:** your name, your email address and what you need help with. Company and country or region are optional.
+- **Where you came from:** if you follow a link to the form from our demo site or a similar page, what you send also says where you came from.
 - **Why:** to reply to you and to understand your request. We don’t use it for anything else.
 - {{direct}}**Where it goes:** to China. When you agree and press “Send message”, your browser sends what you typed, the time and a reference number straight to Feishu, the messaging service our team uses. Feishu may also record your IP address and similar technical details.
 - {{direct}}**Where it is stored:** in Feishu, under Feishu’s own [privacy policy](https://www.feishu.cn/privacy) (in Chinese). Feishu is run by a company in mainland China. Its policy says that personal information it collects while operating in mainland China is stored there.

@@ -20,6 +20,9 @@ export const contactPage = {
   ],
 };
 
+/** 网址里 from 认得的值 */
+export type Source = 'fra-demo' | 'ontology';
+
 /** 表单的一项。name 是固定的几个：who 称呼，how 联系方式或邮箱，org 公司，place 国家或地区，what 需求 */
 export type FieldName = 'who' | 'how' | 'org' | 'place' | 'what';
 export interface Field {
@@ -37,6 +40,8 @@ export interface Field {
 export const formText = {
   title: '写下你的需求',
   optional: '选填',
+  /** 从业务本体登录页过来（网址带 from=ontology）时：换掉标题，下面加一句说明，需求那一栏先填好 */
+  trial: { title: '申请体验业务本体', text: '留下联系方式，我们把体验账号发给你', what: '想体验业务本体。' },
   /** 一行一组，一组两项的在电脑上并排 */
   rows: [
     [
@@ -85,8 +90,10 @@ export const formStatus = {
     title 里的「官网需求」是机器人安全设置的关键词，少了它飞书会拒收 */
 export const message = {
   title: '官网需求',
-  names: { who: '称呼', how: '联系方式', org: '公司', place: '国家或地区', what: '需求', time: '提交时间', id: '编号' },
+  names: { who: '称呼', how: '联系方式', org: '公司', place: '国家或地区', what: '需求', source: '来源', time: '提交时间', id: '编号' },
   what: '现在的情况',
+  /** 访客从哪里来，键是网址里 from 的值 */
+  sources: { 'fra-demo': '开源项目演示站', ontology: '业务本体，申请体验' } as Record<Source, string>,
   empty: '没填',
   colon: '：',
   subject: '官网需求',

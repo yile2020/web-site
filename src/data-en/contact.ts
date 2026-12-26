@@ -21,6 +21,7 @@ export const contactPage: typeof zh.contactPage = {
 export const formText: typeof zh.formText = {
   title: 'Send us a message',
   optional: 'optional',
+  trial: { title: 'Request access to the business ontology', text: 'Leave your contact details and we will send you a trial account.', what: 'I’d like to try the business ontology.' },
   rows: [
     [
       { name: 'who', label: 'Name', error: 'Please enter your name', max: 50, autocomplete: 'name' },
@@ -70,8 +71,9 @@ export const formStatus: typeof zh.formStatus = {
 export const message: typeof zh.message = {
   // 发到自己群里的消息，标题用中文：要带关键词「官网需求」，也一眼看出是英文站来的
   title: '官网需求（英文站）',
-  names: { who: 'Name', how: 'Email', org: 'Company', place: 'Country or region', what: 'Message', time: 'Sent (Shenzhen time)', id: 'Reference' },
+  names: { who: 'Name', how: 'Email', org: 'Company', place: 'Country or region', what: 'Message', source: 'Source', time: 'Sent (Shenzhen time)', id: 'Reference' },
   what: 'Message',
+  sources: { 'fra-demo': 'Open-source demo site', ontology: 'Business ontology, access request' },
   empty: 'not given',
   colon: ': ',
   subject: 'Project inquiry',

@@ -13,7 +13,7 @@ npm ci
 npm run dev        # 本地开发，中文，http://localhost:4321/
 npm run dev:en     # 本地开发，英文，http://localhost:4322/en/；两个不能同时开，要同时看就构建后用静态服务打开 dist/
 npm run typecheck  # 类型检查
-npm test           # 业务本体页两个例子的规则和状态：补对补错的成绩、退回、改数字、换身份、开标和选定，以及自动播放、接手和续播。中英文各跑一遍，再对照两边的字一条不少、数字一样
+npm test           # 业务本体页两个例子的规则和状态：补对补错的成绩、退回、改数字、换身份、开标和选定，以及自动播放、接手和续播。中英文各跑一遍，再对照两边的字一条不少、数字一样。另有联系页来源的测试
 npm run build      # 中文、英文依次构建，合在 dist/ 里，再写上旧地址的跳转页；每次清掉内容缓存，换 base 时正文链接才会更新
 npm run check      # 检查 dist，两种语言都查：链接、标题、canonical、noindex、hreflang、robots.txt、sitemap、语言切换、旧地址的跳转、禁用词、自我否定的说法、首页要写进 HTML 的文字，英文页面有没有漏掉的中文
 npm run check -- --live   # 用同样的规则检查线上地址
@@ -31,7 +31,7 @@ npm run share      # 重新生成案例和指南的分享图，图片要一起�
 | 实验室 | `src/content/labs/`，列表页的封面是工作台的静态画面，在 `src/components/flagship/Cover.astro`。一个 Markdown 文件一样，加了文件列表会自己更新，详情页的版式在 `src/pages/labs/[id].astro` 里选。`steps` 是「怎么用到你们公司」，要和「合作方式」页一致；`asks` 是「你可能会问」，每条都要在常见问答或服务页里有依据 |
 | 业务本体「让 AI 越用越懂你的业务」 | 页面和首页那一块在 `src/components/flagship/`。字和演示数据：外壳在 `src/data/ontology-shell.ts`，「这张单能发货吗」在 `ontology-demo.ts`，「这批纸箱找谁买」在 `ontology-bids.ts`；其余文字在 `src/content/labs/ontology.md`。规则和画面在 `src/lib/ontology/`，见下面「页面样式」。成绩和答案都现算，不许写死，改了要跑 `npm test`。英文的字在 `src/data-en/` 和 `src/content-en/` 的同名文件里：名字和说法按英文读者另起，数字、规则、版式和中文一样；标点、日期写法、单位也写在这些文件里，代码里不写死 |
 | 合作方式、关于、隐私政策、版权声明 | `src/content/pages/`；关于页「名字的意思」在 `about.md` 的 `naming`，英文名在 `site.config.ts` |
-| 联系页 | 标题、说明和三个步骤在 `src/pages/contact.astro`，表单在 `src/components/ContactForm.astro`，搜索摘要在 `src/content/pages/contact.md` |
+| 联系页 | 标题、说明和三个步骤在 `src/pages/contact.astro`，表单在 `src/components/ContactForm.astro`，搜索摘要在 `src/content/pages/contact.md`。别处的链接用 `/contact/?from=fra-demo#write` 或 `?from=ontology#write`，提交的内容会带上来源；认哪些值在 `src/data/contact.ts` 的 `message.sources` |
 | 需求表单提交到哪里 | 见下面「联系表单发到哪里」 |
 | 企业微信二维码 | 图片放进 `src/assets/contact/`，文件名写到 `site.config.ts` 的 `wecomQr` |
 | 页脚的分列链接 | `src/data/footer.ts` |

@@ -45,7 +45,7 @@ const parents = [{ name: words.title, path: '/labs/' }, { name: t.crumb, path: '
       <p>{t.recon.text}</p>
       <dl>{t.recon.kinds.map(({ name, text }) => <div><dt>{name}</dt><dd>{text}</dd></div>)}</dl>
       <p>{t.recon.open}</p>
-      {t.recon.shots.map(({ id, alt }) => <a href={shot(id).src} target="_blank" rel="noopener"><Image src={shot(id)} widths={[480, 900, shot(id).width]} sizes="(min-width: 900px) 832px, 100vw" {alt} /></a>)}
+      {t.recon.shots.map(({ id, alt }) => <a href={shot(id).src} target="_blank" rel="noopener"><Image src={shot(id)} widths={[480, shot(id).width]} sizes="(min-width: 900px) 832px, 100vw" {alt} /></a>)}
     </section>
 
     <section>

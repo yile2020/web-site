@@ -25,7 +25,7 @@ export const guide: typeof zh.guide = {
       { q: '现在有多少张发货单还没开票，一共多少钱？', means: 'How many delivery notes are not invoiced yet, and for how much?', a: 'The number of delivery notes and the amount. You can open the list behind each.' },
       { q: '各种退货原因分别退了多少件？', means: 'How many items were returned, by reason?', a: 'Quantities for quality problems, transport damage, wrong items and over-ordering.' },
       { q: '哪些客户超过 30 天没下单？', means: 'Which customers have not ordered for more than 30 days?', a: 'The names of the customers with no order in the last 30 days.' },
-      { q: '上个月利润是多少？', means: 'What was the profit last month?', a: 'It cannot answer this one. It says that purchase costs and expenses are missing, and adds the question to a list of gaps to fill.' },
+      { q: '上个月利润是多少？', means: 'What was the profit last month?', a: 'It cannot answer this one. It says that purchase costs and expenses are missing, and does not make up a number.' },
     ],
     note: 'Under each answer, two lines open to show how the number was calculated and what was looked up.',
     shots: [
@@ -45,7 +45,8 @@ export const guide: typeof zh.guide = {
     ],
     open: 'Click a customer name in the table. A panel opens with the delivery note and the invoice as they were recorded.',
     shots: [
-      { id: 'recon', alt: 'Reconciliation screen: counts for the five groups above a list of differences. Screen in Chinese' },
+      { id: 'recon-kinds', alt: 'The number of records in each of the five groups. Screen in Chinese' },
+      { id: 'recon-list', alt: 'First rows of the differences: customer, delivery note, amount due, amount invoiced, gap and days overdue. Screen in Chinese' },
       { id: 'detail', alt: 'One difference opened: amounts, the delivery note and no matching invoice. Screen in Chinese' },
     ],
   },

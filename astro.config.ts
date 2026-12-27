@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { satteri } from '@astrojs/markdown-satteri';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
-import { lang, site } from './site.config.ts';
+import { lang, ontologyDemo, site } from './site.config.ts';
 import { isDraft } from './src/lib/draft.ts';
 import { hook } from './src/lib/hook.ts';
 import { absoluteUrl, href } from './src/lib/url.ts';
@@ -65,6 +65,8 @@ export default defineConfig({
             if (value !== node.value) ctx.setField(node, 'value', value);
           },
           link(node, ctx) {
+            // 业务本体的在线样机在新窗口打开
+            if (node.url === ontologyDemo) ctx.setField(node, 'data', { hProperties: { target: '_blank', rel: 'noopener' } });
             if (node.url.startsWith('/')) ctx.setField(node, 'url', href(node.url));
             if (node.url === 'mailto:site') ctx.setField(node, 'url', site.contact.email ? `mailto:${site.contact.email}` : href('/contact/'));
           },

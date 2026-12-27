@@ -21,7 +21,7 @@ export const contactPage: typeof zh.contactPage = {
 export const formText: typeof zh.formText = {
   title: 'Send us a message',
   optional: 'optional',
-  trial: { title: 'Request access to the business ontology', text: 'Leave your contact details and we will send you a trial account.', what: 'I’d like to try the business ontology.' },
+  trial: { title: 'Request full access to the business ontology', text: 'To look around and ask questions, just use the trial account on the sign-in page. To try chasing invoices or changing business definitions, leave your contact details and we will send you a full account.', what: 'I’d like to try all of the business ontology.' },
   rows: [
     [
       { name: 'who', label: 'Name', error: 'Please enter your name', max: 50, autocomplete: 'name' },

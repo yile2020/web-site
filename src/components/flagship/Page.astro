@@ -3,7 +3,10 @@
     主画面和几节互动的字在 data/ontology-demo.ts，其余在 content/labs/ontology.md */
 import { labs as words } from '#data/pages';
 import { render, type CollectionEntry } from 'astro:content';
+import { ontologyDemo } from '../../../site.config';
 import Inner from '../../layouts/Inner.astro';
+import { href } from '../../lib/url';
+import Button from '../Button.astro';
 import ContactBand from '../ContactBand.astro';
 import Asks from '../labs/Asks.astro';
 import Steps from '../labs/Steps.astro';
@@ -18,6 +21,13 @@ const { title, pageTitle, description, lead, steps, asks, ask } = entry.data;
 const { Content } = await render(entry);
 ---
 <Inner {title} {pageTitle} {description} {lead} path={`/labs/${entry.id}/`} parents={[{ name: words.title, path: '/labs/' }]} contact={false} snug>
+  <div class="try" slot="under">
+    <div>
+      <Button href={ontologyDemo} variant="plain" external>{words.try}</Button>
+      <Button href={href('/labs/ontology/guide/')} variant="plain">{words.guide}</Button>
+    </div>
+    <p>{words.tryNote}</p>
+  </div>
   <Desk />
   <Missing />
   <Shared />
@@ -26,7 +36,9 @@ const { Content } = await render(entry);
   <section class="section tint" aria-labelledby="steps-title"><div class="wrap"><Steps {steps} /></div></section>
   <section class="section" aria-labelledby="asks-title"><div class="wrap"><Asks {asks} /></div></section>
   <section class="section tint"><div class="wrap"><div class="prose"><Content /></div></div></section>
-  <ContactBand {...ask} />
+  <ContactBand {...ask}>
+    <Button href={ontologyDemo} variant="plain" external>{words.try}</Button>
+  </ContactBand>
 </Inner>
 
 <style>
@@ -37,6 +49,10 @@ const { Content } = await render(entry);
   :global(.head.snug:has(+ .tour) nav ol) { margin-bottom: 20px; }
   /* 导语只在标点处换行，词不拆开 */
   @media (min-width: 360px) { :global(.head.snug:has(+ .tour) .lead) { word-break: keep-all; } }
+  .try { display: grid; justify-items: center; gap: 8px; margin-top: 16px; }
+  .try div { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .try :global(.btn) { min-height: 44px; padding-inline: 22px; }
+  .try p { max-width: 46em; color: var(--muted); font-size: 14px; text-wrap: balance; }
   .prose { max-width: 46em; }
   .prose :global(h2) { font-size: clamp(26px, 2.8vw, 36px); }
 </style>

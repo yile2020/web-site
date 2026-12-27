@@ -3,7 +3,7 @@ title: Privacy
 heading: Privacy policy
 description: What the Qihang Labs website collects, why, where it goes, how long we keep it and how to have it deleted. We are in China, and we read your messages here.
 lead: What we collect, why, where it is stored, how long we keep it, and how to see, correct or delete it.
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 This site is run by 深圳市宇宙启航科技有限公司 (Shenzhen Yuzhou Qihang Technology Co., Ltd.) in Shenzhen, China. “We” means this company. We are responsible for the personal information you give us. If you have a question about it, email [{{email}}](mailto:site).
@@ -42,6 +42,10 @@ The same rule applies whether you use the form, email us or call:
 - **If we don’t end up working together:** we keep your information for one year after we were last in touch, then delete it. If we are in touch again during that year, the year starts over.
 - **If we do work together:** we keep it for as long as our contract says.
 - **If you want it deleted sooner:** email [{{email}}](mailto:site) at any time.
+
+## The business ontology live demo
+
+This site links to a live demo of the business ontology (ontology.qihanglabs.com). The demo records the questions you ask and sign-in information, to run the service and prevent abuse. Records of questions asked with the trial account are deleted within one day. Your questions may be processed by a third-party AI model service, so please don’t type real customer, staff or company information.
 
 ## The company that hosts this site
 

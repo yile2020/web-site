@@ -30,6 +30,7 @@ npm run share      # 重新生成案例和指南的分享图，图片要一起�
 | 首页和服务页的智能体内容 | `src/components/AgentFlow.astro`、`AgentJobs.astro`、`AgentNews.astro`；三件大事的日期和说法改动时要重新核对原文 |
 | 实验室 | `src/content/labs/`，列表页的封面是工作台的静态画面，在 `src/components/flagship/Cover.astro`。一个 Markdown 文件一样，加了文件列表会自己更新，详情页的版式在 `src/pages/labs/[id].astro` 里选。`steps` 是「怎么用到你们公司」，要和「合作方式」页一致；`asks` 是「你可能会问」，每条都要在常见问答或服务页里有依据 |
 | 业务本体「让 AI 越用越懂你的业务」 | 页面和首页那一块在 `src/components/flagship/`。字和演示数据：外壳在 `src/data/ontology-shell.ts`，「这张单能发货吗」在 `ontology-demo.ts`，「这批纸箱找谁买」在 `ontology-bids.ts`；其余文字在 `src/content/labs/ontology.md`。规则和画面在 `src/lib/ontology/`，见下面「页面样式」。成绩和答案都现算，不许写死，改了要跑 `npm test`。英文的字在 `src/data-en/` 和 `src/content-en/` 的同名文件里：名字和说法按英文读者另起，数字、规则、版式和中文一样；标点、日期写法、单位也写在这些文件里，代码里不写死 |
+| 业务本体在线样机 | 地址在 `site.config.ts` 的 `ontologyDemo`，账号密码不写在官网。使用说明页的字在 `src/data/ontology-guide.ts` 和 `data-en`，截图在 `src/assets/ontology-demo/`；里面的问题和回答要和线上样机一致 |
 | 合作方式、关于、隐私政策、版权声明 | `src/content/pages/`；关于页「名字的意思」在 `about.md` 的 `naming`，英文名在 `site.config.ts` |
 | 联系页 | 标题、说明和三个步骤在 `src/pages/contact.astro`，表单在 `src/components/ContactForm.astro`，搜索摘要在 `src/content/pages/contact.md`。别处的链接用 `/contact/?from=fra-demo#write` 或 `?from=ontology#write`，提交的内容会带上来源；认哪些值在 `src/data/contact.ts` 的 `message.sources` |
 | 需求表单提交到哪里 | 见下面「联系表单发到哪里」 |
@@ -68,7 +69,7 @@ npm run share      # 重新生成案例和指南的分享图，图片要一起�
 - **改了一边，想想另一边。** 英文是按英文读者的习惯重写的，不逐句对应，但事实要一致。英文里不写币种、付款方式、响应时间、重叠工时，也不说能开英文会议；没定的，英文都写「written into the contract before work starts」，中文都写「开工前写进合同」。
 - 英文没有《源码和著作权》《数据外包》两篇，它们讲的是中国法律。只有一种语言有的页面，语言切换回到另一种语言的首页，由 `src/lib/counterpart.ts` 自动判断。
 - 英文表单也发到同一个飞书群，消息标题是「官网需求（英文站）」。没配置机器人或没发出去时，改为复制内容、用邮箱发，不打开中文的飞书表单。
-- 英文页面里不能有中文，只有语言切换的「中文」、公司全称和上面的消息标题例外。`npm run check` 会扫描页面、脚本和 SVG。
+- 英文页面里不能有中文，只有语言切换的「中文」、公司全称、上面的消息标题，和使用说明里要复制进样机的几句问题例外。`npm run check` 会扫描页面、脚本和 SVG。
 - 英文站的开源项目截图是用该项目的英文界面加示例数据重新截的，在 `src/assets/fastapi-react-admin/en/`。
 - **以后两种语言各用各的域名**：改 `site.config.ts` 里要搬走的那种语言的 `origin`、`base` 和 `outDir`，再单独发布那个文件夹。根目录 404 页里转到英文 404 的那段、中文首页转到英文的那段会自动消失，也不再记语言选择，这时把两份隐私政策里讲它的那句删掉；搬走的那份会有自己的 robots.txt。
 - **旧地址**：中文 2026-12-24 那天在 `/zh/` 下发布过，每页各有一个跳转页，清单在 `scripts/redirects.ts`。它们不是页面，不进 sitemap。

@@ -2,6 +2,7 @@
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { sites, type Lang } from '../site.config.ts';
+import { guide as guideEn } from '../src/data-en/ontology-guide.ts';
 import { projectFeatures as projectFeaturesEn } from '../src/data-en/project-features.ts';
 import { questions as questionsEn } from '../src/data-en/questions.ts';
 import { projectFeatures } from '../src/data/project-features.ts';
@@ -41,8 +42,8 @@ const rules: Record<Lang, { banned: RegExp; plain: RegExp; except: string[]; dir
     home: { questions: questionsEn, features: projectFeaturesEn },
   },
 };
-/** 英文站里可以出现的中文：语言切换、公司法定全称、发到自己群里的消息标题 */
-const chinese = [sites.zh.label, sites.zh.legalName, '官网需求（英文站）'];
+/** 英文站里可以出现的中文：语言切换、公司法定全称、发到自己群里的消息标题，和使用说明里要复制进样机的问题 */
+const chinese = [sites.zh.label, sites.zh.legalName, '官网需求（英文站）', ...guideEn.ask.questions.map((item) => item.q)];
 
 /** 地址属于哪个站。一种语言可能在另一种的子路径下，所以先比长的 */
 const roots = Object.values(sites).map((site) => ({ site, root: absoluteUrl('/', site) })).sort((a, b) => b.root.length - a.root.length);
@@ -209,6 +210,8 @@ async function checkSite(lang: Lang) {
       if (link.origin !== new URL(root).origin && !owner(link.href)) continue;
       const { hash } = link;
       link.hash = '';
+      // 问号后面的参数（联系页的来源）不对应另一个文件
+      link.search = '';
       if (!owner(link.href)) {
         fail(`链接没有带子路径：${target}`);
         continue;

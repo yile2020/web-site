@@ -1,6 +1,7 @@
 ---
 /** 首页那一块：工作台的精简版，图一处处补上，走一遍停下，可以暂停和重播。没有脚本、或减少动态效果时，直接是补全的样子 */
 import { desk, homeBlock as t, questions, tables } from '#data/ontology-demo';
+import { ontologyDemo } from '../../../site.config';
 import { act, begin, complete, FIRST } from '../../lib/ontology/desk';
 import { icon, map, say } from '../../lib/ontology/view';
 import { href } from '../../lib/url';
@@ -22,7 +23,10 @@ const scenes = t.asks.map((id, i) => {
         <p class="status">{t.status}</p>
         <h2 id="wheel-title"><Phrase text={t.title} /></h2>
         <p class="text">{t.text}</p>
-        <Button href={href('/labs/ontology/#turn')} variant="bright">{t.button}</Button>
+        <div class="actions">
+          <Button href={href('/labs/ontology/#turn')} variant="bright">{t.button}</Button>
+          <Button href={ontologyDemo} variant="plain" external>{t.try}</Button>
+        </div>
       </div>
       <div class="view">
         <div class="frame" aria-hidden="true">
@@ -84,6 +88,9 @@ const scenes = t.asks.map((id, i) => {
   .status { width: fit-content; margin-bottom: 14px; padding: 2px 12px; border: 1px solid #3a5670; border-radius: 999px; color: var(--on-deep); font-size: 14px; }
   h2 { font-size: clamp(27px, 3vw, 40px); }
   .text { margin: 14px 0 28px; text-wrap: balance; color: var(--on-deep); font-size: 17px; word-break: keep-all; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  /* 窄屏上收一点，英文那一句才放得进一行 */
+  @media (max-width: 420px) { .actions :global(.btn) { gap: 8px; padding-inline: 14px; font-size: 15px; } }
   .wheel :focus-visible { outline-color: var(--teal-bright); }
   .view { display: grid; min-width: 0; margin-inline: -12px; }
   .frame { border: 0; box-shadow: none; color: var(--ink); }

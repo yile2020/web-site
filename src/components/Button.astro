@@ -4,8 +4,10 @@ interface Props {
   href: string;
   /** 浅色底用 primary、plain，深色底用 bright；plain 是次按钮 */
   variant?: 'primary' | 'plain' | 'bright';
+  /** 去站外的页面，在新窗口打开 */
+  external?: boolean;
 }
-const { href, variant = 'primary' } = Astro.props;
+const { href, variant = 'primary', external = false } = Astro.props;
 const arrow = variant === 'primary' || variant === 'bright';
 ---
-<a class:list={['btn', variant !== 'primary' && variant]} href={href}><slot />{arrow && <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"></path></svg>}</a>
+<a class:list={['btn', variant !== 'primary' && variant]} href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}><slot />{arrow && <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"></path></svg>}</a>

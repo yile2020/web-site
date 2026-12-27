@@ -337,6 +337,7 @@ export const homeBlock: typeof zh.homeBlock = {
   title: 'Change the AI model. Keep the map of your business',
   text: 'Your most experienced people know things no system does. Add them to the map as you go, and AI can answer more each time.',
   button: 'See how it gets better with use',
+  try: 'Try it online',
   status: 'Product demo with sample data',
   asks: ['free', 'free', 'when', 'remind'],
   pause: 'Pause',

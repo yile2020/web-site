@@ -96,6 +96,10 @@ export const labs = {
   you: '你们出什么',
   way: '看完整的合作步骤',
   asks: '你可能会问',
+  /** 业务本体的在线样机 */
+  try: '在线体验',
+  guide: '使用说明',
+  tryNote: '登录页有体验账号，点「填入」，输验证码就能进。里面是演示数据。',
 };
 
 export const about = {

@@ -1,0 +1,101 @@
+---
+/** 业务本体在线样机的使用说明。文字在 data/ontology-guide.ts，截图在 assets/ontology-demo/（从线上样机裁的） */
+import { guide as t } from '#data/ontology-guide';
+import { labs as words } from '#data/pages';
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import { lang, ontologyDemo } from '../../../../site.config';
+import Button from '../../../components/Button.astro';
+import Inner from '../../../layouts/Inner.astro';
+import { href } from '../../../lib/url';
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../../../assets/ontology-demo/*.png', { eager: true });
+const shot = (id: string) => files[`../../../assets/ontology-demo/${id}.png`]!.default;
+const parents = [{ name: words.title, path: '/labs/' }, { name: t.crumb, path: '/labs/ontology/' }];
+---
+<Inner title={t.title} pageTitle={t.pageTitle} description={t.description} lead={t.lead} path="/labs/ontology/guide/" {parents} contact={false} snug>
+  <div class="wrap guide">
+    <section>
+      <h2>{t.enter.title}</h2>
+      <ol>{t.enter.steps.map((step) => <li>{step}</li>)}</ol>
+      <div class="actions">
+        <Button href={ontologyDemo} external>{words.try}</Button>
+        <Button href={href('/labs/ontology/')} variant="plain">{t.back}</Button>
+      </div>
+    </section>
+
+    <section>
+      <h2>{t.ask.title}</h2>
+      <p>{t.ask.text}</p>
+      <ul class="questions">
+        {t.ask.questions.map((item) => (
+          <li>
+            <p class="q" lang={lang === 'zh' ? undefined : 'zh-CN'}>{item.q}</p>
+            {item.means && <p class="means">{item.means}</p>}
+            <p>{item.a}</p>
+          </li>
+        ))}
+      </ul>
+      <p>{t.ask.note}</p>
+      {t.ask.shots.map(({ id, alt }) => <Image src={shot(id)} widths={[480, 864]} sizes="(min-width: 900px) 832px, 100vw" {alt} />)}
+    </section>
+
+    <section>
+      <h2>{t.recon.title}</h2>
+      <p>{t.recon.text}</p>
+      <dl>{t.recon.kinds.map(({ name, text }) => <div><dt>{name}</dt><dd>{text}</dd></div>)}</dl>
+      <p>{t.recon.open}</p>
+      {t.recon.shots.map(({ id, alt }) => <a href={shot(id).src} target="_blank" rel="noopener"><Image src={shot(id)} widths={[480, 900, shot(id).width]} sizes="(min-width: 900px) 832px, 100vw" {alt} /></a>)}
+    </section>
+
+    <section>
+      <h2>{t.roles.title}</h2>
+      <p>{t.roles.text}</p>
+      {t.roles.list.map(({ id, name, text }) => (
+        <div>
+          <h3>{name}</h3>
+          <p>{text}</p>
+          <Image src={shot(id)} widths={[480, 848]} sizes="(min-width: 900px) 832px, 100vw" alt={t.roles.alt(name)} />
+        </div>
+      ))}
+    </section>
+
+    <section>
+      <h2>{t.limits.title}</h2>
+      {[t.limits.can, t.limits.cannot].map(({ title, items }) => (
+        <div>
+          <h3>{title}</h3>
+          <ul>{items.map((item) => <li>{item}</li>)}</ul>
+        </div>
+      ))}
+      <p>{t.limits.more}</p>
+      <div class="actions"><Button href={href('/contact/?from=ontology#write')}>{t.limits.button}</Button></div>
+    </section>
+
+    <section>
+      <h2>{t.notes.title}</h2>
+      <ul>{t.notes.items.map((item) => <li>{item}</li>)}</ul>
+      <div class="actions">
+        <Button href={ontologyDemo} external>{words.try}</Button>
+        <Button href={href('/labs/ontology/')} variant="plain">{t.back}</Button>
+      </div>
+    </section>
+  </div>
+</Inner>
+
+<style>
+  .guide { display: grid; gap: 64px; max-width: 896px; padding-bottom: 96px; }
+  section, section > div:not(.actions) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  h2 { font-size: clamp(26px, 2.8vw, 34px); }
+  section > div:not(.actions) { margin-top: 8px; }
+  ol, ul { display: grid; gap: 8px; padding-left: 1.4em; }
+  li::marker { color: var(--teal-text); }
+  .questions { gap: 12px; padding: 0; list-style: none; }
+  .questions li { display: grid; gap: 6px; padding: 18px 20px; border-radius: 16px; background: var(--paper); }
+  .q { font-size: 18px; font-weight: 600; user-select: all; }
+  .means, dd { color: var(--muted); }
+  dl { display: grid; gap: 12px; }
+  dt { font-weight: 600; }
+  img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+</style>

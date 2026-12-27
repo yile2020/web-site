@@ -91,6 +91,9 @@ export const labs: typeof zh.labs = {
   you: 'What we need from you',
   way: 'See how a project works, step by step',
   asks: 'Questions you may have',
+  try: 'Try it online',
+  guide: 'User guide',
+  tryNote: 'The sign-in page has a trial account. Fill it in, type the characters from the picture and you are in. It holds sample data, and the screens are in Chinese for now.',
 };
 
 export const about: typeof zh.about = {

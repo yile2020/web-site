@@ -363,6 +363,7 @@ export const homeBlock = {
   title: 'AI 模型可以换，懂业务的图归你们',
   text: '老员工才说得清的事，用一次，补一点。图越用越全，AI 就能多答一句。',
   button: '看它怎么越用越懂',
+  try: '在线体验',
   status: '产品演示，使用演示数据',
   /** 四个画面各问哪一句 */
   asks: ['free', 'free', 'when', 'remind'] as QuestionId[],

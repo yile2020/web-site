@@ -2,7 +2,7 @@
 title: The more you use it, the better AI knows your business
 pageTitle: "Ontology: AI that gets to know your business"
 description: Add a meaning, a link or an action, and AI can answer what it couldn’t before. A wrong one gets blocked. Watch the ontology demo, try it, then use it in your company.
-updated: 2026-12-25
+updated: 2026-12-27
 order: 1
 lead: Your data says what happened. An ontology says what things are, how they connect and who may do what. Add a little each time, and AI can answer more.
 summary: What only your most experienced people can explain goes onto one map, piece by piece. You can change the AI model. The map keeps growing, and it belongs to your company.

@@ -83,3 +83,6 @@ export const lang = wanted as Lang;
 export const site = sites[lang];
 /** 另一种语言的站点 */
 export const other = sites[lang === 'zh' ? 'en' : 'zh'];
+
+/** 业务本体在线样机的登录页，两种语言同一个。账号密码不写在官网上，以登录页为准 */
+export const ontologyDemo = 'https://ontology.qihanglabs.com/sign-in';

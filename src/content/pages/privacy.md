@@ -2,7 +2,7 @@
 title: 隐私政策
 description: 宇宙启航官网隐私政策：联系页的需求表单通过飞书提交，收集哪些内容、用来做什么、存在哪里、保存多久；不使用 Cookie 和统计工具；也说明托管方的访问记录，以及怎么查看、更正和删除。
 lead: 这里写明网站收集什么、用来做什么、存在哪里、保存多久，以及怎么查看、更正和删除。
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 
 这个网站由深圳市宇宙启航科技有限公司运营，你提供的个人信息由本公司负责处理，下面说的「我们」就是本公司。有问题请发邮件到 [{{email}}](mailto:site)。
@@ -49,7 +49,7 @@ updated: 2026-12-27
 
 ## 托管方的访问记录
 
-这个网站放在 GitHub Pages 上。GitHub 说明，访问 GitHub Pages 网站时，访客的 IP 地址会出于安全目的被记录和保存（[GitHub 文档](https://docs.github.com/zh/pages/getting-started-with-github-pages/what-is-github-pages)）。
+这个网站放在香港的云服务器上。我们没有开启访问日志。云服务商为了安全和运维，可能记录 IP 地址等访问信息。
 
 ## 查看、更正和删除
 

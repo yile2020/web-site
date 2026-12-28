@@ -5,11 +5,13 @@ set -euo pipefail
 dist=$1 out=$2
 [[ $(<"$dist/version.json") =~ ^\{\"commit\":\"([0-9a-f]{40})\"\}$ ]] || { echo "$dist/version.json 不对" >&2; exit 1; }
 commit=${BASH_REMATCH[1]}
-file=site-$commit.tar.gz
 mkdir -p "$out"
-tar --sort=name --owner=0 --group=0 --numeric-owner --mtime=@0 --mode=u=rwX,go=rX -C "$dist" -cf - . | gzip -n9 >"$out/$file"
+tar --sort=name --owner=0 --group=0 --numeric-owner --mtime=@0 --mode=u=rwX,go=rX -C "$dist" -cf - . | gzip -n9 >"$out/package.tmp"
 # 服务器会拒收的包，在这里就拦下
-"$(dirname "$0")/pull.sh" verify "$out/$file" "$commit"
-sha=$(sha256sum "$out/$file" | cut -d' ' -f1)
+"$(dirname "$0")/pull.sh" verify "$out/package.tmp" "$commit"
+sha=$(sha256sum "$out/package.tmp" | cut -d' ' -f1)
+# 名字里带一段 SHA256：同一个提交改了仓库变量再打包，是另一个文件，发布时不用覆盖已有的
+file=site-$commit-${sha:0:8}.tar.gz
+mv "$out/package.tmp" "$out/$file"
 printf '{"commit":"%s","file":"%s","sha256":"%s","builtAt":"%s"}\n' "$commit" "$file" "$sha" "$(date -u +%FT%TZ)" >"$out/latest.json"
 cat "$out/latest.json"

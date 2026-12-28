@@ -1,7 +1,7 @@
 // 打包、取包、切换、退回、发布和核对这几个脚本的测试。只用本机的临时文件夹和端口
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { chmodSync, existsSync, linkSync, mkdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { appendFileSync, chmodSync, existsSync, linkSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, test } from 'node:test';
 import { commitOf, files, run, script, setup, sleep, until, type Site } from './fixture.ts';
@@ -101,6 +101,7 @@ describe('取新版本', { concurrency: 4 }, () => {
 });
 
 describe('失败时线上保持原来的版本', { concurrency: 4 }, () => {
+  const packageOf = (site: Site, n: number) => join(site.served, readdirSync(site.served).find((name) => name.startsWith(`site-${commitOf(n)}`))!);
   const fails = (name: string, reason: RegExp, breakIt: (site: Site) => unknown) =>
     on(name, async (site) => {
       ok(await site.publish(1));
@@ -127,14 +128,14 @@ describe('失败时线上保持原来的版本', { concurrency: 4 }, () => {
   });
   fails('SHA256 不对', /SHA256/, async (site) => {
     await site.publish(2);
-    site.manifest(commitOf(2), 'a'.repeat(64));
+    appendFileSync(packageOf(site, 2), 'x');
   });
   fails('没有清单', /读不到 latest\.json/, (site) => rmSync(join(site.served, 'latest.json')));
   fails('清单不是我们的格式', /没有提交号/, (site) => writeFileSync(join(site.served, 'latest.json'), '<html></html>'));
-  fails('清单里的文件名和提交号对不上', /对不上/, (site) => writeFileSync(join(site.served, 'latest.json'), JSON.stringify({ commit: commitOf(2), file: '../x.tar.gz', sha256: 'a'.repeat(64) })));
+  fails('清单里的文件名对不上', /对不上/, (site) => writeFileSync(join(site.served, 'latest.json'), JSON.stringify({ commit: commitOf(2), file: '../x.tar.gz', sha256: 'a'.repeat(64) })));
   fails('包在服务器上已经没有了', /下载没有完成/, async (site) => {
     await site.publish(2);
-    rmSync(join(site.served, `site-${commitOf(2)}.tar.gz`));
+    rmSync(packageOf(site, 2));
   });
   fails('包里有 ../', /名字不对/, (site) => site.publishRaw(2, { ...files(2), 'evil.txt': 'x' }, ['--transform', 's#^\\./evil#./../../evil#', '.']));
   fails('包里有绝对路径', /名字不对/, (site) => site.publishRaw(2, { ...files(2), 'evil.txt': 'x' }, ['--transform', 's#^\\./evil#/tmp/evil#', '.']));
@@ -244,34 +245,77 @@ describe('打包和发布', { concurrency: 4 }, () => {
     assert.notEqual((await site.publish(2, { 'index.html': '' })).code, 0);
   });
 
-  /** 假的 gh：记下每次调用，uploadFails 里的文件传不上去 */
-  const release = async (site: Site, uploadFails = '') => {
-    ok(await site.publish(1));
+  type Asset = { id: number; name: string; from: string };
+
+  /** 假的 gh，像真的一样：--clobber 先删掉同名的再传，传失败时旧的已经没了。fails 是要失败的那次调用 */
+  const release = async (site: Site, fails = '') => {
     const bin = join(site.dir, 'bin');
-    mkdirSync(bin);
-    writeFileSync(join(bin, 'gh'), `#!/bin/bash
-echo "$*" >>"${site.dir}/gh.log"
-[[ "$*" == *--jq* ]] && printf 'site-old-a.tar.gz\\nsite-old-b.tar.gz\\n'
-[[ -n "${uploadFails}" && "$2" == upload && "$*" == *"${uploadFails}"* ]] && exit 1
-exit 0
+    const stateFile = join(site.dir, 'assets.json');
+    mkdirSync(bin, { recursive: true });
+    writeFileSync(join(bin, 'gh'), `#!/usr/bin/env node
+const { readFileSync, writeFileSync, existsSync } = require('node:fs');
+const args = process.argv.slice(2), line = args.join(' '), fails = ${JSON.stringify(fails)};
+let state = existsSync(${JSON.stringify(stateFile)}) ? JSON.parse(readFileSync(${JSON.stringify(stateFile)}, 'utf8')) : null;
+const done = (code) => { writeFileSync(${JSON.stringify(stateFile)}, JSON.stringify(state)); process.exit(code); };
+const broken = fails && line.includes(fails);
+if (line.startsWith('release view') && !state) process.exit(1);
+if (line.startsWith('release create')) { state = []; done(0); }
+if (line.startsWith('release upload')) {
+  const name = args[3].split('/').pop();
+  state = state.filter((asset) => asset.name !== name);
+  if (!broken) state.push({ id: Math.max(0, ...state.map((asset) => asset.id)) + 1, name, from: readFileSync(args[3], 'utf8').slice(0, 400) });
+  done(broken ? 1 : 0);
+}
+if (line.startsWith('release delete-asset')) { state = state.filter((asset) => asset.name !== args[3]); done(0); }
+if (line.startsWith('release view') && line.includes('--jq')) { console.log(state.filter((asset) => /^site-/.test(asset.name)).sort((a, b) => b.id - a.id).slice(5).map((asset) => asset.name).join('\\n')); done(0); }
+const id = Number(/assets\\/(\\d+)/.exec(line)?.[1]);
+if (line.startsWith('api -X PATCH')) {
+  if (broken) process.exit(1);
+  const name = /name=(\\S+)/.exec(line)[1];
+  if (state.some((asset) => asset.name === name)) process.exit(1);
+  state.find((asset) => asset.id === id).name = name; done(0);
+}
+if (line.startsWith('api -X DELETE')) { state = state.filter((asset) => asset.id !== id); done(0); }
+if (line.startsWith('api')) { const name = /name == "(.*?)"/.exec(line)[1]; const found = state.find((asset) => asset.name === name); if (found) console.log(found.id); }
+done(0);
 `);
     chmodSync(join(bin, 'gh'), 0o755);
-    const result = await run(script('release.sh'), [site.served], { PATH: `${bin}:${process.env.PATH}` });
-    return { result, calls: readFileSync(join(site.dir, 'gh.log'), 'utf8').trim().split('\n').map((line) => line.split(' ').slice(1, 4).join(' ').replaceAll(`${site.served}/`, '')) };
+    const result = await run(script('release.sh'), [site.served], { PATH: `${bin}:${process.env.PATH}`, GH_REPO: 'o/r' });
+    const assets: Asset[] = JSON.parse(readFileSync(stateFile, 'utf8'));
+    const manifest = assets.find((asset) => asset.name === 'latest.json');
+    /** 服务器这时能取到哪一个提交：清单在，它指的包也在 */
+    const file = manifest && (JSON.parse(manifest.from) as { file: string }).file;
+    return { result, assets, available: assets.some((asset) => asset.name === file) ? file!.slice(5, 45) : undefined };
   };
-  const file = `site-${commitOf(1)}.tar.gz`;
 
-  on('先传包，再改清单，最后才删旧包', async (site) => {
-    const { result, calls } = await release(site);
+  on('发布以后清单指着新包，只留 5 个包；重复发布同一份也行', async (site) => {
+    for (let n = 1; n <= 7; n++) {
+      ok(await site.publish(n));
+      const { result, available } = await release(site);
+      ok(result);
+      assert.equal(available, commitOf(n));
+    }
+    const { result, assets, available } = await release(site);
     ok(result);
-    assert.deepEqual(calls, ['view site-package --json', `upload site-package ${file}`, 'upload site-package latest.json', 'view site-package --json', 'delete-asset site-package site-old-a.tar.gz', 'delete-asset site-package site-old-b.tar.gz']);
+    assert.equal(available, commitOf(7));
+    assert.deepEqual(assets.filter(({ name }) => name.startsWith('site-')).map(({ name }) => name[5]).sort(), ['3', '4', '5', '6', '7']);
+    assert.deepEqual(assets.map(({ name }) => name).filter((name) => name.startsWith('latest')).sort(), ['latest.json', 'latest.old.json']);
   });
 
-  on('包没传上去，清单和旧包都不动', async (site) => {
-    const { result, calls } = await release(site, file);
-    assert.notEqual(result.code, 0);
-    assert.deepEqual(calls, ['view site-package --json', `upload site-package ${file}`]);
-  });
+  for (const [name, fails] of [['包没传上去', 'upload site-package SERVED/site-'], ['新清单没传上去', 'latest.next.json --clobber'], ['清单换到一半失败', 'PATCH repos/o/r/releases/assets/4']] as const) {
+    on(`${name}：服务器还能取到上一版，再发布一次就好`, async (site) => {
+      ok(await site.publish(1));
+      ok((await release(site)).result);
+      // 同一个提交改了仓库变量再发布，也不能碰坏已有的包
+      ok(await site.publish(1, { 'contact/index.html': '改了仓库变量' }));
+      const failed = await release(site, fails.replace('SERVED', site.served));
+      assert.notEqual(failed.result.code, 0, failed.result.out);
+      assert.equal(failed.available, commitOf(1));
+      const again = await release(site);
+      ok(again.result);
+      assert.match(again.assets.find((asset) => asset.name === 'latest.json')!.from, new RegExp(JSON.parse(readFileSync(join(site.served, 'latest.json'), 'utf8')).sha256));
+    });
+  }
 });
 
 describe('发布后核对', { concurrency: 4 }, () => {

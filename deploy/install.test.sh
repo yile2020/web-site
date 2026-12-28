@@ -16,7 +16,8 @@ check() { local name=$1; shift; if "$@"; then pass "$name"; else fail "$name"; f
 refuses() { local name=$1 want=$2 out; shift 2; if out=$("$@" 2>&1); then fail "$name：本该报错"; fi; [[ $out == *"$want"* ]] || fail "$name：$out"; pass "$name"; }
 is_live() { [[ $(curl -fsS "$url/version.json") == "$1" ]]; }
 id_of() { docker inspect -f '{{.Id}}' web-site; }
-setup() { sudo env SOURCE=http://127.0.0.1:28081 "$@" bash "$here/install.sh"; }
+# 用相对路径运行，要用这一份，不能悄悄去下载线上的
+setup() { (cd "$here/.." && sudo env SOURCE=http://127.0.0.1:28081 "$@" bash deploy/install.sh) | tee "$work/log"; }
 
 mkdir "$work/served"
 python3 -m http.server 28081 --bind 127.0.0.1 --directory "$work/served" >/dev/null 2>&1 &
@@ -28,9 +29,19 @@ first=$(<"$dist/version.json")
 refuses '没写 LISTEN 就不装' 'LISTEN' setup
 refuses '没有镜像就不装，也不下载' '没有镜像' setup LISTEN=$listen CADDY_IMAGE=caddy:not-here
 refuses '端口有人在用就不装' '已经有人在用' setup LISTEN=127.0.0.1:28081
+refuses '端口写错就不装' 'LISTEN 不对' setup LISTEN=127.0.0.1:70000
+refuses '地址写错就不装' 'LISTEN 不对' setup LISTEN=127.0.0.300:28080
+docker create --name web-site-old caddy:2-alpine >/dev/null
+refuses '有别人的同名容器就不装' '不是这个脚本建的' setup LISTEN=$listen
+check '别人的容器还在' docker inspect -f '别人的' web-site-old
+docker rm web-site-old >/dev/null
+sudo useradd --system --home-dir /srv/other web-site
+refuses '有别人的同名用户就不装' '不是这个脚本建的' setup LISTEN=$listen
+sudo userdel web-site
 check '上面几次都没有动系统' test ! -e /opt/web-site -a ! -e /etc/web-site.env
 
 setup LISTEN=$listen
+check '用的是这一份脚本，没有去下载' test -z "$(grep 下载脚本 "$work/log")"
 check '装好就能打开，是最新的提交' is_live "$first"
 check '少斜杠、404 正常' test "$(curl -s -o /dev/null -w '%{http_code}' $url/about) $(curl -s -o /dev/null -w '%{http_code}' $url/nope)" = '301 404'
 check '定时任务开着' systemctl is-active --quiet web-site.timer

@@ -3,7 +3,7 @@ title: Privacy
 heading: Privacy policy
 description: What the Qihang Labs website collects, why, where it goes, how long we keep it and how to have it deleted. We are in China, and we read your messages here.
 lead: What we collect, why, where it is stored, how long we keep it, and how to see, correct or delete it.
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 
 This site is run by 深圳市宇宙启航科技有限公司 (Shenzhen Yuzhou Qihang Technology Co., Ltd.) in Shenzhen, China. “We” means this company. We are responsible for the personal information you give us. If you have a question about it, email [{{email}}](mailto:site).
@@ -49,7 +49,7 @@ This site links to a live demo of the business ontology (ontology.qihanglabs.com
 
 ## The company that hosts this site
 
-This site is hosted on GitHub Pages. GitHub says it logs and stores the IP addresses of visitors to GitHub Pages sites for security purposes ([GitHub documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)).
+This site runs on a cloud server in Hong Kong. We have not turned on access logs. The cloud provider may record IP addresses and similar access details for security and operations.
 
 ## See, correct or delete your information
 

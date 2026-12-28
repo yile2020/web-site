@@ -32,6 +32,7 @@ taken() {
   for unit in web-site.service web-site.timer; do if systemctl cat "$unit" >/dev/null 2>&1; then echo "$unit"; fi; done
   type -P web-site || true
   if id -u web-site >/dev/null 2>&1; then echo '用户 web-site'; fi
+  if getent group web-site >/dev/null; then echo '用户组 web-site'; fi
 }
 
 uninstall() {
@@ -83,7 +84,7 @@ valid_listen() {
 
 install_all() {
   local tool name from tmp used
-  for tool in docker systemctl curl tar gzip flock sha256sum runuser useradd ss; do
+  for tool in docker systemctl curl tar gzip sha256sum runuser useradd ss; do
     command -v "$tool" >/dev/null || die "服务器上没有 $tool"
   done
 
@@ -164,6 +165,10 @@ install_all() {
 main() {
   [[ $EUID -eq 0 ]] || die '要用 root 运行'
   cd /
+  # 装和卸同一时间只能有一个，不然会互相删掉对方的容器。中途断线时，还在收尾的 swap.sh 也占着这把锁
+  command -v flock >/dev/null || die '服务器上没有 flock'
+  exec 9>/run/web-site-install.lock
+  flock -n 9 || die '另一个安装或卸载还没结束，这次什么都没有动。等它结束再运行'
   case ${1:-install} in
     install) install_all ;;
     uninstall) uninstall ;;

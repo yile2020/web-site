@@ -42,6 +42,10 @@ docker rm web-site-old >/dev/null
 sudo useradd --system --home-dir /srv/other web-site
 refuses '有别人的同名用户就不装' '用户 web-site' setup LISTEN=$listen
 sudo userdel web-site
+sudo groupadd web-site
+refuses '有别人的同名用户组就不装' '用户组 web-site' setup LISTEN=$listen
+check '别人的用户组还在，没有建用户' test -n "$(getent group web-site)" -a -z "$(getent passwd web-site)"
+sudo groupdel web-site
 
 # 同名的文件是别人的：装和卸都要停下，一个字都不改，也不执行别人的配置
 refuses '没装过就卸载，什么都不做' '没有用这个脚本装过' uninstall
@@ -84,6 +88,8 @@ session=$!
 for _ in {1..150}; do if docker inspect web-site-old >/dev/null 2>&1; then break; fi; sleep 0.2; done
 sleep 1
 check '断线前网站确实停着' test "$(curl -s -o /dev/null -w '%{http_code}' $url/)" != 200
+refuses '一个安装没结束，另一个就停下' '还没结束' setup
+refuses '安装没结束也不能卸载' '还没结束' uninstall
 sudo kill -HUP -- "-$(ps -o pgid= -p "$(pgrep -of /opt/web-site/swap.sh)" | tr -d ' ')"
 wait "$session" || true
 for _ in {1..60}; do if [[ -z $(pgrep -f /opt/web-site/swap.sh) ]]; then break; fi; sleep 0.5; done
@@ -117,5 +123,5 @@ check '别的网络里的容器访问得到' test "$seen" = "$(<"$work/next/vers
 
 sudo web-site uninstall
 check '卸载干净' test ! -e /opt/web-site -a ! -e /var/lib/web-site -a ! -e /etc/web-site.env -a ! -e /etc/systemd/system/web-site.timer -a ! -e /usr/local/bin/web-site
-if docker inspect web-site >/dev/null 2>&1 || id web-site >/dev/null 2>&1; then fail '容器或用户还在'; fi
+if docker inspect web-site >/dev/null 2>&1 || id web-site >/dev/null 2>&1 || getent group web-site >/dev/null; then fail '容器、用户或用户组还在'; fi
 echo '安装测试通过'

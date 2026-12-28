@@ -20,7 +20,7 @@
 
 服务器上要有 systemd、Docker 和 `caddy:2-alpine` 镜像。安装时不下载镜像，没有就先 `docker pull caddy:2-alpine`，或用 `CADDY_IMAGE=` 换成已有的。
 
-🔴 先开 tmux（或 screen）再运行：换容器时网站会断几秒，在 tmux 里就不怕网页终端掉线。万一换到一半断了，脚本会自动放回旧的；被强行杀掉或断电时来不及放回，再运行一次安装命令就会先恢复旧的，再继续。
+🔴 先开 tmux（或 screen）再运行：换容器时网站会断几秒，在 tmux 里就不怕网页终端掉线。万一换到一半断了，脚本会自动放回旧的；被强行杀掉或断电时来不及放回，再运行一次安装命令就会先恢复旧的，再继续。提示「另一个安装或卸载还没结束」时，说明上一次还在跑或还在收尾，等它结束再运行。
 
 用 root 运行：
 
@@ -31,7 +31,7 @@ curl -fsSL https://raw.githubusercontent.com/yile2020/web-site/main/deploy/insta
 - `LISTEN`：反向代理访问得到的地址。反向代理直接装在服务器上时用 `127.0.0.1`；在容器里时用 Docker 网桥的网关地址。不要用 `0.0.0.0`，外面能绕过反向代理直接打开。
 - 还可以加：`QUIET=HH:MM-HH:MM` 每天这段时间不取新版本，按服务器的时区算；`LIMIT_RATE=200k` 下载限速，默认就是这个。
 - 端口有人在用（别人停着的容器也算）、没有镜像、参数不对时直接停下，不改动服务器。
-- 装好后会留一个标记 `/opt/web-site/.web-site-installer`。没有标记，而 `/opt/web-site`、`/var/lib/web-site`、`/etc/web-site.env`、`web-site` 命令、同名的 systemd 单元或用户已经存在，就当作是别人的，装和卸都停下。
+- 装好后会留一个标记 `/opt/web-site/.web-site-installer`。没有标记，而 `/opt/web-site`、`/var/lib/web-site`、`/etc/web-site.env`、`web-site` 命令、同名的 systemd 单元、用户或用户组已经存在，就当作是别人的，装和卸都停下。
 - 装好后参数记在 `/etc/web-site.env`，以后不用再写。
 
 最后显示「装好了」和当前版本就成了。再让反向代理把网站的域名转到 `<监听地址>:<端口>`：不要另外压缩、改写地址或加缓存头；🔴 隐私政策写了没有开启访问日志，反向代理上也不能为这个域名开。

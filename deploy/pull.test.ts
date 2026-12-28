@@ -286,16 +286,22 @@ describe('打包和发布', { concurrency: 4 }, () => {
 
   type Asset = { id: number; name: string; from: string };
 
-  /** 假的 gh，像真的一样：--clobber 先删掉同名的再传，传失败时旧的已经没了。fails 是要失败的那次调用 */
+  /**
+   * 假的 gh，像真的一样：--clobber 先删掉同名的再传，传失败时旧的已经没了。fails 是要失败的那次调用。
+   * 真的 gh 没有本地状态文件；这里只有改了东西才写，先写临时文件再改名。上一个 gh 没结束就调用下一个，直接报错。
+   */
   const release = async (site: Site, fails = '') => {
     const bin = join(site.dir, 'bin');
     const stateFile = join(site.dir, 'assets.json');
     mkdirSync(bin, { recursive: true });
     writeFileSync(join(bin, 'gh'), `#!/usr/bin/env node
-const { readFileSync, writeFileSync, existsSync } = require('node:fs');
+const { readFileSync, writeFileSync, existsSync, renameSync, rmSync } = require('node:fs');
 const args = process.argv.slice(2), line = args.join(' '), fails = ${JSON.stringify(fails)};
-let state = existsSync(${JSON.stringify(stateFile)}) ? JSON.parse(readFileSync(${JSON.stringify(stateFile)}, 'utf8')) : null;
-const done = (code) => { writeFileSync(${JSON.stringify(stateFile)}, JSON.stringify(state)); process.exit(code); };
+const file = ${JSON.stringify(stateFile)}, busy = file + '.busy';
+try { writeFileSync(busy, '', { flag: 'wx' }); } catch { console.error('上一个 gh 还没结束'); process.exit(1); }
+process.on('exit', () => rmSync(busy));
+let state = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
+const done = (code) => { writeFileSync(file + '.tmp', JSON.stringify(state)); renameSync(file + '.tmp', file); process.exit(code); };
 const broken = fails && line.includes(fails);
 if (line.startsWith('release view') && !state) process.exit(1);
 if (line.startsWith('release create')) { state = []; done(0); }
@@ -306,7 +312,13 @@ if (line.startsWith('release upload')) {
   done(broken ? 1 : 0);
 }
 if (line.startsWith('release delete-asset')) { state = state.filter((asset) => asset.name !== args[3]); done(0); }
-if (line.startsWith('release view') && line.includes('--jq')) { console.log(state.filter((asset) => /^site-/.test(asset.name)).sort((a, b) => b.id - a.id).slice(5).map((asset) => asset.name).join('\\n')); done(0); }
+if (line.startsWith('release view') && line.includes('--jq')) {
+  const extra = state.filter((asset) => /^site-/.test(asset.name)).sort((a, b) => b.id - a.id).slice(5);
+  for (const asset of extra) console.log(asset.name);
+  // 列完晚一点才结束，边列边删就一定会撞上
+  if (extra.length) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 300);
+  process.exit(0);
+}
 const id = Number(/assets\\/(\\d+)/.exec(line)?.[1]);
 if (line.startsWith('api -X PATCH')) {
   if (broken) process.exit(1);
@@ -316,7 +328,7 @@ if (line.startsWith('api -X PATCH')) {
 }
 if (line.startsWith('api -X DELETE')) { state = state.filter((asset) => asset.id !== id); done(0); }
 if (line.startsWith('api')) { const name = /name == "(.*?)"/.exec(line)[1]; const found = state.find((asset) => asset.name === name); if (found) console.log(found.id); }
-done(0);
+process.exit(0);
 `);
     chmodSync(join(bin, 'gh'), 0o755);
     const result = await run(script('release.sh'), [site.served], { PATH: `${bin}:${process.env.PATH}`, GH_REPO: 'o/r' });

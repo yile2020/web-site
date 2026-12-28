@@ -31,8 +31,9 @@ if ! rename "$next" latest.json; then
   exit 1
 fi
 
-gh release view "$tag" --json assets \
-  --jq '[.assets[] | select(.name | test("^site-[0-9a-f]{40}-[0-9a-f]{8}[.]tar[.]gz$"))] | sort_by(.createdAt) | reverse | .[5:][].name' |
-  while read -r old; do
-    [[ $old == "$file" ]] || gh release delete-asset "$tag" "$old" --yes
-  done
+# 先取完清单再逐个删，不要用管道边取边删
+extra=$(gh release view "$tag" --json assets \
+  --jq '[.assets[] | select(.name | test("^site-[0-9a-f]{40}-[0-9a-f]{8}[.]tar[.]gz$"))] | sort_by(.createdAt) | reverse | .[5:][].name')
+for old in $extra; do
+  [[ $old == "$file" ]] || gh release delete-asset "$tag" "$old" --yes
+done

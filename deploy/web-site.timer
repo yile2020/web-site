@@ -1,0 +1,9 @@
+[Unit]
+Description=每 2 分钟看一次官网有没有新版本
+
+[Timer]
+OnCalendar=*:0/2
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,29 @@
+[Unit]
+Description=取官网的新版本
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=web-site
+Group=web-site
+ExecStart=/opt/web-site/pull.sh auto
+# 比脚本里下载的上限 20 分钟长一点
+TimeoutStartSec=25min
+Nice=10
+IOSchedulingClass=idle
+UMask=0022
+
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ReadWritePaths=/var/lib/web-site
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK

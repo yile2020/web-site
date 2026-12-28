@@ -1,7 +1,8 @@
 // 构建全部语言：npm run build。各自独立，语言由 SITE_LANG 传进去，产出放在 site.config.ts 的 outDir。
 // 一种语言放在另一种的文件夹里面时要后构建，不然会被外面那次清掉，所以按文件夹从外到里排。
-// 最后写上旧地址的跳转页。
-import { spawnSync } from 'node:child_process';
+// 最后写上旧地址的跳转页，和记着提交号的 version.json：服务器取包、发布后核对都看它。
+import { execFileSync, spawnSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
 import { sites } from '../site.config.ts';
 import { writeRedirects } from './redirects.ts';
 
@@ -13,3 +14,6 @@ for (const [lang] of order) {
   if (status !== 0) process.exit(status ?? 1);
 }
 writeRedirects();
+
+const commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+writeFileSync(`${sites.zh.outDir}/version.json`, JSON.stringify({ commit }));

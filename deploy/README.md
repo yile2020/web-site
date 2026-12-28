@@ -1,0 +1,70 @@
+# 自己的服务器
+
+服务器上有两样东西：一个只读的 Caddy 容器提供网页，一个定时任务每 2 分钟看一次有没有新版本。证书和域名由前面的反向代理负责，这里只在本机开一个端口。
+
+🔴 仓库是公开的：服务器的地址、端口、登录方式和上面的其他服务都不要写进来，下面一律用占位符。
+
+| 文件 | 做什么 |
+|---|---|
+| `install.sh` | 安装、升级、卸载，可以重复运行 |
+| `web-site` | 日常命令，装好后直接用 |
+| `pull.sh` | 取新版本、切换、退回 |
+| `serve.sh`、`Caddyfile` | 启动静态服务，和它的配置 |
+| `web-site.service`、`web-site.timer` | 定时任务 |
+| `pack.sh`、`release.sh`、`live-check.sh` | 在 GitHub Actions 里打包、发布、核对 |
+| `compare.ts` | 逐个地址对比两处的网站 |
+| `*.test.*`、`fixture.ts` | 测试 |
+
+## 安装
+
+服务器上要有 systemd、Docker 和 `caddy:2-alpine` 镜像。安装时不下载镜像，没有就先 `docker pull caddy:2-alpine`，或用 `CADDY_IMAGE=` 换成已有的。
+
+用 root 运行：
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/yile2020/web-site/main/deploy/install.sh | LISTEN=<监听地址>:<端口> bash
+```
+
+- `LISTEN`：反向代理访问得到的地址。反向代理直接装在服务器上时用 `127.0.0.1`；在容器里时用 Docker 网桥的网关地址。不要用 `0.0.0.0`，外面能绕过反向代理直接打开。
+- 还可以加：`QUIET=HH:MM-HH:MM` 每天这段时间不取新版本，按服务器的时区算；`LIMIT_RATE=200k` 下载限速，默认就是这个。
+- 端口有人在用、没有镜像、参数不对时直接停下，不改动服务器。
+- 参数记在 `/etc/web-site.env`，以后不用再写。
+
+最后显示「装好了」和当前版本就成了。再让反向代理把网站的域名转到 `<监听地址>:<端口>`：不要另外压缩、改写地址或加缓存头；🔴 隐私政策写了没有开启访问日志，反向代理上也不能为这个域名开。
+
+## 日常
+
+| 命令 | 做什么 |
+|---|---|
+| `web-site` | 当前是哪一版、能退到哪几版、上次的结果 |
+| `web-site rollback` | 马上退回上一版，自动更新停住；再运行一次再退一版 |
+| `web-site rollback <提交号>` | 退到指定的那一版，只认本机留着的 5 版 |
+| `web-site resume` | 恢复自动更新，马上换到最新 |
+| `web-site update` | 不等定时任务，现在就取 |
+| `web-site uninstall` | 全部卸载 |
+
+- 更新和退回只切换文件，不重启容器，也不碰反向代理。
+- 失败的原因在 `web-site` 的「上次」一行，完整的用 `journalctl -u web-site`。
+- **升级这里的脚本或配置**：它们不会自动更新，因为安装要用 root，自动更新的只有网页。合并以后再运行一次安装命令，不用写参数。静态服务的配置变了会重建容器，网站中断几秒；新的起不来就放回原来的。
+- 停住期间发布，或发布时正好在安静时段，「核对线上版本」会失败，恢复后在 Actions 里重跑那个任务。
+- 同一个提交重新发布（例如改了仓库变量），`version.json` 不变，核对会立刻通过，新内容要等定时任务取走才生效。
+
+## 几个取舍
+
+- 比的是包的 SHA256，不只是提交号：改了仓库变量再发布，提交号一样、内容不同。
+- 定时任务用低权限用户 `web-site`，下载和解包都不用 root；容器里用 `nobody`，网页目录只读。
+- 解包时不用包里的修改时间：打包时把时间抹平了，照搬会让大小没变的文件 ETag 也不变，浏览器一直用旧的。
+- 刚切换完，还开着旧页面的人会来要旧版本的脚本，从留着的几版里给。
+- 压缩包里只收普通文件，名字只能用字母、数字和 `_ @ + . / -`。别的名字打包时就会报错。
+
+## 本机试
+
+```sh
+npm run build && deploy/pack.sh dist package
+mkdir -p /tmp/www/current && cp -r dist /tmp/www/current/site
+LISTEN=127.0.0.1:8080 WWW=/tmp/www NAME=web-site-try deploy/serve.sh
+node deploy/compare.ts http://127.0.0.1:8080   # 和线上比，两边要是同一个提交、同样的仓库变量
+docker rm -f web-site-try
+```
+
+`install.test.sh` 会在系统里建用户和定时任务，只在 GitHub Actions 的临时机器上跑。

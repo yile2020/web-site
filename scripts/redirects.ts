@@ -1,4 +1,4 @@
-// 搬家前发布过的地址，构建后各放一个跳转页。GitHub Pages 做不了 301。
+// 搬家前发布过的地址，构建后各放一个跳转页。GitHub Pages 做不了 301，自己的服务器也用这些页，两边一样。
 // 这是历史记录：以后加的页面不用写进来；这里的新地址要是改了名，npm run check 会报错，把 to 改成新的。
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';

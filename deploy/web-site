@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# 管理命令，安装后在 /usr/local/bin/web-site：status、rollback、resume、update、uninstall
+set -euo pipefail
+[[ $EUID -eq 0 ]] || { echo '要用 root 运行，前面加 sudo' >&2; exit 1; }
+cd /
+case ${1:-status} in
+  uninstall) exec /opt/web-site/install.sh uninstall ;;
+  status)
+    runuser -u web-site -- /opt/web-site/pull.sh status
+    echo "静态服务：$(docker inspect -f '{{.State.Status}}' web-site 2>/dev/null || echo 没有启动)"
+    echo "定时任务：$(systemctl is-active web-site.timer || true)"
+    ;;
+  # 换成低权限用户，root 不碰下载来的东西
+  *) exec runuser -u web-site -- /opt/web-site/pull.sh "$@" ;;
+esac

@@ -32,6 +32,23 @@ jobs:
         env:
           PUBLIC_FEISHU_HOOK: ${{ github.ref == 'refs/heads/main' && vars.PUBLIC_FEISHU_HOOK || '' }}
       - run: npm run check
+
+      # 自己的服务器用的：脚本、静态服务、安装，都在这台临时机器上真的跑一遍
+      - run: shellcheck deploy/*.sh deploy/web-site
+      - run: docker pull -q caddy:2-alpine
+      - run: npm run test:serve
+      - run: deploy/install.test.sh dist
+      # PR 上也打一次包，服务器会拒收的在合并前就发现；只留在这台机器上，不上传
+      - run: deploy/pack.sh dist package
+      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: site-package
+          path: package
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
       - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
@@ -52,3 +69,44 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # 给自己的服务器取用的包。和发布到 Pages 互不等待，一边失败不影响另一边
+  package:
+    name: 发布安装包
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # 只有这个任务能写仓库内容，它不装依赖，只运行 deploy/release.sh
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: deploy
+      - uses: actions/download-artifact@v8
+        with:
+          name: site-package
+          path: package
+      - run: deploy/release.sh package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+
+  live:
+    name: 核对线上版本
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: deploy
+      # 没有配置 LIVE_CHECK_URL 时脚本自己跳过
+      - run: deploy/live-check.sh "$LIVE_CHECK_URL" "$GITHUB_SHA"
+        env:
+          LIVE_CHECK_URL: ${{ vars.LIVE_CHECK_URL }}

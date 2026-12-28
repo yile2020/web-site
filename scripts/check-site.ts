@@ -247,13 +247,13 @@ async function checkSite(lang: Lang) {
     const missing = at(`/missing-${Date.now()}/`);
     const { status } = await load(missing);
     if (status !== 404) errors.push(`错误地址返回 ${status}，应为 404`);
-    // 子路径下打错地址，托管方给的是根目录那一份 404，由它转过去
+    // 子路径下打错地址，Pages 和自己的服务器给的都是根目录那一份 404，由它转过去
     await checkPage(holder === site ? missing : at('/404.html'), true);
   } else {
     await checkPage(at('/404.html'), true);
   }
 
-  // 子路径下打错的地址，托管方给的是根目录那份 404，里面要有转过去的脚本
+  // 子路径下打错的地址，两边给的都是根目录那份 404，里面要有转过去的脚本
   if (holder !== site && !(await load(absoluteUrl('/404.html', holder))).body.includes(`const base = ${JSON.stringify(site.base)}`)) errors.push(`根目录的 404 页没有转到 ${at('/404.html')}`);
 
   // 这个站的全部文字文件。线上模式只查读到的
@@ -299,6 +299,9 @@ for (const { from, to } of redirects) {
 for (const name of proofs) {
   if ((await load(absoluteUrl(`/${name}`, sites.zh))).body !== readFileSync(`public/${name}`, 'utf8')) errors.push(`域名根目录的 ${name} 不见了或改了`);
 }
+
+// 服务器取包和发布后核对都靠它，格式要和 deploy/ 里的脚本一致
+if (!/^\{"commit":"[0-9a-f]{40}"\}$/.test((await load(absoluteUrl('/version.json', sites.zh))).body)) errors.push('域名根目录的 version.json 不见了或格式不对');
 
 if (errors.length > 0) {
   console.error(errors.join('\n'));

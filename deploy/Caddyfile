@@ -1,0 +1,132 @@
+# 官网的静态服务，由 deploy/serve.sh 启动。证书和域名由前面的反向代理负责，这里只听一个端口。
+# 跳转、404 和文件类型跟 GitHub Pages 一致，用 deploy/compare.ts 核对。
+{
+	admin off
+	auto_https off
+	persist_config off
+	# 不记录访问：没有开访问日志，出错时那种带访客信息的也不记
+	log default {
+		exclude http.log.error
+	}
+}
+
+# 正常的页面和错误页都要的
+(common) {
+	# 类型写全：旧一点的 Caddy 默认不压缩 xml
+	encode zstd gzip {
+		match {
+			header Content-Type text/*
+			header Content-Type application/xml*
+			header Content-Type application/json*
+			header Content-Type application/manifest+json*
+			header Content-Type image/svg+xml*
+			header Content-Type image/vnd.microsoft.icon*
+		}
+	}
+
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		# 不能更严：/zh/ 的旧地址要靠来源判断是从本站过来的
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options SAMEORIGIN
+		Content-Security-Policy "base-uri 'self'; object-src 'none'; frame-ancestors 'self'"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		# 不加 Strict-Transport-Security：退回 Pages 时证书可能要等重新签发，加了访客就完全打不开
+	}
+}
+
+:8080 {
+	root * /srv/current/site
+	import common
+
+	@short {
+		path_regexp \.[a-z0-9]+$
+		not path *.html /version.json
+	}
+	@hashed path_regexp ^(?:/[\w-]+)*/_astro/[\w-][\w.-]*$
+	@xml path *.xml
+	@manifest path *.webmanifest
+	@icon path *.ico
+
+	# 少斜杠的地址。只认原样写的简单地址，不会被 //别的域名 骗着跳走
+	@directory {
+		vars_regexp to {http.request.uri} ^((?:/[\w-]+)+)(\?.*)?$
+		file {path}/
+	}
+	# 带哈希的文件，当前这版没有就到留着的旧版本里找
+	@asset {
+		path_regexp ^(?:/[\w-]+)*/_astro/[\w-][\w.-]*$
+		file {
+			root /srv
+			try_files /current/site{path} /releases/*/site{path}
+		}
+	}
+	# 斜杠结尾却不是一页，例如 /robots.txt/
+	@notpage {
+		path */
+		not file {path}index.html
+	}
+	@html file {path}.html
+
+	# route 里按写的顺序执行；放在外面 Caddy 会自己重排
+	route {
+		# HTML、version.json 和跳转每次核对，后面的盖掉前面的
+		header Cache-Control no-cache
+		header @short Cache-Control "public, max-age=600"
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		header @xml Content-Type "application/xml; charset=utf-8"
+		header @manifest Content-Type "application/manifest+json; charset=utf-8"
+		header @icon Content-Type image/vnd.microsoft.icon
+
+		# 跳到带斜杠的，保留参数
+		redir @directory {re.to.1}/{re.to.2} 301
+
+		# 刚切换完，还开着旧页面的人会来要旧版本的脚本和图片
+		handle @asset {
+			root * /srv
+			rewrite * {http.matchers.file.relative}
+			file_server
+		}
+
+		error @notpage 404
+		# 和 Pages 一样，/404 也能打开 404.html
+		rewrite @html {path}.html
+		file_server {
+			disable_canonical_uris
+		}
+	}
+
+	handle_errors {
+		import common
+		request_header -If-None-Match
+		request_header -If-Modified-Since
+		request_header -Range
+
+		# 找到文件和打开文件之间正好切换了版本：再找一次，这时一定在留着的版本里
+		@retry {
+			vars_regexp {http.request.orig_uri.path} ^((?:/[\w-]+)*/_astro/[\w-][\w.-]*)$
+			expression {err.status_code} == 404
+			file {
+				root /srv
+				try_files /current/site{http.request.orig_uri.path} /releases/*/site{http.request.orig_uri.path}
+			}
+		}
+		handle @retry {
+			root * /srv
+			rewrite * {http.matchers.file.relative}
+			file_server {
+				status 200
+			}
+		}
+
+		# 错误页不能带前面按地址给的长期缓存和类型；浏览器来核对时也要给完整的一页
+		handle {
+			header Cache-Control no-cache
+			header Content-Type "text/html; charset=utf-8"
+			root * /srv/current/site
+			rewrite * /404.html
+			file_server
+		}
+	}
+}

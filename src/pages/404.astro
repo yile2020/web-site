@@ -8,7 +8,7 @@ import { other } from '../../site.config';
 import { href, holdsOther } from '../lib/url';
 ---
 <Base title={text.title} description={text.description}>
-  {/* 托管方只认根目录的 404.html。打错的是另一种语言的地址时，转到那种语言的 404 页 */}
+  {/* GitHub Pages 和自己的服务器（deploy/Caddyfile）都只给根目录的 404.html。打错的是另一种语言的地址时，转到那种语言的 404 页 */}
   {holdsOther && <script is:inline define:vars={{ base: other.base }}>if (location.pathname.startsWith(base)) location.replace(`${base}404.html`);</script>}
   <div class="missing">
   <Backdrop />

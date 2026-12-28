@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process';
 import { appendFileSync, chmodSync, existsSync, linkSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, test } from 'node:test';
+import { gzipSync } from 'node:zlib';
 import { commitOf, files, run, script, setup, sleep, until, type Site } from './fixture.ts';
 
 /** 每个测试一套自己的文件夹，结束就删 */
@@ -144,6 +145,21 @@ describe('失败时线上保持原来的版本', { concurrency: 4 }, () => {
   for (const name of ['index.html', 'en/index.html', '404.html', 'version.json']) fails(`缺 ${name}`, new RegExp(`缺少 ${name}`), (site) => site.publishRaw(2, without(name), ['.']));
   fails('包里是别的提交', /version\.json 不是/, (site) => site.publishRaw(2, files(3), ['.']));
 
+  fails('很小的包列出极长的清单', /清单太大/, (site) => {
+    // 6 万个空文件，名字很长：压缩后不到 1 MB，清单有十几 MB
+    const block = Buffer.alloc(512);
+    const headers = Buffer.concat(Array.from({ length: 60_000 }, (_, i) => {
+      block.fill(0);
+      block.write(`./${'a'.repeat(80)}${i}`, 0);
+      for (const [at, value] of [[100, '0000644'], [108, '0000000'], [116, '0000000'], [124, '00000000000'], [136, '00000000000'], [148, '        '], [156, '0'], [257, 'ustar'], [263, '00']] as const) block.write(value, at);
+      block.write(`${block.reduce((sum, byte) => sum + byte, 0).toString(8).padStart(6, '0')}`, 148);
+      block[154] = 0;
+      return Buffer.from(block);
+    }));
+    const file = site.publishBuffer(2, gzipSync(Buffer.concat([headers, Buffer.alloc(1024)])));
+    assert.ok(statSync(file).size < 2_000_000);
+  });
+
   on('磁盘写满', async (site) => {
     ok(await site.publish(1));
     // 在单独的挂载空间里给它一块 2 MB 的盘：装得下第一版，装不下第二版
@@ -151,9 +167,15 @@ describe('失败时线上保持原来的版本', { concurrency: 4 }, () => {
     writeFileSync(inside, `set -e
 mkdir -p "$ROOT"; mount -t tmpfs -o size=2m tmpfs "$ROOT"
 "${script('pull.sh')}" update
+cp -r "$ROOT/www/current/." "$ROOT/www/releases/20200101-000000-aaaaaaaaaaaa"
+sed -i 's/${commitOf(1)}/${'a'.repeat(40)}/' "$ROOT/www/releases/20200101-000000-aaaaaaaaaaaa/site/version.json"
 echo READY; read -r _
 if "${script('pull.sh')}" update; then echo UPDATED; fi
 echo "LIVE $(cat "$ROOT/www/current/site/version.json")"
+# 盘满着也能退回，而且不留下别的东西
+dd if=/dev/zero of="$ROOT/fill" bs=4k 2>/dev/null || true
+if "${script('pull.sh')}" rollback; then echo ROLLED; fi
+echo "BACK $(cat "$ROOT/www/current/site/version.json")"
 echo "LEFT $(ls -d "$ROOT"/stage.* 2>/dev/null | wc -l)"
 `);
     const wrap = (await run('unshare', ['-rm', 'mount', '-t', 'tmpfs', 'tmpfs', site.served + '/../'])).code === 0 ? ['unshare', '-rm'] : ['sudo', '-n', '-E', 'unshare', '-m'];
@@ -173,6 +195,8 @@ echo "LEFT $(ls -d "$ROOT"/stage.* 2>/dev/null | wc -l)"
     assert.match(out, /失败：/);
     assert.doesNotMatch(out, /UPDATED/);
     assert.match(out, new RegExp(`LIVE .*${commitOf(1)}`));
+    assert.match(out, /ROLLED/);
+    assert.match(out, /BACK .*a{40}/);
     assert.match(out, /LEFT 0/);
   });
 });
@@ -216,6 +240,21 @@ describe('退回', { concurrency: 4 }, () => {
     assert.equal(existsSync(join(site.root, 'state/hold')), false);
     ok(await site.pull(['rollback', '1111111']));
     assert.equal(site.live(), commitOf(1));
+  });
+
+  on('退回没成功时，不会悄悄停住自动更新', async (site) => {
+    await three(site);
+    for (const locked of ['www', 'state']) {
+      chmodSync(join(site.root, locked), 0o555);
+      const result = await site.pull(['rollback']);
+      chmodSync(join(site.root, locked), 0o755);
+      assert.notEqual(result.code, 0, locked);
+      assert.equal(site.live(), commitOf(3));
+      assert.equal(existsSync(join(site.root, 'state/hold')), false, locked);
+    }
+    ok(await site.publish(4));
+    ok(await site.pull(['auto']));
+    assert.equal(site.live(), commitOf(4));
   });
 
   on('正在下载新版本时退回，不用等，下载完也不会换上', async (site) => {

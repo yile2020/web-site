@@ -1,7 +1,7 @@
 // 测试共用：造小网站、打包、在本机起一个能出各种错的下载服务，和运行 deploy/ 里的脚本
 import { execFile, execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -73,7 +73,17 @@ export async function setup() {
   const env = { ROOT: root, SOURCE: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, LIMIT_RATE: '100m' };
   const manifest = (commit: string, sha: string) => writeFileSync(join(served, 'latest.json'), `${JSON.stringify({ commit, file: packageName(commit, sha), sha256: sha, builtAt: '2026-01-01T00:00:00Z' })}\n`);
 
+  /** 把现成的包放上去，清单里的 SHA256 是对的 */
+  const publishBuffer = (n: number, body: Buffer) => {
+    const sha = createHash('sha256').update(body).digest('hex');
+    const file = join(served, packageName(commitOf(n), sha));
+    writeFileSync(file, body);
+    manifest(commitOf(n), sha);
+    return file;
+  };
+
   return {
+    publishBuffer,
     dir, root, served, requests, mode, env, manifest,
     pull: (args: string[] = ['update'], more: Record<string, string> = {}) => run(script('pull.sh'), args, { ...env, ...more }),
     /** 用真的打包脚本发布一版 */
@@ -89,9 +99,7 @@ export async function setup() {
       prepare?.(dist);
       const file = join(dir, 'raw.tar.gz');
       execFileSync('tar', ['-C', dist, '-czPf', file, ...tar], { stdio: ['ignore', 'ignore', 'inherit'] });
-      const sha = createHash('sha256').update(readFileSync(file)).digest('hex');
-      renameSync(file, join(served, packageName(commitOf(n), sha)));
-      manifest(commitOf(n), sha);
+      publishBuffer(n, readFileSync(file));
     },
     /** 线上现在是哪一版 */
     live: () => (existsSync(join(root, 'www/current')) ? JSON.parse(readFileSync(join(root, 'www/current/site/version.json'), 'utf8')).commit : undefined),

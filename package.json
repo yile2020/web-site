@@ -19,8 +19,8 @@
     "build": "node scripts/build.ts",
     "preview": "astro preview",
     "typecheck": "astro check",
-    "test": "node --test 'src/**/*.test.ts' deploy/pull.test.ts && node --conditions=en --test 'src/lib/ontology/**/*.test.ts' src/lib/request.test.ts",
-    "test:serve": "node --test deploy/serve.test.ts",
+    "test": "node --test 'src/**/*.test.ts' && node --conditions=en --test 'src/lib/ontology/**/*.test.ts' src/lib/request.test.ts",
+    "test:deploy": "node --test 'deploy/*.test.ts'",
     "check": "node scripts/check-site.ts",
     "share": "node scripts/share-images.ts"
   },

@@ -1,0 +1,33 @@
+name: 核对线上版本
+
+# 单独一个工作流：最多要等 10 分钟，放在「检查与发布」里会让下一次发布跟着排队
+on:
+  workflow_run:
+    workflows: [检查与发布]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+# 又发布了新的，旧的就不用再等
+concurrency:
+  group: live
+  cancel-in-progress: true
+
+jobs:
+  live:
+    name: 核对线上版本
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: deploy
+      # 没有配置 LIVE_CHECK_URL 时脚本自己跳过
+      - run: deploy/live-check.sh "$LIVE_CHECK_URL" "$COMMIT"
+        env:
+          LIVE_CHECK_URL: ${{ vars.LIVE_CHECK_URL }}
+          COMMIT: ${{ github.event.workflow_run.head_sha }}

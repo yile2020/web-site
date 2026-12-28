@@ -5,7 +5,7 @@
 #   bash install.sh uninstall                全部删掉
 #
 # 还能写的：QUIET=HH:MM-HH:MM 每天这段时间不取新版本；LIMIT_RATE=200k 下载限速；CADDY_IMAGE=caddy:2-alpine。
-# 都记在 /etc/web-site.env，再次运行时没写的沿用上次的。
+# 装好后都记在 /etc/web-site.env，再次运行时没写的沿用上次的。
 set -euo pipefail
 
 NAME=web-site
@@ -14,23 +14,42 @@ DATA=/var/lib/web-site
 CONFIG=/etc/web-site.env
 # 要在切换目录之前算好。从网上直接运行时没有这个文件夹，改为下载
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]:-/nonexistent/x}")" 2>/dev/null && pwd || true)
-FILES=(pull.sh serve.sh install.sh web-site Caddyfile web-site.service web-site.timer)
+FILES=(pull.sh serve.sh swap.sh install.sh web-site Caddyfile web-site.service web-site.timer)
 
 say() { echo "==> $*"; }
 die() { echo "失败：$*" >&2; exit 1; }
 
+# 装的时候最先放、卸载时最后删，有它才说明这些路径是自己的
+MARK=$APP/.web-site-installer
+PATHS=("$APP" "$DATA" "$CONFIG" /usr/local/bin/web-site /etc/systemd/system/web-site.service /etc/systemd/system/web-site.timer)
+
+installed() { [[ -f $MARK ]]; }
+
+# 没装过的机器上，这些名字有没有被别人用了
+taken() {
+  local path unit
+  for path in "${PATHS[@]}"; do if [[ -e $path || -L $path ]]; then echo "$path"; fi; done
+  for unit in web-site.service web-site.timer; do if systemctl cat "$unit" >/dev/null 2>&1; then echo "$unit"; fi; done
+  type -P web-site || true
+  if id -u web-site >/dev/null 2>&1; then echo '用户 web-site'; fi
+}
+
 uninstall() {
+  installed || die '这台机器上没有用这个脚本装过，什么都没有动'
+  # Docker 没在运行时删不掉容器，先停下，不然会留下一个没人管的
+  docker info >/dev/null 2>&1 || die 'Docker 没有在运行，什么都没有动'
   say '删除定时任务、容器、程序和网页'
   systemctl disable --now web-site.timer 2>/dev/null || true
   systemctl stop web-site.service 2>/dev/null || true
-  rm -f /etc/systemd/system/web-site.service /etc/systemd/system/web-site.timer
-  systemctl daemon-reload
   local name
   for name in "$NAME" "$NAME-old"; do
     if ours "$name"; then docker rm -f "$name" >/dev/null; fi
   done
-  rm -rf "$APP" "$DATA" "$CONFIG" /usr/local/bin/web-site
+  rm -f /etc/systemd/system/web-site.service /etc/systemd/system/web-site.timer
+  systemctl daemon-reload
+  rm -rf "$DATA" "$CONFIG" /usr/local/bin/web-site
   if our_user; then userdel web-site; fi
+  rm -rf "$APP"
   say '已卸载。Docker 镜像没有删'
 }
 
@@ -38,65 +57,28 @@ exists() { docker inspect "$1" >/dev/null 2>&1; }
 # 只动自己建的：容器看标签，用户看家目录
 ours() { [[ $(docker inspect -f '{{range $k, $v := .Config.Labels}}{{$k}} {{end}}' "$1" 2>/dev/null) == *web-site.config* ]]; }
 our_user() { [[ $(getent passwd web-site | cut -d: -f6) == "$DATA" ]]; }
-label() { docker inspect -f '{{index .Config.Labels "web-site.config"}}' "$NAME" 2>/dev/null || true; }
-running() { [[ $(docker inspect -f '{{.State.Running}}' "$NAME" 2>/dev/null) == true ]]; }
 
-# 端口有没有别人在用。不管监听在哪个地址，有就算
+# 端口有没有别人在用。不管监听在哪个地址，有就算；别人停着的容器也算，不然它之后起不来
 port_user() {
-  local port=${LISTEN##*:} found
-  found=$(docker ps --format '{{.Names}} {{.Ports}}' | grep -v "^$NAME " | grep -E ":$port->" || true)
-  [[ -n $found ]] || found=$(ss -ltnpH "sport = :$port" 2>/dev/null || true)
-  echo "$found"
+  local port=${LISTEN##*:} name ports one
+  while read -r name ports; do
+    [[ $name != "/$NAME" && $name != "/$NAME-old" ]] || continue
+    for one in $ports; do
+      # 也可能写成一段，例如 8000-8010
+      if ((port >= ${one%-*} && port <= ${one#*-})); then echo "容器 ${name#/}"; fi
+    done
+  done < <(docker ps -aq | xargs -r docker inspect -f '{{.Name}} {{range .HostConfig.PortBindings}}{{range .}}{{.HostPort}} {{end}}{{end}}')
+  # 自己的容器在跑、端口没变时，监听的就是它
+  if [[ $(docker inspect -f '{{.State.Running}} {{range .HostConfig.PortBindings}}{{range .}}{{.HostPort}}{{end}}{{end}}' "$NAME" 2>/dev/null) != "true $port" ]]; then
+    ss -ltnpH "sport = :$port" 2>/dev/null || true
+  fi
 }
 
 valid_listen() {
-  [[ $1 =~ ^([0-9]{1,3})\.([0-9]{1,3})\.([0-9]{1,3})\.([0-9]{1,3}):([0-9]{1,5})$ ]] || return 1
+  [[ $1 =~ ^(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2}):([1-9][0-9]{0,4})$ ]] || return 1
   local part
-  for part in "${BASH_REMATCH[@]:1:4}"; do ((10#$part <= 255)) || return 1; done
-  ((10#${BASH_REMATCH[5]} >= 1 && 10#${BASH_REMATCH[5]} <= 65535))
-}
-
-healthy() {
-  local _
-  for _ in {1..20}; do
-    [[ $(curl -fsS --max-time 3 "http://$LISTEN/version.json" 2>/dev/null) == '{"commit":"'* ]] && return
-    sleep 0.5
-  done
-  return 1
-}
-
-# 配置没变就不动容器；变了才换，新的起不来就把旧的放回去
-serve() {
-  local want
-  want=$({ cat "$APP/Caddyfile" "$APP/serve.sh"; echo "$LISTEN $CADDY_IMAGE $(docker image inspect -f '{{.Id}}' "$CADDY_IMAGE")"; } | sha256sum | cut -c1-16)
-  if running && [[ $(label) == "$want" ]]; then
-    healthy || die "容器在跑，但 http://$LISTEN/ 打不开，看 docker logs $NAME"
-    say '静态服务没有变化，不重启'
-    return
-  fi
-  local old=
-  if exists "$NAME"; then
-    old=$NAME-old
-    docker rm -f "$old" >/dev/null 2>&1 || true
-    docker rename "$NAME" "$old"
-  elif exists "$NAME-old"; then
-    # 上次换到一半中断了，旧的还留着
-    old=$NAME-old
-  fi
-  [[ -z $old ]] || docker stop -t 5 "$old" >/dev/null
-  say "启动静态服务，监听 $LISTEN"
-  if NAME=$NAME LISTEN=$LISTEN WWW=$DATA/www CADDY_IMAGE=$CADDY_IMAGE LABEL=$want "$APP/serve.sh" >/dev/null && healthy; then
-    [[ -z $old ]] || docker rm "$old" >/dev/null
-    return
-  fi
-  docker logs --tail 20 "$NAME" >&2 2>&1 || true
-  docker rm -f "$NAME" >/dev/null 2>&1 || true
-  if [[ -n $old ]]; then
-    docker rename "$old" "$NAME"
-    docker start "$NAME" >/dev/null
-    die '新的静态服务没起来，已放回原来的'
-  fi
-  die '静态服务没起来'
+  for part in "${BASH_REMATCH[@]:1:4}"; do ((part <= 255)) || return 1; done
+  ((BASH_REMATCH[5] <= 65535))
 }
 
 install_all() {
@@ -104,6 +86,12 @@ install_all() {
   for tool in docker systemctl curl tar gzip flock sha256sum runuser useradd ss; do
     command -v "$tool" >/dev/null || die "服务器上没有 $tool"
   done
+
+  # 先认标记再读配置：别人的 /etc/web-site.env 不能拿来执行
+  if ! installed; then
+    used=$(taken)
+    [[ -z $used ]] || die "没有用这个脚本装过，但这些名字已经有人在用，什么都没有动："$'\n'"$used"
+  fi
 
   # 这次写的优先，没写的用上次记下的
   local -A given=()
@@ -124,12 +112,8 @@ install_all() {
     if exists "$name" && ! ours "$name"; then die "已经有一个叫 $name 的容器，不是这个脚本建的"; fi
   done
   if id -u web-site >/dev/null 2>&1 && ! our_user; then die '已经有一个叫 web-site 的用户，不是这个脚本建的'; fi
-  # 端口就是自己在用的，不用查
-  used=$(docker port "$NAME" 8080/tcp 2>/dev/null || true)
-  if ! running || [[ ${used##*:} != "${LISTEN##*:}" ]]; then
-    used=$(port_user)
-    [[ -z $used ]] || die "端口 ${LISTEN##*:} 已经有人在用：$used"
-  fi
+  used=$(port_user)
+  [[ -z $used ]] || die "端口 ${LISTEN##*:} 已经有人在用：$used"
 
   tmp=$(mktemp -d)
   # shellcheck disable=SC2064
@@ -141,33 +125,36 @@ install_all() {
     say "下载脚本：$from"
     for name in "${FILES[@]}"; do curl -fsSL --proto '=https' --max-time 60 -o "$tmp/$name" "$from/$name" || die "下载不了 $name"; done
   fi
-  for name in pull.sh serve.sh install.sh web-site; do bash -n "$tmp/$name" || die "$name 不完整"; done
+  for name in pull.sh serve.sh swap.sh install.sh web-site; do bash -n "$tmp/$name" || die "$name 不完整"; done
   chmod 755 "$tmp"
   chmod 644 "$tmp/Caddyfile"
   docker run --rm --pull never --network none -v "$tmp/Caddyfile:/etc/caddy/Caddyfile:ro" "$CADDY_IMAGE" \
     caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >"$tmp/validate.log" 2>&1 || { cat "$tmp/validate.log" >&2; die "$CADDY_IMAGE 不认这份 Caddyfile"; }
 
   say '安装脚本和定时任务'
-  id -u web-site >/dev/null 2>&1 || useradd --system --user-group --home-dir "$DATA" --no-create-home --shell /usr/sbin/nologin web-site
   install -d -m 755 "$APP"
+  echo '这个文件夹由 deploy/install.sh 管理，卸载用 web-site uninstall' >"$MARK"
+  id -u web-site >/dev/null 2>&1 || useradd --system --user-group --home-dir "$DATA" --no-create-home --shell /usr/sbin/nologin web-site
   install -d -m 755 -o web-site -g web-site "$DATA"
-  install -m 755 "$tmp/pull.sh" "$tmp/serve.sh" "$tmp/install.sh" "$APP/"
+  install -m 755 "$tmp/pull.sh" "$tmp/serve.sh" "$tmp/swap.sh" "$tmp/install.sh" "$APP/"
   install -m 644 "$tmp/Caddyfile" "$APP/"
   install -m 755 "$tmp/web-site" /usr/local/bin/web-site
   install -m 644 "$tmp/web-site.service" "$tmp/web-site.timer" /etc/systemd/system/
+  systemctl daemon-reload
+
+  say '取网站'
+  if ! runuser -u web-site -- env SOURCE="$SOURCE" LIMIT_RATE="$LIMIT_RATE" "$APP/pull.sh" update; then
+    [[ -e $DATA/www/current ]] || die '第一次没取到网站，修好后再运行一次'
+    echo '这次没取到新版本，先用原来的，定时任务会再试' >&2
+  fi
+  NAME=$NAME LISTEN=$LISTEN WWW=$DATA/www CADDY_IMAGE=$CADDY_IMAGE "$APP/swap.sh"
+
+  # 换成功了才记下：没换成时，配置和还在用的旧容器仍然对得上
   {
     echo '# 由 install.sh 写的，改完再运行一次 install.sh'
     for name in LISTEN QUIET LIMIT_RATE CADDY_IMAGE SOURCE; do [[ -z ${!name} ]] || echo "$name='${!name}'"; done
   } >"$tmp/env"
   install -m 644 "$tmp/env" "$CONFIG"
-  systemctl daemon-reload
-
-  say '取网站'
-  if ! web-site update; then
-    [[ -e $DATA/www/current ]] || die '第一次没取到网站，修好后再运行一次'
-    echo '这次没取到新版本，先用原来的，定时任务会再试' >&2
-  fi
-  serve
   systemctl enable --now web-site.timer 2>/dev/null
   say '装好了'
   web-site status

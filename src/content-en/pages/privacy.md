@@ -47,9 +47,11 @@ The same rule applies whether you use the form, email us or call:
 
 This site links to a live demo of the business ontology (ontology.qihanglabs.com). The demo records the questions you ask and sign-in information, to run the service and prevent abuse. Records of questions asked with the trial account are deleted within one day. Your questions may be processed by a third-party AI model service, so please don’t type real customer, staff or company information.
 
-## The company that hosts this site
+## Access logs kept by our hosting providers
 
-This site runs on a cloud server in Hong Kong. We have not turned on access logs. The cloud provider may record IP addresses and similar access details for security and operations.
+This site normally runs on a cloud server in Hong Kong. We have not turned on access logs on that server. The cloud provider may record IP addresses and similar access details for security and operations.
+
+GitHub Pages is our backup host. When we temporarily switch back to GitHub Pages, GitHub logs and stores your IP address for security purposes whether or not you are signed in to GitHub ([GitHub documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)).
 
 ## See, correct or delete your information
 

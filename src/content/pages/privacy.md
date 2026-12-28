@@ -49,7 +49,9 @@ updated: 2026-12-28
 
 ## 托管方的访问记录
 
-这个网站放在香港的云服务器上。我们没有开启访问日志。云服务商为了安全和运维，可能记录 IP 地址等访问信息。
+这个网站通常放在香港的云服务器上。我们没有在这台服务器上开启访问日志。云服务商为了安全和运维，可能记录 IP 地址等访问信息。
+
+GitHub Pages 是备用托管服务。网站临时切回 GitHub Pages 时，无论你是否登录 GitHub，GitHub 都会出于安全目的记录并保存你的 IP 地址（[GitHub 文档](https://docs.github.com/zh/pages/getting-started-with-github-pages/what-is-github-pages)）。
 
 ## 查看、更正和删除
 

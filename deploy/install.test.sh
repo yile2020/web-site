@@ -7,7 +7,7 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 dist=$1
 work=$(mktemp -d)
-listen=127.0.0.1:18191
+listen=127.0.0.1:28080
 url=http://$listen
 
 pass() { echo "ok - $*"; }
@@ -16,10 +16,10 @@ check() { local name=$1; shift; if "$@"; then pass "$name"; else fail "$name"; f
 refuses() { local name=$1 want=$2 out; shift 2; if out=$("$@" 2>&1); then fail "$name：本该报错"; fi; [[ $out == *"$want"* ]] || fail "$name：$out"; pass "$name"; }
 is_live() { [[ $(curl -fsS "$url/version.json") == "$1" ]]; }
 id_of() { docker inspect -f '{{.Id}}' web-site; }
-setup() { sudo env SOURCE=http://127.0.0.1:18190 "$@" bash "$here/install.sh"; }
+setup() { sudo env SOURCE=http://127.0.0.1:28081 "$@" bash "$here/install.sh"; }
 
 mkdir "$work/served"
-python3 -m http.server 18190 --bind 127.0.0.1 --directory "$work/served" >/dev/null 2>&1 &
+python3 -m http.server 28081 --bind 127.0.0.1 --directory "$work/served" >/dev/null 2>&1 &
 server=$!
 trap 'kill $server; rm -rf "$work"' EXIT
 "$here/pack.sh" "$dist" "$work/served"
@@ -27,7 +27,7 @@ first=$(<"$dist/version.json")
 
 refuses '没写 LISTEN 就不装' 'LISTEN' setup
 refuses '没有镜像就不装，也不下载' '没有镜像' setup LISTEN=$listen CADDY_IMAGE=caddy:not-here
-refuses '端口有人在用就不装' '已经有人在用' setup LISTEN=127.0.0.1:18190
+refuses '端口有人在用就不装' '已经有人在用' setup LISTEN=127.0.0.1:28081
 check '上面几次都没有动系统' test ! -e /opt/web-site -a ! -e /etc/web-site.env
 
 setup LISTEN=$listen
@@ -57,8 +57,8 @@ check '一直是同一个容器' test "$(id_of)" = "$before"
 
 # 另一个网络里的容器经宿主机的地址能访问，和前面的反向代理一样
 bridge=$(docker network inspect bridge -f '{{(index .IPAM.Config 0).Gateway}}')
-setup LISTEN="$bridge:18191"
-url=http://$bridge:18191
+setup LISTEN="$bridge:28080"
+url=http://$bridge:28080
 check '换监听地址后重建容器' is_live "$(<"$work/next/version.json")"
 docker network create web-site-test >/dev/null
 seen=$(docker run --rm --pull never --network web-site-test caddy:2-alpine wget -qO- -T 5 "$url/version.json" || true)

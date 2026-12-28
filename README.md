@@ -122,7 +122,7 @@ PUBLIC_FEISHU_HOOK=<机器人地址> npm run build
 
 - **发布后核对**：在 Settings → Secrets and variables → Actions → Variables 里建 `LIVE_CHECK_URL`，值是网站地址，例如 `https://qihanglabs.com`。发布后最多等 10 分钟，直到那里的 `/version.json` 是这次的提交，不然任务失败。没建就跳过。域名切到服务器以后再建；日志是公开的，不要填服务器地址。
 - **内容有问题**：在 GitHub 上还原那次合并，两边都会换回去。等不及就先在服务器上退回，见 deploy/README.md。
-- **服务器出问题**：把域名解析改回 GitHub Pages。Pages 一直在发布，内容是最新的，仓库 Settings → Pages 里的自定义域名不要删。
+- **服务器出问题**：把域名解析改回 GitHub Pages。Pages 一直在发布，内容是最新的，仓库 Settings → Pages 里的自定义域名不要删。打算一直留在 Pages 时，把两份隐私政策里「托管方的访问记录」一节也改回去。
 - 🔴 **切走久了，Pages 的证书会过期**：域名不指向 Pages 时，GitHub 续不上证书。时间久了再切回去，要等 GitHub 重新签发，这之前浏览器会报证书错误，通常几分钟到一小时，最长可能一天。在 Settings → Pages 里看进度，卡住时把自定义域名删掉再填一次。所以网站不加 HSTS，不然等证书这段时间访客连「继续访问」都点不了。
 
 ## 待补清单

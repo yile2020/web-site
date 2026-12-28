@@ -27,7 +27,7 @@ export const guide: typeof zh.guide = {
       { q: '哪些客户超过 30 天没下单？', means: 'Which customers have not ordered for more than 30 days?', a: 'The names of the customers with no order in the last 30 days.' },
       { q: '上个月利润是多少？', means: 'What was the profit last month?', a: 'It cannot answer this one. It says that purchase costs and expenses are missing, and does not make up a number.' },
     ],
-    note: 'Under each answer, two lines open to show how the number was calculated and what was looked up.',
+    note: 'When an answer gives figures, two lines below it open to show how they were calculated and what was looked up.',
     shots: [
       { id: 'answer', alt: 'The answer on shipped sales by region: total, bar chart and table. Screen in Chinese' },
       { id: 'cannot', alt: 'The answer on profit: it cannot answer yet because cost and expense data is missing. Screen in Chinese' },

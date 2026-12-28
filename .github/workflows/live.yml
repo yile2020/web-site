@@ -7,20 +7,42 @@ on:
     types: [completed]
     branches: [main]
 
-permissions:
-  contents: read
-
-# 又发布了新的，旧的就不用再等
-concurrency:
-  group: live
-  cancel-in-progress: true
+permissions: {}
 
 jobs:
+  # 只看安装包有没有发布出去，不看整个工作流的结果：Pages 失败时服务器照样要核对
+  published:
+    name: 有没有发布安装包
+    if: github.event.workflow_run.event != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: read
+    outputs:
+      result: ${{ steps.job.outputs.result }}
+    steps:
+      # 名字要和 site.yml 里 package 任务的 name 一样
+      - id: job
+        run: |
+          result=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/jobs?per_page=100" --jq '.jobs[] | select(.name == "发布安装包") | .conclusion')
+          echo "发布安装包：${result:-没有这个任务}"
+          echo "result=$result" >>"$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}
+
   live:
     name: 核对线上版本
-    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request'
+    needs: published
+    if: needs.published.outputs.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+    # 又发布了新的包，旧的就不用再等。写在这个任务上，没发布成的不会取消正在等的
+    concurrency:
+      group: live
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v7
         with:

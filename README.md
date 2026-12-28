@@ -116,7 +116,7 @@ PUBLIC_FEISHU_HOOK=<机器人地址> npm run build
 `main` 检查通过后同时做两件事，互不等待：
 
 1. **GitHub Pages**：和原来一样。
-2. **自己的服务器**：把同一份 `dist` 打成 `site-<提交号>.tar.gz`，放进固定的预发布版本 [site-package](https://github.com/yile2020/web-site/releases/tag/site-package)，最后更新里面的 `latest.json`。只留最近 5 个包。服务器每 2 分钟来看一次，有新的就取走，核对无误后一次切换；任何一步失败，线上保持原来的版本。PR 上只检查，不发布。
+2. **自己的服务器**：把同一份 `dist` 打成 `site-<提交号>-<SHA256 前 8 位>.tar.gz`，放进固定的预发布版本 [site-package](https://github.com/yile2020/web-site/releases/tag/site-package)，最后更新里面的 `latest.json`。只留最近 5 个包。服务器每 2 分钟来看一次，有新的就取走，核对无误后一次切换；任何一步失败，线上保持原来的版本。PR 上只检查，不发布。
 
 域名解析指到哪边，访客看到的就是哪边。两边内容、跳转和 404 都一样，用 `node deploy/compare.ts <新服务的地址>` 逐个地址核对。安装、日常命令和退回见 [deploy/README.md](deploy/README.md)。
 

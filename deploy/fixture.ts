@@ -1,13 +1,15 @@
 // 测试共用：造小网站、打包、在本机起一个能出各种错的下载服务，和运行 deploy/ 里的脚本
 import { execFile, execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 
 export const commitOf = (n: number) => String(n).repeat(40).slice(0, 40);
+
+export const packageName = (commit: string, sha: string) => `site-${commit}-${sha.slice(0, 8)}.tar.gz`;
 
 export type Result = { code: number; out: string };
 
@@ -69,7 +71,7 @@ export async function setup() {
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
 
   const env = { ROOT: root, SOURCE: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, LIMIT_RATE: '100m' };
-  const manifest = (commit: string, sha: string) => writeFileSync(join(served, 'latest.json'), `${JSON.stringify({ commit, file: `site-${commit}.tar.gz`, sha256: sha, builtAt: '2026-01-01T00:00:00Z' })}\n`);
+  const manifest = (commit: string, sha: string) => writeFileSync(join(served, 'latest.json'), `${JSON.stringify({ commit, file: packageName(commit, sha), sha256: sha, builtAt: '2026-01-01T00:00:00Z' })}\n`);
 
   return {
     dir, root, served, requests, mode, env, manifest,
@@ -85,9 +87,11 @@ export async function setup() {
       const dist = mkdtempSync(join(dir, 'dist-'));
       writeFiles(dist, list);
       prepare?.(dist);
-      const file = join(served, `site-${commitOf(n)}.tar.gz`);
+      const file = join(dir, 'raw.tar.gz');
       execFileSync('tar', ['-C', dist, '-czPf', file, ...tar], { stdio: ['ignore', 'ignore', 'inherit'] });
-      manifest(commitOf(n), createHash('sha256').update(readFileSync(file)).digest('hex'));
+      const sha = createHash('sha256').update(readFileSync(file)).digest('hex');
+      renameSync(file, join(served, packageName(commitOf(n), sha)));
+      manifest(commitOf(n), sha);
     },
     /** 线上现在是哪一版 */
     live: () => (existsSync(join(root, 'www/current')) ? JSON.parse(readFileSync(join(root, 'www/current/site/version.json'), 'utf8')).commit : undefined),

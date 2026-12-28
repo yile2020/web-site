@@ -12,6 +12,8 @@ NAME=web-site
 APP=/opt/web-site
 DATA=/var/lib/web-site
 CONFIG=/etc/web-site.env
+# 要在切换目录之前算好。从网上直接运行时没有这个文件夹，改为下载
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]:-/nonexistent/x}")" 2>/dev/null && pwd || true)
 FILES=(pull.sh serve.sh install.sh web-site Caddyfile web-site.service web-site.timer)
 
 say() { echo "==> $*"; }
@@ -23,16 +25,19 @@ uninstall() {
   systemctl stop web-site.service 2>/dev/null || true
   rm -f /etc/systemd/system/web-site.service /etc/systemd/system/web-site.timer
   systemctl daemon-reload
-  if docker inspect "$NAME" >/dev/null 2>&1; then
-    ours || die "容器 $NAME 不是这个脚本建的，没有动它"
-    docker rm -f "$NAME" >/dev/null
-  fi
+  local name
+  for name in "$NAME" "$NAME-old"; do
+    if ours "$name"; then docker rm -f "$name" >/dev/null; fi
+  done
   rm -rf "$APP" "$DATA" "$CONFIG" /usr/local/bin/web-site
-  if id -u web-site >/dev/null 2>&1; then userdel web-site; fi
+  if our_user; then userdel web-site; fi
   say '已卸载。Docker 镜像没有删'
 }
 
-ours() { [[ $(docker inspect -f '{{range $k, $v := .Config.Labels}}{{$k}} {{end}}' "$NAME" 2>/dev/null) == *web-site.config* ]]; }
+exists() { docker inspect "$1" >/dev/null 2>&1; }
+# 只动自己建的：容器看标签，用户看家目录
+ours() { [[ $(docker inspect -f '{{range $k, $v := .Config.Labels}}{{$k}} {{end}}' "$1" 2>/dev/null) == *web-site.config* ]]; }
+our_user() { [[ $(getent passwd web-site | cut -d: -f6) == "$DATA" ]]; }
 label() { docker inspect -f '{{index .Config.Labels "web-site.config"}}' "$NAME" 2>/dev/null || true; }
 running() { [[ $(docker inspect -f '{{.State.Running}}' "$NAME" 2>/dev/null) == true ]]; }
 
@@ -42,6 +47,13 @@ port_user() {
   found=$(docker ps --format '{{.Names}} {{.Ports}}' | grep -v "^$NAME " | grep -E ":$port->" || true)
   [[ -n $found ]] || found=$(ss -ltnpH "sport = :$port" 2>/dev/null || true)
   echo "$found"
+}
+
+valid_listen() {
+  [[ $1 =~ ^([0-9]{1,3})\.([0-9]{1,3})\.([0-9]{1,3})\.([0-9]{1,3}):([0-9]{1,5})$ ]] || return 1
+  local part
+  for part in "${BASH_REMATCH[@]:1:4}"; do ((10#$part <= 255)) || return 1; done
+  ((10#${BASH_REMATCH[5]} >= 1 && 10#${BASH_REMATCH[5]} <= 65535))
 }
 
 healthy() {
@@ -63,12 +75,15 @@ serve() {
     return
   fi
   local old=
-  if docker inspect "$NAME" >/dev/null 2>&1; then
+  if exists "$NAME"; then
     old=$NAME-old
     docker rm -f "$old" >/dev/null 2>&1 || true
     docker rename "$NAME" "$old"
-    docker stop -t 5 "$old" >/dev/null
+  elif exists "$NAME-old"; then
+    # 上次换到一半中断了，旧的还留着
+    old=$NAME-old
   fi
+  [[ -z $old ]] || docker stop -t 5 "$old" >/dev/null
   say "启动静态服务，监听 $LISTEN"
   if NAME=$NAME LISTEN=$LISTEN WWW=$DATA/www CADDY_IMAGE=$CADDY_IMAGE LABEL=$want "$APP/serve.sh" >/dev/null && healthy; then
     [[ -z $old ]] || docker rm "$old" >/dev/null
@@ -85,7 +100,7 @@ serve() {
 }
 
 install_all() {
-  local tool name here from tmp used
+  local tool name from tmp used
   for tool in docker systemctl curl tar gzip flock sha256sum runuser useradd ss; do
     command -v "$tool" >/dev/null || die "服务器上没有 $tool"
   done
@@ -97,14 +112,18 @@ install_all() {
   [[ -r $CONFIG ]] && . "$CONFIG"
   for name in "${!given[@]}"; do printf -v "$name" %s "${given[$name]}"; done
   LISTEN=${LISTEN:-} QUIET=${QUIET:-} LIMIT_RATE=${LIMIT_RATE:-200k} CADDY_IMAGE=${CADDY_IMAGE:-caddy:2-alpine} SOURCE=${SOURCE:-}
-  [[ $LISTEN =~ ^[0-9]+(\.[0-9]+){3}:[0-9]+$ ]] || die '第一次安装要写监听的地址和端口，例如 LISTEN=127.0.0.1:8080'
+  [[ -n $LISTEN ]] || die '第一次安装要写监听的地址和端口，例如 LISTEN=127.0.0.1:8080'
+  valid_listen "$LISTEN" || die "LISTEN 不对：$LISTEN，要写成 127.0.0.1:8080 这样"
   [[ -z $QUIET || $QUIET =~ ^([01][0-9]|2[0-3]):[0-5][0-9]-([01][0-9]|2[0-3]):[0-5][0-9]$ ]] || die 'QUIET 要写成 HH:MM-HH:MM'
   [[ $LIMIT_RATE =~ ^[0-9]+[kKmM]?$ ]] || die 'LIMIT_RATE 要写成 200k 这样'
   [[ $CADDY_IMAGE$SOURCE =~ ^[A-Za-z0-9_./:@-]*$ ]] || die 'CADDY_IMAGE 或 SOURCE 里有不认识的字符'
 
   # 会失败的先查完，再动服务器
   docker image inspect "$CADDY_IMAGE" >/dev/null 2>&1 || die "本机没有镜像 $CADDY_IMAGE。这里不下载，先 docker pull，或用 CADDY_IMAGE 换成已有的"
-  if docker inspect "$NAME" >/dev/null 2>&1 && ! ours; then die "已经有一个叫 $NAME 的容器，不是这个脚本建的"; fi
+  for name in "$NAME" "$NAME-old"; do
+    if exists "$name" && ! ours "$name"; then die "已经有一个叫 $name 的容器，不是这个脚本建的"; fi
+  done
+  if id -u web-site >/dev/null 2>&1 && ! our_user; then die '已经有一个叫 web-site 的用户，不是这个脚本建的'; fi
   # 端口就是自己在用的，不用查
   used=$(docker port "$NAME" 8080/tcp 2>/dev/null || true)
   if ! running || [[ ${used##*:} != "${LISTEN##*:}" ]]; then
@@ -115,9 +134,8 @@ install_all() {
   tmp=$(mktemp -d)
   # shellcheck disable=SC2064
   trap "rm -rf '$tmp'" EXIT
-  here=$(cd "$(dirname "${BASH_SOURCE[0]:-/nonexistent/x}")" 2>/dev/null && pwd || true)
-  if [[ -n $here && -f $here/pull.sh && -f $here/web-site.timer ]]; then
-    for name in "${FILES[@]}"; do cp "$here/$name" "$tmp/"; done
+  if [[ -n $HERE && -f $HERE/pull.sh && -f $HERE/web-site.timer ]]; then
+    for name in "${FILES[@]}"; do cp "$HERE/$name" "$tmp/"; done
   else
     from=${FROM:-https://raw.githubusercontent.com/yile2020/web-site/main/deploy}
     say "下载脚本：$from"

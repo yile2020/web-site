@@ -125,8 +125,8 @@ update() {
   commit=${BASH_REMATCH[1]}
   [[ $manifest =~ \"sha256\":\ *\"([0-9a-f]{64})\" ]] || die 'latest.json 里没有 SHA256'
   sha=${BASH_REMATCH[1]}
-  file=site-$commit.tar.gz
-  [[ $manifest =~ \"file\":\ *\"$file\" ]] || die 'latest.json 里的文件名和提交号对不上'
+  file=site-$commit-${sha:0:8}.tar.gz
+  [[ $manifest =~ \"file\":\ *\"$file\" ]] || die 'latest.json 里的文件名对不上'
 
   # 比 SHA256，不只比提交号：同一个提交改了仓库变量再发布，内容会变
   if [[ $(cat "$www/current/sha256" 2>/dev/null) == "$sha" ]]; then

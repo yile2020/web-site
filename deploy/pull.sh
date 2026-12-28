@@ -131,15 +131,18 @@ prune() {
   done
 }
 
-# GitHub 不能一次交换两个附件名。仅在 latest.json 暂时不存在时尝试上一份；
-# 传输失败或内容不完整都报错，不把故障当成一次退回。
+# 404 不能证明正在换清单，也不能证明备份比当前版本新。只有首次安装才用备份。
 read_manifest() {
-  local code
-  if ! code=$(fetch --max-time 60 --max-filesize 65536 -o "$stage/manifest" -w '%{http_code}' "$SOURCE/latest.json"); then
-    [[ $code == 404 ]] || die '读不到 latest.json'
+  local code error
+  code=$(fetch --max-time 60 --max-filesize 65536 -o "$stage/manifest" -w '%{http_code}' "$SOURCE/latest.json") || {
+    error=$?
+    [[ $code == 404 && $error == 22 ]] || die "读不到 latest.json（HTTP $code，curl $error）"
+    if [[ -e $www/current || -L $www/current ]]; then
+      die '读不到 latest.json（HTTP 404），保留当前版本，稍后重试'
+    fi
     fetch --max-time 60 --max-filesize 65536 -o "$stage/manifest" "$SOURCE/latest.old.json" || die '读不到 latest.json 和 latest.old.json'
-    echo 'latest.json 暂缺，使用上一份清单' >&2
-  fi
+    echo '首次安装，latest.json 暂缺，使用上一份清单' >&2
+  }
   manifest=$(<"$stage/manifest")
 }
 

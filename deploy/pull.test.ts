@@ -21,6 +21,93 @@ const on = (name: string, body: (site: Site) => Promise<void>) =>
 const ok = (result: { code: number; out: string }) => assert.equal(result.code, 0, result.out);
 
 describe('取新版本', { concurrency: 4 }, () => {
+  on('已有 C，主清单暂时读不到时不能自动切回备份 B', async (site) => {
+    const latest = join(site.served, 'latest.json');
+    ok(await site.publish(2));
+    ok(await site.pull());
+    writeFileSync(join(site.served, 'latest.old.json'), readFileSync(latest));
+    ok(await site.publish(3));
+    ok(await site.pull());
+    const current = readFileSync(latest);
+    const snapshot = () => ({
+      live: site.live(), link: site.link(), releases: site.releases(), downloads: site.downloads(),
+      previous: readFileSync(join(site.root, 'www/current/previous'), 'utf8'),
+    });
+    const before = snapshot();
+
+    // 只缩短 curl 的等待时间，让真实请求在本机超时
+    writeFileSync(join(site.dir, 'curl'), '#!/bin/sh\nPATH=/usr/bin:/bin\nexec curl "$@" --max-time 1\n', { mode: 0o755 });
+    for (const fault of [404, '恢复', 404, 404, 503, 'timeout', '截断', '恢复'] as const) {
+      if (fault === '恢复' || fault === '截断') {
+        delete site.mode.manifest;
+        writeFileSync(latest, fault === '截断' ? current.subarray(0, -2) : current);
+      } else site.mode.manifest = fault;
+      const count = site.requests.length;
+      const result = await site.pull(['auto'], { PATH: `${site.dir}:${process.env.PATH}` });
+      assert.deepEqual(snapshot(), before, String(fault));
+      assert.deepEqual(site.requests.slice(count), ['latest.json']);
+      assert.deepEqual(site.leftovers(), []);
+      if (fault === '恢复') {
+        ok(result);
+        assert.match(result.out, /已经是最新/);
+      } else {
+        assert.notEqual(result.code, 0);
+        assert.match(site.lastResult(), /失败：.*latest\.json/);
+        if (fault === 'timeout') assert.match(site.lastResult(), /curl 28/);
+        if (typeof fault === 'number') assert.match(site.lastResult(), new RegExp(`HTTP ${fault}`));
+      }
+    }
+    ok(await site.publish(4));
+    ok(await site.pull(['auto']));
+    assert.equal(site.live(), commitOf(4));
+    ok(await site.pull(['rollback']));
+    assert.equal(site.live(), commitOf(3));
+    ok(await site.pull(['rollback']));
+    assert.equal(site.live(), commitOf(2));
+    site.mode.manifest = 404;
+    const requests = site.requests.length;
+    ok(await site.pull(['auto']));
+    assert.equal(site.requests.length, requests);
+    assert.equal(site.live(), commitOf(2));
+    assert.notEqual((await site.pull(['resume'])).code, 0);
+    assert.equal(site.live(), commitOf(2));
+    delete site.mode.manifest;
+    ok(await site.pull(['auto']));
+    assert.equal(site.live(), commitOf(4));
+  });
+
+  on('首次安装只在主清单缺失时读备份，备份和包都要通过校验', async (site) => {
+    ok(await site.publish(1));
+    const latest = join(site.served, 'latest.json');
+    const backup = join(site.served, 'latest.old.json');
+    const manifest = readFileSync(latest);
+    const file = join(site.served, JSON.parse(manifest.toString()).file);
+    const content = readFileSync(file);
+    writeFileSync(backup, manifest);
+    const reject = async (reason: RegExp) => {
+      const result = await site.pull();
+      assert.notEqual(result.code, 0);
+      assert.match(result.out, reason);
+      assert.equal(site.live(), undefined);
+      assert.deepEqual(site.releases(), []);
+      assert.deepEqual(site.leftovers(), []);
+    };
+    site.mode.manifest = 503;
+    await reject(/读不到 latest\.json/);
+    assert.deepEqual(site.requests, ['latest.json']);
+    site.mode.manifest = 404;
+    writeFileSync(backup, manifest.subarray(0, -2));
+    await reject(/不完整/);
+    writeFileSync(backup, manifest);
+    appendFileSync(file, 'x');
+    await reject(/SHA256/);
+    rmSync(file);
+    await reject(/下载没有完成/);
+    writeFileSync(file, content);
+    ok(await site.pull());
+    assert.equal(site.live(), commitOf(1));
+  });
+
   on('第一次运行后网站可用，再运行一次不下载也不切换', async (site) => {
     ok(await site.publish(1));
     ok(await site.pull());
@@ -362,16 +449,22 @@ describe('打包和发布', { concurrency: 4 }, () => {
     return assets.some((a) => a.name === file && a.digest === `sha256:${sha256}`) ? commit : undefined;
   };
 
-  /** 假的 gh，像真的一样：--clobber 先删掉同名的再传，传失败时旧的已经没了。fails 是要失败的那次调用 */
+  /**
+   * 假的 gh，像真的一样：--clobber 先删掉同名的再传，传失败时旧的已经没了。fails 是要失败的那次调用。
+   * 真的 gh 没有本地状态文件；这里只有改了东西才写，先写临时文件再改名。上一个 gh 没结束就调用下一个，直接报错。
+   */
   const release = async (site: Site, fails = '') => {
     const bin = join(site.dir, 'bin');
     const stateFile = join(site.dir, 'assets.json');
     mkdirSync(bin, { recursive: true });
     writeFileSync(join(bin, 'gh'), `#!/usr/bin/env node
-const { readFileSync, writeFileSync, existsSync } = require('node:fs');
+const { readFileSync, writeFileSync, existsSync, renameSync, rmSync } = require('node:fs');
 const args = process.argv.slice(2), line = args.join(' '), fails = ${JSON.stringify(fails)};
-let state = existsSync(${JSON.stringify(stateFile)}) ? JSON.parse(readFileSync(${JSON.stringify(stateFile)}, 'utf8')) : null;
-const done = (code) => { writeFileSync(${JSON.stringify(stateFile)}, JSON.stringify(state)); process.exit(code); };
+const file = ${JSON.stringify(stateFile)}, busy = file + '.busy';
+try { writeFileSync(busy, '', { flag: 'wx' }); } catch { console.error('上一个 gh 还没结束'); process.exit(1); }
+process.on('exit', () => rmSync(busy));
+let state = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
+const done = (code) => { writeFileSync(file + '.tmp', JSON.stringify(state)); renameSync(file + '.tmp', file); process.exit(code); };
 const broken = fails && line.includes(fails);
 if (line.startsWith('release view') && !state) process.exit(1);
 if (line.startsWith('release create')) { state = []; done(0); }
@@ -385,7 +478,13 @@ if (line.startsWith('release upload')) {
   done(broken ? 1 : 0);
 }
 if (line.startsWith('release delete-asset')) { if (broken) done(1); state = state.filter((asset) => asset.name !== args[3]); done(0); }
-if (line.startsWith('release view') && line.includes('--jq')) { console.log(state.filter((asset) => /^site-/.test(asset.name)).sort((a, b) => b.id - a.id).map((asset) => asset.name).join('\\n')); done(0); }
+if (line.startsWith('release view') && line.includes('--jq')) {
+  const packages = state.filter((asset) => /^site-/.test(asset.name)).sort((a, b) => b.id - a.id);
+  for (const asset of packages) console.log(asset.name);
+  // 列完晚一点才结束，边列边删就一定会撞上
+  if (packages.length > 5) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 300);
+  process.exit(0);
+}
 const id = Number(/assets\\/(\\d+)/.exec(line)?.[1]);
 if (line.startsWith('api -X PATCH')) {
   if (fails === 'interrupt' && line.includes('name=latest.json')) {
@@ -398,9 +497,9 @@ if (line.startsWith('api -X PATCH')) {
   state.find((asset) => asset.id === id).name = name; done(0);
 }
 if (line.startsWith('api -X DELETE')) { state = state.filter((asset) => asset.id !== id); done(0); }
-if (line.includes('application/octet-stream')) { console.log(state.find((asset) => asset.id === id).from); done(0); }
+if (line.includes('application/octet-stream')) { console.log(state.find((asset) => asset.id === id).from); process.exit(0); }
 if (line.startsWith('api')) { const name = /name == "(.*?)"/.exec(line)[1]; const found = state.find((asset) => asset.name === name); if (found) console.log(line.endsWith('.digest') ? found.digest : found.id); }
-done(0);
+process.exit(0);
 `);
     chmodSync(join(bin, 'gh'), 0o755);
     const result = await run(script('release.sh'), [site.served], { PATH: `${bin}:${process.env.PATH}`, GH_REPO: 'o/r' });
@@ -423,6 +522,11 @@ done(0);
     rmSync(latest);
     ok(await site.pull());
     assert.equal(site.live(), commitOf(1));
+    const link = site.link();
+    const count = site.requests.length;
+    assert.notEqual((await site.pull(['auto'])).code, 0);
+    assert.deepEqual(site.requests.slice(count), ['latest.json']);
+    assert.equal(site.link(), link);
     writeFileSync(latest, next);
     const failed = await release(site, 'name=latest.json');
     assert.notEqual(failed.result.code, 0);

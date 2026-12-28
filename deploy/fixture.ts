@@ -53,11 +53,15 @@ export async function setup() {
   mkdirSync(served);
   const requests: string[] = [];
   /** 发包时怎么出错：cut 发一半断开，slow 等放行再发完 */
-  const mode: { package: 'ok' | 'cut' | 'slow'; release?: () => void } = { package: 'ok' };
+  const mode: { package: 'ok' | 'cut' | 'slow'; manifest?: 404 | 503 | 'timeout'; release?: () => void } = { package: 'ok' };
 
   const server = createServer((request, response) => {
     const name = basename(request.url!);
     requests.push(name);
+    if (name === 'latest.json' && mode.manifest) {
+      if (mode.manifest === 'timeout') return;
+      return void response.writeHead(mode.manifest).end();
+    }
     const file = join(served, name);
     if (!existsSync(file)) return void response.writeHead(404).end();
     const body = readFileSync(file);

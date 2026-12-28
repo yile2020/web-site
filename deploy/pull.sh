@@ -6,6 +6,7 @@
 #   pull.sh rollback [提交号]  退回上一版，或指定的那一版，并停住自动更新
 #   pull.sh resume             恢复自动更新，马上换到最新
 #   pull.sh status             现在是哪一版、能退到哪几版、上次的结果
+#   pull.sh manifest 清单       校验清单并输出包名和 SHA256，发布时用
 #   pull.sh verify 包 提交号   只检查一个包，打包时用
 #
 # $ROOT/www 是静态服务看得到的部分：releases/<时间-提交号>/site 是网页，current 指向正在用的那一版。
@@ -49,11 +50,12 @@ finish() {
 prepare() {
   # 用 root 跑会留下低权限用户改不了的文件，之后的定时任务就全失败了
   [[ $EUID -ne 0 || ! -d $ROOT || $(stat -c %u "$ROOT") -eq 0 ]] || { echo '请用 web-site 命令，不要直接用 root 运行 pull.sh' >&2; exit 1; }
+  [[ $KEEP =~ ^[1-9][0-9]*$ ]] || die 'KEEP 必须是正整数'
   mkdir -p "$www/releases" "$state"
 }
 
 current() { basename "$(readlink "$www/current" 2>/dev/null)" 2>/dev/null || true; }
-# 名字以取来的时间开头，所以按名字排就是先后
+# 名字只用来显示和指定版本，先后关系看每一版自己的 previous
 releases() { find "$www/releases" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort; }
 held() { [[ -e $state/hold ]]; }
 
@@ -102,21 +104,61 @@ point() {
   ln -sfn "releases/$1" "$www/.next" && mv -T "$www/.next" "$www/current"
 }
 
+# 只沿正在生效的版本往前走。遇到旧脚本留下的目录，没有可靠记录就停。
+previous() {
+  local file=$www/releases/$1/previous id
+  [[ -f $file ]] || return 1
+  id=$(<"$file") || return 1
+  [[ $id =~ ^[0-9]{8}-[0-9]{6}(-[a-zA-Z0-9]{6})?-[0-9a-f]{12}$ && -d $www/releases/$id ]] || return 1
+  echo "$id"
+}
+
 prune() {
-  local ids id extra now
-  now=$(current)
+  local ids id extra
+  local -A keep=()
+  id=$(current)
+  while [[ -n $id && ! -v keep[$id] ]] && ((${#keep[@]} < KEEP)); do
+    keep[$id]=1
+    id=$(previous "$id") || break
+  done
   mapfile -t ids < <(releases)
   extra=$((${#ids[@]} - KEEP))
   for id in "${ids[@]}"; do
     ((extra > 0)) || break
-    [[ $id != "$now" ]] || continue
-    rm -rf "${www:?}/releases/$id" || true
+    [[ ! -v keep[$id] ]] || continue
+    rm -rf "${www:?}/releases/$id" || continue
     extra=$((extra - 1))
   done
 }
 
+# GitHub 不能一次交换两个附件名。仅在 latest.json 暂时不存在时尝试上一份；
+# 传输失败或内容不完整都报错，不把故障当成一次退回。
+read_manifest() {
+  local code
+  if ! code=$(fetch --max-time 60 --max-filesize 65536 -o "$stage/manifest" -w '%{http_code}' "$SOURCE/latest.json"); then
+    [[ $code == 404 ]] || die '读不到 latest.json'
+    fetch --max-time 60 --max-filesize 65536 -o "$stage/manifest" "$SOURCE/latest.old.json" || die '读不到 latest.json 和 latest.old.json'
+    echo 'latest.json 暂缺，使用上一份清单' >&2
+  fi
+  manifest=$(<"$stage/manifest")
+}
+
+# pack.sh 固定输出一行。逐项取值后再对照整行，拒绝截断、重复字段和额外内容。
+parse_manifest() {
+  local manifest=$1
+  [[ $manifest =~ \"commit\":\ *\"([0-9a-f]{40})\" ]] || die 'latest.json 里没有提交号'
+  commit=${BASH_REMATCH[1]}
+  [[ $manifest =~ \"sha256\":\ *\"([0-9a-f]{64})\" ]] || die 'latest.json 里没有 SHA256'
+  sha=${BASH_REMATCH[1]}
+  file=site-$commit-${sha:0:8}.tar.gz
+  [[ $manifest =~ \"file\":\ *\"$file\" ]] || die 'latest.json 里的文件名对不上'
+
+  [[ $manifest =~ \"builtAt\":\"([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)\" ]] || die 'latest.json 不完整'
+  [[ $manifest == "{\"commit\":\"$commit\",\"file\":\"$file\",\"sha256\":\"$sha\",\"builtAt\":\"${BASH_REMATCH[1]}\"}" ]] || die 'latest.json 不完整或格式不对'
+}
+
 update() {
-  local manifest commit file sha id old='' item
+  local manifest commit file sha id old='' item now
   exec 8>"$state/update.lock"
   flock -n 8 || { echo '另一个更新正在进行' >&2; exit 1; }
   trap finish EXIT
@@ -124,13 +166,9 @@ update() {
   rm -rf "$ROOT"/stage.*
   if held; then echo "已停在 $(current)，不自动更新。恢复用 resume"; return; fi
 
-  manifest=$(fetch --max-time 60 --max-filesize 65536 "$SOURCE/latest.json") || die '读不到 latest.json'
-  [[ $manifest =~ \"commit\":\ *\"([0-9a-f]{40})\" ]] || die 'latest.json 里没有提交号'
-  commit=${BASH_REMATCH[1]}
-  [[ $manifest =~ \"sha256\":\ *\"([0-9a-f]{64})\" ]] || die 'latest.json 里没有 SHA256'
-  sha=${BASH_REMATCH[1]}
-  file=site-$commit-${sha:0:8}.tar.gz
-  [[ $manifest =~ \"file\":\ *\"$file\" ]] || die 'latest.json 里的文件名对不上'
+  stage=$(mktemp -d "$ROOT/stage.XXXXXX") || die '建不了临时文件夹'
+  read_manifest
+  parse_manifest "$manifest"
 
   # 比 SHA256，不只比提交号：同一个提交改了仓库变量再发布，内容会变
   if [[ $(cat "$www/current/sha256" 2>/dev/null) == "$sha" ]]; then
@@ -139,7 +177,6 @@ update() {
     return
   fi
 
-  stage=$(mktemp -d "$ROOT/stage.XXXXXX") || die '建不了临时文件夹'
   # 取过的不再下载，例如退回以后恢复
   for item in "$www"/releases/*/sha256; do
     [[ -e $item && $(<"$item") == "$sha" ]] && old=$(dirname "$item")
@@ -151,22 +188,27 @@ update() {
     unpack "$stage/$file" "$commit" "$stage/release/site"
     rm -f "$stage/release/site.list"
     echo "$sha" >"$stage/release/sha256" || die '写不下 sha256'
-    # 先落到磁盘再切换，断电后不会指着空文件
-    sync -f "$stage/release" || die '写磁盘失败'
-    old=$stage/release
+  else
+    # 复用文件，但不挪动旧目录；切换失败或再次退回时旧的历史仍然可用
+    mkdir "$stage/release" || die '建不了文件夹'
+    cp -al "$old/site" "$old/sha256" "$stage/release/" || die '复用旧版本失败'
   fi
 
   exec 7>"$state/switch.lock"
   flock 7
   # 下载期间有人退回了，以他的为准
   if held; then echo '下载期间已退回并停住，这次不切换'; return; fi
-  id=$(date -u +%Y%m%d-%H%M%S)-${commit:0:12}
-  while [[ -e $www/releases/$id ]]; do
-    sleep 1
-    id=$(date -u +%Y%m%d-%H%M%S)-${commit:0:12}
-  done
-  mv -T "$old" "$www/releases/$id" || die '新版本放不进去'
-  point "$id" || die '切换失败'
+  # 先把上一版和新网站一起写好；切换 current 就同时提交了历史。退回时盘满也不用重写。
+  now=$(current)
+  printf '%s\n' "$now" >"$stage/release/previous" || die '写不下切换记录'
+  sync -f "$stage/release" || die '写磁盘失败'
+  # 同秒重发同一提交也用不同的目录，避免已删的历史记录指向后来的一版
+  id=$(date -u +%Y%m%d-%H%M%S)-${stage##*.}-${commit:0:12}
+  mv -T "$stage/release" "$www/releases/$id" || die '新版本放不进去'
+  if ! point "$id"; then
+    rm -rf "${www:?}/releases/$id"
+    die '切换失败'
+  fi
   prune
   echo "已换到 $commit"
   record "已换到 $commit"
@@ -179,13 +221,13 @@ rollback() {
   trap finish EXIT
   now=$(current)
   [[ -n $now ]] || die '还没有任何版本'
-  while read -r id; do
-    if [[ -n $wanted ]]; then
+  if [[ -n $wanted ]]; then
+    while read -r id; do
       [[ ${id##*-} == "${wanted:0:12}"* ]] && target=$id
-    else
-      [[ $id < $now ]] && target=$id
-    fi
-  done < <(releases)
+    done < <(releases)
+  else
+    target=$(previous "$now") || target=''
+  fi
   [[ -n $target ]] || die "没有可以退回的版本，现有的见 status"
   [[ -s $www/releases/$target/site/index.html ]] || die "$target 不完整"
   # 先停住再切换，定时任务不会在中间换回去。标记是空文件，磁盘满了也建得出来
@@ -225,6 +267,10 @@ main() {
       update
       ;;
     status) prepare; status ;;
+    manifest)
+      parse_manifest "$(<"$2")"
+      echo "$file $sha"
+      ;;
     verify)
       stage=$(mktemp -d)
       trap '[[ -z $stage ]] || rm -rf "$stage"' EXIT

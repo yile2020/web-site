@@ -58,7 +58,7 @@ describe('取新版本', { concurrency: 4 }, () => {
       ok(await site.publish(n));
       ok(await site.pull());
     }
-    assert.deepEqual(site.releases().map((id) => id.split('-').at(-1)![0]), ['3', '4', '5', '6', '7']);
+    assert.deepEqual(site.releases().map((id) => id.split('-').at(-1)![0]).sort(), ['3', '4', '5', '6', '7']);
     assert.equal(site.live(), commitOf(7));
   });
 
@@ -134,6 +134,11 @@ describe('失败时线上保持原来的版本', { concurrency: 4 }, () => {
   fails('没有清单', /读不到 latest\.json/, (site) => rmSync(join(site.served, 'latest.json')));
   fails('清单不是我们的格式', /没有提交号/, (site) => writeFileSync(join(site.served, 'latest.json'), '<html></html>'));
   fails('清单里的文件名对不上', /对不上/, (site) => writeFileSync(join(site.served, 'latest.json'), JSON.stringify({ commit: commitOf(2), file: '../x.tar.gz', sha256: 'a'.repeat(64) })));
+  fails('清单截断在 SHA256 之后也不能生效', /不完整/, async (site) => {
+    ok(await site.publish(2));
+    const path = join(site.served, 'latest.json');
+    writeFileSync(path, readFileSync(path, 'utf8').split(',"builtAt"')[0]!);
+  });
   fails('包在服务器上已经没有了', /下载没有完成/, async (site) => {
     await site.publish(2);
     rmSync(packageOf(site, 2));
@@ -161,14 +166,14 @@ describe('失败时线上保持原来的版本', { concurrency: 4 }, () => {
   });
 
   on('磁盘写满', async (site) => {
-    ok(await site.publish(1));
+    ok(await site.publish(9));
     // 在单独的挂载空间里给它一块 2 MB 的盘：装得下第一版，装不下第二版
     const inside = join(site.dir, 'full.sh');
     writeFileSync(inside, `set -e
 mkdir -p "$ROOT"; mount -t tmpfs -o size=2m tmpfs "$ROOT"
 "${script('pull.sh')}" update
-cp -r "$ROOT/www/current/." "$ROOT/www/releases/20200101-000000-aaaaaaaaaaaa"
-sed -i 's/${commitOf(1)}/${'a'.repeat(40)}/' "$ROOT/www/releases/20200101-000000-aaaaaaaaaaaa/site/version.json"
+echo FIRST; read -r _
+"${script('pull.sh')}" update
 echo READY; read -r _
 if "${script('pull.sh')}" update; then echo UPDATED; fi
 echo "LIVE $(cat "$ROOT/www/current/site/version.json")"
@@ -184,6 +189,10 @@ echo "LEFT $(ls -d "$ROOT"/stage.* 2>/dev/null | wc -l)"
     child.stdout.on('data', (data) => (out += data));
     child.stderr.on('data', (data) => (out += data));
     const done = new Promise((resolve) => child.on('close', resolve));
+    await Promise.race([until(() => out.includes('FIRST'), '退回用的版本装好'), done]);
+    assert.match(out, /FIRST/, out);
+    ok(await site.publish(1));
+    child.stdin.write('\n');
     await Promise.race([until(() => out.includes('READY'), '第一版装好'), done]);
     assert.match(out, /READY/, out);
     // 压不小的内容：包本身放得下，解开就满了
@@ -196,7 +205,7 @@ echo "LEFT $(ls -d "$ROOT"/stage.* 2>/dev/null | wc -l)"
     assert.doesNotMatch(out, /UPDATED/);
     assert.match(out, new RegExp(`LIVE .*${commitOf(1)}`));
     assert.match(out, /ROLLED/);
-    assert.match(out, /BACK .*a{40}/);
+    assert.match(out, new RegExp(`BACK .*${commitOf(9)}`));
     assert.match(out, /LEFT 0/);
   });
 });
@@ -208,6 +217,66 @@ describe('退回', { concurrency: 4 }, () => {
       ok(await site.pull());
     }
   };
+
+  on('同秒发布且提交号逆序，按生效顺序保留和退回', async (site) => {
+    const date = join(site.dir, 'date');
+    writeFileSync(date, '#!/bin/sh\nif [ "$1" = -u ]; then echo 20260101-000000; else exec /usr/bin/date "$@"; fi\n', { mode: 0o755 });
+    for (const n of [9, 8, 7, 6, 5, 4]) {
+      ok(await site.publish(n));
+      ok(await site.pull(['update'], { PATH: `${site.dir}:${process.env.PATH}` }));
+    }
+    assert.equal(site.releases().length, 5);
+    for (const n of [5, 6, 7, 8]) {
+      ok(await site.pull(['rollback']));
+      assert.equal(site.live(), commitOf(n));
+    }
+    assert.notEqual((await site.pull(['rollback'])).code, 0);
+  });
+
+  on('退回 A 后恢复到 C，再退回仍是 A，不会启用 B', async (site) => {
+    for (const n of [1, 2]) {
+      ok(await site.publish(n));
+      ok(await site.pull());
+    }
+    ok(await site.pull(['rollback']));
+    ok(await site.publish(3));
+    ok(await site.pull(['auto']));
+    assert.equal(site.live(), commitOf(1));
+    ok(await site.pull(['resume']));
+    assert.equal(site.live(), commitOf(3));
+    ok(await site.pull(['rollback']));
+    assert.equal(site.live(), commitOf(1));
+    assert.notEqual((await site.pull(['rollback'])).code, 0);
+  });
+
+  on('切换记录写不下或切换失败，重试只记录真正生效的版本', async (site) => {
+    await three(site);
+    ok(await site.publish(4));
+    const before = site.releases();
+    // 在解包后占住记录路径，让写入失败；再单独拦住切换 current 的改名
+    const bin = join(site.dir, 'bin');
+    mkdirSync(bin);
+    const env = { PATH: `${bin}:${process.env.PATH}` };
+    for (const [command, body, reason] of [
+      ['chmod', 'chmod "$@" && mkdir "$3/../previous"', /写不下切换记录/],
+      ['mv', 'case "$3" in */current) exit 1;; esac; exec mv "$@"', /切换失败/],
+    ] as const) {
+      const stub = join(bin, command);
+      writeFileSync(stub, `#!/bin/sh\nPATH=/usr/bin:/bin\n${body}\n`, { mode: 0o755 });
+      const failed = await site.pull(['update'], env);
+      rmSync(stub);
+      assert.notEqual(failed.code, 0);
+      assert.match(failed.out, reason);
+      assert.deepEqual(site.releases(), before);
+      assert.equal(site.live(), commitOf(3));
+      assert.deepEqual(site.leftovers(), []);
+    }
+    ok(await site.pull());
+    ok(await site.pull(['rollback']));
+    assert.equal(site.live(), commitOf(3));
+    ok(await site.pull(['rollback']));
+    assert.equal(site.live(), commitOf(2));
+  });
 
   on('马上生效，定时任务不会换回去；恢复后换到最新，不重新下载', async (site) => {
     await three(site);
@@ -284,7 +353,14 @@ describe('打包和发布', { concurrency: 4 }, () => {
     assert.notEqual((await site.publish(2, { 'index.html': '' })).code, 0);
   });
 
-  type Asset = { id: number; name: string; from: string };
+  type Asset = { id: number; name: string; from: string; digest: string };
+
+  const available = (assets: Asset[], name = 'latest.json') => {
+    const manifest = assets.find((asset) => asset.name === name);
+    if (!manifest) return;
+    const { file, sha256, commit } = JSON.parse(manifest.from);
+    return assets.some((a) => a.name === file && a.digest === `sha256:${sha256}`) ? commit : undefined;
+  };
 
   /** 假的 gh，像真的一样：--clobber 先删掉同名的再传，传失败时旧的已经没了。fails 是要失败的那次调用 */
   const release = async (site: Site, fails = '') => {
@@ -302,30 +378,105 @@ if (line.startsWith('release create')) { state = []; done(0); }
 if (line.startsWith('release upload')) {
   const name = args[3].split('/').pop();
   state = state.filter((asset) => asset.name !== name);
-  if (!broken) state.push({ id: Math.max(0, ...state.map((asset) => asset.id)) + 1, name, from: readFileSync(args[3], 'utf8').slice(0, 400) });
+  const content = readFileSync(args[3]);
+  const digest = 'sha256:' + require('node:crypto').createHash('sha256').update(content).digest('hex');
+  const from = fails === 'truncate' && name === 'latest.next.json' ? content.toString().slice(0, -2) : content.toString().slice(0, 400);
+  if (!broken) state.push({ id: Math.max(0, ...state.map((asset) => asset.id)) + 1, name, digest, from });
   done(broken ? 1 : 0);
 }
-if (line.startsWith('release delete-asset')) { state = state.filter((asset) => asset.name !== args[3]); done(0); }
-if (line.startsWith('release view') && line.includes('--jq')) { console.log(state.filter((asset) => /^site-/.test(asset.name)).sort((a, b) => b.id - a.id).slice(5).map((asset) => asset.name).join('\\n')); done(0); }
+if (line.startsWith('release delete-asset')) { if (broken) done(1); state = state.filter((asset) => asset.name !== args[3]); done(0); }
+if (line.startsWith('release view') && line.includes('--jq')) { console.log(state.filter((asset) => /^site-/.test(asset.name)).sort((a, b) => b.id - a.id).map((asset) => asset.name).join('\\n')); done(0); }
 const id = Number(/assets\\/(\\d+)/.exec(line)?.[1]);
 if (line.startsWith('api -X PATCH')) {
+  if (fails === 'interrupt' && line.includes('name=latest.json')) {
+    process.kill(process.ppid, 'SIGKILL');
+    process.exit(1);
+  }
   if (broken) process.exit(1);
   const name = /name=(\\S+)/.exec(line)[1];
   if (state.some((asset) => asset.name === name)) process.exit(1);
   state.find((asset) => asset.id === id).name = name; done(0);
 }
 if (line.startsWith('api -X DELETE')) { state = state.filter((asset) => asset.id !== id); done(0); }
-if (line.startsWith('api')) { const name = /name == "(.*?)"/.exec(line)[1]; const found = state.find((asset) => asset.name === name); if (found) console.log(found.id); }
+if (line.includes('application/octet-stream')) { console.log(state.find((asset) => asset.id === id).from); done(0); }
+if (line.startsWith('api')) { const name = /name == "(.*?)"/.exec(line)[1]; const found = state.find((asset) => asset.name === name); if (found) console.log(line.endsWith('.digest') ? found.digest : found.id); }
 done(0);
 `);
     chmodSync(join(bin, 'gh'), 0o755);
     const result = await run(script('release.sh'), [site.served], { PATH: `${bin}:${process.env.PATH}`, GH_REPO: 'o/r' });
     const assets: Asset[] = JSON.parse(readFileSync(stateFile, 'utf8'));
-    const manifest = assets.find((asset) => asset.name === 'latest.json');
-    /** 服务器这时能取到哪一个提交：清单在，它指的包也在 */
-    const file = manifest && (JSON.parse(manifest.from) as { file: string }).file;
-    return { result, assets, available: assets.some((asset) => asset.name === file) ? file!.slice(5, 45) : undefined };
+    return { result, assets, available: available(assets) };
   };
+
+  on('换清单时进程中断，旧清单仍能取包，重试失败也不丢备份', async (site) => {
+    ok(await site.publish(1));
+    ok((await release(site)).result);
+    ok(await site.publish(2));
+    const interrupted = await release(site, 'interrupt');
+    assert.notEqual(interrupted.result.code, 0);
+    assert.equal(interrupted.available, undefined);
+    assert.equal(available(interrupted.assets, 'latest.old.json'), commitOf(1));
+    const latest = join(site.served, 'latest.json');
+    const next = readFileSync(latest);
+    const previous = interrupted.assets.find((a) => a.name === 'latest.old.json')!;
+    writeFileSync(join(site.served, previous.name), previous.from);
+    rmSync(latest);
+    ok(await site.pull());
+    assert.equal(site.live(), commitOf(1));
+    writeFileSync(latest, next);
+    const failed = await release(site, 'name=latest.json');
+    assert.notEqual(failed.result.code, 0);
+    assert.ok(failed.assets.some((a) => a.name === previous.name && a.from === previous.from));
+    const retry = await release(site);
+    ok(retry.result);
+    assert.equal(retry.available, commitOf(2));
+    assert.deepEqual(JSON.parse(retry.assets.find((a) => a.name === 'latest.json')!.from), JSON.parse(next.toString()));
+    ok(await site.pull());
+    assert.equal(site.live(), commitOf(2));
+    const again = await release(site);
+    ok(again.result);
+    assert.ok(again.assets.some((a) => a.name === previous.name && a.from === previous.from));
+    assert.equal(again.available, commitOf(2));
+  });
+
+  on('多次传包后清单失败，清理不能删掉上一份清单的包', async (site) => {
+    ok(await site.publish(1));
+    ok((await release(site)).result);
+    for (let n = 2; n <= 6; n++) {
+      ok(await site.publish(n));
+      const failed = await release(site, 'truncate');
+      assert.notEqual(failed.result.code, 0);
+      assert.equal(failed.available, commitOf(1));
+      assert.doesNotMatch(failed.result.out, /已发布/);
+    }
+    ok(await site.publish(7));
+    const published = await release(site);
+    ok(published.result);
+    assert.equal(published.available, commitOf(7));
+    assert.equal(available(published.assets, 'latest.old.json'), commitOf(1));
+    assert.equal(published.assets.filter((a) => a.name.startsWith('site-')).length, 5);
+  });
+
+  on('旧包清理失败仍算已发布，给出警告，重试可清理', async (site) => {
+    for (let n = 1; n <= 5; n++) {
+      ok(await site.publish(n));
+      ok((await release(site)).result);
+    }
+    ok(await site.publish(6));
+    const failed = await release(site, 'release delete-asset');
+    assert.equal(failed.available, commitOf(6));
+    ok(failed.result);
+    assert.match(failed.result.out, /::warning::/);
+    assert.equal(failed.assets.filter((a) => a.name.startsWith('site-')).length, 6);
+    const check = () => run(script('live-check.sh'), [site.env.SOURCE, commitOf(6)], { LIVE_CHECK_TIMEOUT: '0' });
+    writeFileSync(join(site.served, 'version.json'), files(5)['version.json']!);
+    assert.equal((await check()).code, 1);
+    writeFileSync(join(site.served, 'version.json'), files(6)['version.json']!);
+    ok(await check());
+    const again = await release(site);
+    ok(again.result);
+    assert.equal(again.assets.filter((a) => a.name.startsWith('site-')).length, 5);
+  });
 
   on('发布以后清单指着新包，只留 5 个包；重复发布同一份也行', async (site) => {
     for (let n = 1; n <= 7; n++) {

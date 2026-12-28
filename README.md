@@ -13,8 +13,8 @@ npm ci
 npm run dev        # 本地开发，中文，http://localhost:4321/
 npm run dev:en     # 本地开发，英文，http://localhost:4322/en/；两个不能同时开，要同时看就构建后用静态服务打开 dist/
 npm run typecheck  # 类型检查
-npm test           # 业务本体页两个例子的规则和状态：补对补错的成绩、退回、改数字、换身份、开标和选定，以及自动播放、接手和续播。中英文各跑一遍，再对照两边的字一条不少、数字一样。另有联系页来源的测试，和服务器取包、切换、退回的测试（deploy/，要在 Linux 上跑）
-npm run test:serve # 静态服务的测试，要有 Docker，先 docker pull caddy:2-alpine
+npm test           # 业务本体页两个例子的规则和状态：补对补错的成绩、退回、改数字、换身份、开标和选定，以及自动播放、接手和续播。中英文各跑一遍，再对照两边的字一条不少、数字一样。另有联系页来源的测试
+npm run test:deploy # 自己的服务器用的：取包、退回、静态服务、换容器。要 Linux 和 Docker，先 docker pull caddy:2-alpine
 npm run build      # 中文、英文依次构建，合在 dist/ 里，再写上旧地址的跳转页和记着提交号的 version.json；每次清掉内容缓存，换 base 时正文链接才会更新
 npm run check      # 检查 dist，两种语言都查：链接、标题、canonical、noindex、hreflang、robots.txt、sitemap、语言切换、旧地址的跳转、禁用词、自我否定的说法、首页要写进 HTML 的文字，英文页面有没有漏掉的中文
 npm run check -- --live   # 用同样的规则检查线上地址
@@ -116,11 +116,11 @@ PUBLIC_FEISHU_HOOK=<机器人地址> npm run build
 `main` 检查通过后同时做两件事，互不等待：
 
 1. **GitHub Pages**：和原来一样。
-2. **自己的服务器**：把同一份 `dist` 打成 `site-<提交号>-<SHA256 前 8 位>.tar.gz`，放进固定的预发布版本 [site-package](https://github.com/yile2020/web-site/releases/tag/site-package)，最后更新里面的 `latest.json`。只留最近 5 个包。服务器每 2 分钟来看一次，有新的就取走，核对无误后一次切换；任何一步失败，线上保持原来的版本。PR 上只检查，不发布。
+2. **自己的服务器**：把同一份 `dist` 打成 `site-<提交号>-<SHA256 前 8 位>.tar.gz`，放进固定的预发布版本 [site-package](https://github.com/yile2020/web-site/releases/tag/site-package)，最后更新里面的 `latest.json`。只留最近 5 个包。服务器每 2 分钟来看一次，有新的就取走，核对无误后一次切换；任何一步失败，线上保持原来的版本。PR 上只检查，不发布。脚本和安装的测试在单独的任务里，它们失败时只是没有新的安装包，Pages 照常发布。
 
 域名解析指到哪边，访客看到的就是哪边。两边内容、跳转和 404 都一样，用 `node deploy/compare.ts <新服务的地址>` 逐个地址核对。安装、日常命令和退回见 [deploy/README.md](deploy/README.md)。
 
-- **发布后核对**：在 Settings → Secrets and variables → Actions → Variables 里建 `LIVE_CHECK_URL`，值是网站地址，例如 `https://qihanglabs.com`。发布后最多等 10 分钟，直到那里的 `/version.json` 是这次的提交，不然任务失败。没建就跳过。域名切到服务器以后再建；日志是公开的，不要填服务器地址。
+- **发布后核对**：在 Settings → Secrets and variables → Actions → Variables 里建 `LIVE_CHECK_URL`，值是网站地址，例如 `https://qihanglabs.com`。发布后最多等 10 分钟，直到那里的 `/version.json` 是这次的提交，不然「核对线上版本」这个工作流失败。它单独运行，不挡下一次发布。没建就跳过。域名切到服务器以后再建；日志是公开的，不要填服务器地址。
 - **内容有问题**：在 GitHub 上还原那次合并，两边都会换回去。等不及就先在服务器上退回，见 deploy/README.md。
 - **服务器出问题**：把域名解析改回 GitHub Pages。Pages 一直在发布，内容是最新的，仓库 Settings → Pages 里的自定义域名不要删。打算一直留在 Pages 时，把两份隐私政策里「托管方的访问记录」一节也改回去。
 - 🔴 **切走久了，Pages 的证书会过期**：域名不指向 Pages 时，GitHub 续不上证书。时间久了再切回去，要等 GitHub 重新签发，这之前浏览器会报证书错误，通常几分钟到一小时，最长可能一天。在 Settings → Pages 里看进度，卡住时把自定义域名删掉再填一次。所以网站不加 HSTS，不然等证书这段时间访客连「继续访问」都点不了。

@@ -29,6 +29,7 @@ KEEP=${KEEP:-5}
 QUIET=${QUIET:-}
 MAX_PACKAGE=104857600  # 包最大 100 MB
 MAX_SITE=524288000     # 解开最大 500 MB
+MAX_LIST=4194304       # 文件清单最大 4 MB
 
 www=$ROOT/www
 state=$ROOT/state
@@ -74,7 +75,10 @@ fetch() {
 # 检查包并解到 $3。包里只该有普通文件和文件夹，名字只用常见字符，解开后关键的几页都在
 unpack() {
   local package=$1 commit=$2 to=$3 problem file
-  tar -tvzf "$package" --numeric-owner --quoting-style=escape >"$to.list" || die '包打不开'
+  # 很小的包也能列出极长的清单，写到上限就断开
+  tar -tvzf "$package" --numeric-owner --quoting-style=escape | head -c "$MAX_LIST" >"$to.list" || problem=1
+  (($(stat -c %s "$to.list") < MAX_LIST)) || die '包不能用，文件清单太大'
+  [[ -z ${problem:-} ]] || die '包打不开'
   problem=$(awk -v max="$MAX_SITE" '
     !/^[-d]/ { print "不是普通文件：" $0; exit }
     NF != 6 || $6 !~ /^\.\/[A-Za-z0-9_@+.\/-]*$/ || $6 ~ /(^|\/)\.\.(\/|$)/ { print "名字不对：" $0; exit }
@@ -118,7 +122,7 @@ update() {
   trap finish EXIT
   # 上次被强行中断留下的
   rm -rf "$ROOT"/stage.*
-  if held; then echo "已停在 $(<"$state/hold")，不自动更新。恢复用 resume"; return; fi
+  if held; then echo "已停在 $(current)，不自动更新。恢复用 resume"; return; fi
 
   manifest=$(fetch --max-time 60 --max-filesize 65536 "$SOURCE/latest.json") || die '读不到 latest.json'
   [[ $manifest =~ \"commit\":\ *\"([0-9a-f]{40})\" ]] || die 'latest.json 里没有提交号'
@@ -184,9 +188,8 @@ rollback() {
   done < <(releases)
   [[ -n $target ]] || die "没有可以退回的版本，现有的见 status"
   [[ -s $www/releases/$target/site/index.html ]] || die "$target 不完整"
-  # 先停住再切换，定时任务不会在中间换回去
-  held && fresh=0
-  echo "$target" >"$state/hold" || die '写不了停住的标记'
+  # 先停住再切换，定时任务不会在中间换回去。标记是空文件，磁盘满了也建得出来
+  if held; then fresh=0; else : >"$state/hold" || die '建不了停住的标记'; fi
   if ! point "$target"; then
     ((fresh == 0)) || rm -f "$state/hold"
     die '切换失败'

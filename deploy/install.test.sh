@@ -17,7 +17,8 @@ refuses() { local name=$1 want=$2 out; shift 2; if out=$("$@" 2>&1); then fail "
 is_live() { [[ $(curl -fsS "$url/version.json") == "$1" ]]; }
 id_of() { docker inspect -f '{{.Id}}' web-site; }
 # 用相对路径运行，要用这一份，不能悄悄去下载线上的
-setup() { (cd "$here/.." && sudo env SOURCE=http://127.0.0.1:28081 "$@" bash deploy/install.sh) | tee "$work/log"; }
+setup() { (cd "${from:-$here/..}" && sudo env SOURCE=http://127.0.0.1:28081 "$@" bash deploy/install.sh) | tee "$work/log"; }
+uninstall() { sudo bash "$here/install.sh" uninstall; }
 
 mkdir "$work/served"
 python3 -m http.server 28081 --bind 127.0.0.1 --directory "$work/served" >/dev/null 2>&1 &
@@ -31,13 +32,29 @@ refuses '没有镜像就不装，也不下载' '没有镜像' setup LISTEN=$list
 refuses '端口有人在用就不装' '已经有人在用' setup LISTEN=127.0.0.1:28081
 refuses '端口写错就不装' 'LISTEN 不对' setup LISTEN=127.0.0.1:70000
 refuses '地址写错就不装' 'LISTEN 不对' setup LISTEN=127.0.0.300:28080
+docker create --name parked -p 127.0.0.1:28080:80 caddy:2-alpine >/dev/null
+refuses '端口是别人停着的容器的，也不装' '容器 parked' setup LISTEN=$listen
+docker rm parked >/dev/null
 docker create --name web-site-old caddy:2-alpine >/dev/null
 refuses '有别人的同名容器就不装' '不是这个脚本建的' setup LISTEN=$listen
 check '别人的容器还在' docker inspect -f '别人的' web-site-old
 docker rm web-site-old >/dev/null
 sudo useradd --system --home-dir /srv/other web-site
-refuses '有别人的同名用户就不装' '不是这个脚本建的' setup LISTEN=$listen
+refuses '有别人的同名用户就不装' '用户 web-site' setup LISTEN=$listen
 sudo userdel web-site
+
+# 同名的文件是别人的：装和卸都要停下，一个字都不改，也不执行别人的配置
+refuses '没装过就卸载，什么都不做' '没有用这个脚本装过' uninstall
+for path in /opt/web-site/app /var/lib/web-site/data /etc/web-site.env /usr/local/bin/web-site /etc/systemd/system/web-site.service /etc/systemd/system/web-site.timer; do
+  top=$path
+  case $path in /opt/*|/var/*) top=$(dirname "$path"); sudo mkdir "$top" ;; esac
+  echo "touch $work/executed" | sudo tee "$path" >/dev/null
+  refuses "已有别人的 $top 就不装" "$top" setup LISTEN=$listen
+  refuses "已有别人的 $top 也不卸载" '没有用这个脚本装过' uninstall
+  check "别人的 $top 没有动" test "$(sudo cat "$path")" = "touch $work/executed" -a ! -e "$work/executed"
+  sudo rm "$path"
+  [[ $top == "$path" ]] || sudo rmdir "$top"
+done
 check '上面几次都没有动系统' test ! -e /opt/web-site -a ! -e /etc/web-site.env
 
 setup LISTEN=$listen
@@ -51,6 +68,28 @@ check '容器不是 root，目录只读' test "$(docker inspect -f '{{.Config.Us
 before=$(id_of)
 setup
 check '再装一次不用写参数，容器不重启' test "$(id_of)" = "$before"
+
+# 新配置能通过 caddy validate，但听错了端口，起来后打不开
+mkdir "$work/bad"
+cp -R "$here" "$work/bad/deploy"
+sed -i 's/^:8080 {/:8081 {/' "$work/bad/deploy/Caddyfile"
+from=$work/bad
+refuses '升级后不能用就放回旧的，照实报告' '已放回原来的，网站能打开' setup
+check '放回的旧容器真的能打开' is_live "$first"
+check '还是原来那个容器' test "$(id_of)" = "$before"
+
+# 换到一半终端断了：整组进程收到挂断信号
+(cd "$from" && exec sudo setsid bash deploy/install.sh) >/dev/null 2>&1 &
+session=$!
+for _ in {1..150}; do if docker inspect web-site-old >/dev/null 2>&1; then break; fi; sleep 0.2; done
+sleep 1
+check '断线前网站确实停着' test "$(curl -s -o /dev/null -w '%{http_code}' $url/)" != 200
+sudo kill -HUP -- "-$(ps -o pgid= -p "$(pgrep -of /opt/web-site/swap.sh)" | tr -d ' ')"
+wait "$session" || true
+for _ in {1..60}; do if [[ -z $(pgrep -f /opt/web-site/swap.sh) ]]; then break; fi; sleep 0.5; done
+check '断线后自动放回旧的' is_live "$first"
+check '断线后还是原来那个容器' test "$(id_of)" = "$before"
+from=
 
 # 换一个提交再发布，由定时任务的那个服务去取
 cp -R "$dist" "$work/next"

@@ -1,4 +1,4 @@
-// 静态服务的测试：用真的 Caddy 容器和取包脚本。要有 Docker，镜像先拉好：docker pull caddy:2-alpine
+// 静态服务的测试，npm run test:deploy 里的一个：用真的 Caddy 容器和取包脚本。要有 Docker，镜像先拉好：docker pull caddy:2-alpine
 import assert from 'node:assert/strict';
 import { createServer, type AddressInfo } from 'node:net';
 import { join } from 'node:path';
